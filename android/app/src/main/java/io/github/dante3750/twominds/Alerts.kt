@@ -1,0 +1,114 @@
+package io.github.dante3750.twominds
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import io.github.dante3750.twominds.data.Api
+import io.github.dante3750.twominds.data.Game
+import io.github.dante3750.twominds.data.Inbox
+import io.github.dante3750.twominds.screens.challengeUrl
+import java.util.concurrent.TimeUnit
+
+/**
+ * Phone notifications without Firebase: Android checks the inbox in the background about every 15 minutes
+ * and posts a notification for anything new (a challenge, a challenge result, a friend request).
+ * While the app is open the inbox is already polled, and whatever was shown there is marked as seen.
+ */
+object Alerts {
+    private const val CHANNEL = "play"
+    @Volatile var foreground = false
+
+    fun schedule(ctx: Context) {
+        channel(ctx)
+        val req = PeriodicWorkRequestBuilder<InboxWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("inbox", ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    fun enabled(ctx: Context) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("notify", true)
+
+    private fun channel(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Challenges and friends", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "When someone challenges you, beats your score or adds you as a friend"
+        })
+    }
+
+    private fun seen(ctx: Context) = ctx.getSharedPreferences("alerts", Context.MODE_PRIVATE)
+
+    /** Everything in this inbox counts as seen (the person is looking at the app). */
+    fun markSeen(ctx: Context, ib: Inbox) {
+        val keys = ib.challenges.map { "c:" + it.id } + ib.results.map { "r:" + it.match }
+        val p = seen(ctx); val old = p.getStringSet("keys", emptySet())!!
+        p.edit().putStringSet("keys", (old + keys).toList().takeLast(300).toSet()).putInt("requests", ib.requests).apply()
+    }
+
+    /** Posts notifications for what's new since last time; returns how many. */
+    fun notifyNew(ctx: Context, ib: Inbox, myId: String?): Int {
+        val p = seen(ctx)
+        if (!p.contains("keys")) { markSeen(ctx, ib); return 0 }     // first run: don't replay old news
+        val old = p.getStringSet("keys", emptySet())!!
+        var n = 0
+        for (m in ib.challenges) {
+            if ("c:" + m.id in old) continue
+            val host = m.players.firstOrNull { it.card.id != myId }?.card?.name ?: "A friend"
+            post(ctx, ("c" + m.id).hashCode(), "$host challenged you", "${topicName(m.topic)}: can you beat their score?", challengeUrl(m.id)); n++
+        }
+        for (r in ib.results) {
+            if ("r:" + r.match in old) continue
+            val verdict = when { r.score > r.myScore -> "beat you"; r.score < r.myScore -> "lost to you"; else -> "tied with you" }
+            post(ctx, ("r" + r.match).hashCode(), "${r.player.name} $verdict", "${topicName(r.topic)}: ${r.score} vs your ${r.myScore}", null); n++
+        }
+        if (ib.requests > p.getInt("requests", 0)) {
+            post(ctx, 7, "New friend request", "Someone wants to play with you on Two Minds", null); n++
+        }
+        markSeen(ctx, ib)
+        return n
+    }
+
+    private fun topicName(id: String) = when (id) { "mixed" -> "Mixed Bag"; "daily" -> "Daily Duel"; else -> id.replaceFirstChar { it.uppercase() } }
+
+    private fun post(ctx: Context, id: Int, title: String, text: String, link: String?) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val open = Intent(ctx, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (link != null) { action = Intent.ACTION_VIEW; data = Uri.parse(link) }
+        }
+        val pi = PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(ctx, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat).setColor(0xFFFF4FA3.toInt())
+            .setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi)
+            .setPriority(NotificationCompat.PRIORITY_HIGH).build()
+        try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) { }
+    }
+}
+
+class InboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        if (Alerts.foreground || !Alerts.enabled(ctx)) return Result.success()
+        val api = Api(ctx)
+        if (!api.signedIn) return Result.success()
+        return try {
+            Alerts.notifyNew(ctx, Game(api).inbox(), api.userId); Result.success()
+        } catch (_: Exception) { Result.retry() }
+    }
+}

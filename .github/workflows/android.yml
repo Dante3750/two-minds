@@ -82,6 +82,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell pm grant io.github.dante3750.twominds android.permission.POST_NOTIFICATIONS
             adb shell settings put global window_animation_scale 0 && adb shell settings put global transition_animation_scale 0
             python3 android/e2e/drive.py 2>&1 | tee /tmp/drive.log
       - name: Show what went wrong

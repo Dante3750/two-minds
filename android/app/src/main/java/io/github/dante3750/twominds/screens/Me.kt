@@ -108,6 +108,7 @@ fun MeScreen() {
             Seg("Answer time", listOf("10 seconds" to !s.relaxed, "15 seconds" to s.relaxed)) { s.relaxed = it == 1; s.saveSettings() }
             Seg("Practice bot", listOf("Easy", "Normal", "Hard").mapIndexed { i, n -> n to (s.bot == i) }) { s.bot = it; s.saveSettings() }
             Seg("Feedback", listOf("Sound ${if (s.sound) "on" else "off"}" to s.sound, "Vibration ${if (s.vibrate) "on" else "off"}" to s.vibrate)) { if (it == 0) s.sound = !s.sound else s.vibrate = !s.vibrate; s.saveSettings() }
+            Seg("Notifications", listOf("On" to s.notify, "Off" to !s.notify)) { s.notify = it == 0; s.saveSettings() }
         }
         Btn("Match history", Modifier.fillMaxWidth(), icon = "history") { s.go(Route.History) }
         Btn("Suggest a question", Modifier.fillMaxWidth(), sub = "Good ones join the game for everyone", icon = "pen") { s.go(Route.Suggest) }

@@ -31,7 +31,8 @@ val DAILY = Topic("daily", "Daily Duel", "sun", "#ffc53d", "all")
 
 /** Everything the screens share. Lives as long as the activity's process. */
 class AppState(ctx: Context) {
-    val api = Api(ctx.applicationContext)
+    val app: Context = ctx.applicationContext
+    val api = Api(app)
     val game = Game(api)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -42,10 +43,11 @@ class AppState(ctx: Context) {
     var bot by mutableStateOf(prefs.getInt("bot", 1))
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
     var vibrate by mutableStateOf(prefs.getBoolean("vibrate", true))
+    var notify by mutableStateOf(prefs.getBoolean("notify", true))
     val palette get() = THEMES.firstOrNull { it.id == theme } ?: THEMES[0]
     val timeMs get() = if (relaxed) 15000 else 10000
     fun saveSettings() {
-        prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).apply()
+        prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify).apply()
         Sfx.sound = sound; Sfx.vibrate = vibrate
     }
     init { Sfx.sound = sound; Sfx.vibrate = vibrate }
@@ -93,7 +95,7 @@ class AppState(ctx: Context) {
     suspend fun refreshTopics() { try { topics = game.topics(); counts = game.counts() } catch (_: Exception) { } }
     suspend fun refreshInbox() {
         try {
-            val ib = game.inbox(); inbox = ib
+            val ib = game.inbox(); inbox = ib; Alerts.markSeen(app, ib)
             ib.invites.firstOrNull { it.id !in seenInvites }?.let { seenInvites.add(it.id); invite = it }
         } catch (_: Exception) { }
     }

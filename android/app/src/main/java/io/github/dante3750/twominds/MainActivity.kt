@@ -43,11 +43,12 @@ class MainActivity : ComponentActivity() {
         state.openLink(text)
     }
 
-    override fun onResume() { super.onResume(); state.startPolling(); if (state.signedIn) state.launch { state.refreshInbox() } }
-    override fun onPause() { super.onPause(); state.stopPolling() }
+    override fun onResume() { super.onResume(); Alerts.foreground = true; state.startPolling(); if (state.signedIn) state.launch { state.refreshInbox() } }
+    override fun onPause() { super.onPause(); Alerts.foreground = false; state.stopPolling() }
 }
 
 /** Keeps the app state across screen rotations / activity restarts. */
 class TwoMindsApp : android.app.Application() {
     val state by lazy { AppState(this) }
+    override fun onCreate() { super.onCreate(); Alerts.schedule(this) }
 }

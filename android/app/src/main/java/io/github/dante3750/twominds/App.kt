@@ -35,6 +35,13 @@ val LocalApp = staticCompositionLocalOf<AppState> { error("no app state") }
 @Composable
 fun App(s: AppState) {
     LaunchedEffect(Unit) { s.loadAll() }
+    // ask once for permission to show notifications (Android 13+), after the person has an account
+    val askNotify = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(s.profile != null) {
+        if (s.profile != null && android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(s.app, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
     LaunchedEffect(s.profile?.card?.id) { val id = s.pendingChallenge; if (s.profile != null && id != null) { s.pendingChallenge = null; s.go(Route.Challenge(id)) } }
     CompositionLocalProvider(LocalApp provides s, LocalPalette provides s.palette) {
         val p = pal
