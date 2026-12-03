@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Minds sign-in</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; --bg:#12101a; --ink:#f4f1ea; --muted:#a8a3b5; --p1:#ff4fa3; --p2:#38d6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--ink);
+         font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px 16px; text-align:center; }
+  main { max-width:380px; width:100%; }
+  h1 { font-size:34px; margin:0 0 8px; letter-spacing:-.5px; }
+  h1 span:first-child { color:var(--p1); } h1 span:last-child { color:var(--p2); }
+  p { color:var(--muted); margin:8px 0 24px; }
+  a.btn { display:block; padding:16px; border-radius:18px; background:var(--ink); color:var(--bg); font-weight:700; text-decoration:none; font-size:17px; }
+  .err { color:#ff8a8a; }
+  small { display:block; margin-top:18px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>Two </span><span>Minds</span></h1>
+  <p id="msg">Opening the app…</p>
+  <a class="btn" id="open" href="#" hidden>Open Two Minds</a>
+  <small id="hint" hidden>Open this link on the phone that has the Two Minds app installed.</small>
+</main>
+<script>
+  // Supabase sends the sign-in tokens after "#". Hand them to the Android app.
+  var raw = location.hash.replace(/^#/, '') || location.search.replace(/^\?/, '');
+  var params = new URLSearchParams(raw);
+  var msg = document.getElementById('msg'), btn = document.getElementById('open'), hint = document.getElementById('hint');
+  if (params.get('error_description')) {
+    msg.textContent = 'That link has expired or was already used. In the app, tap "Send a new link".';
+    msg.className = 'err';
+  } else if (params.get('access_token') && params.get('refresh_token')) {
+    var keep = new URLSearchParams();
+    ['access_token', 'refresh_token', 'expires_in'].forEach(function (k) { if (params.get(k)) keep.set(k, params.get(k)); });
+    var target = 'intent://login?' + keep.toString() + '#Intent;scheme=twominds;package=io.github.dante3750.twominds;end';
+    if (!/Android/i.test(navigator.userAgent)) target = 'twominds://login?' + keep.toString();
+    btn.href = target; btn.hidden = false; hint.hidden = false;
+    msg.textContent = 'You’re signed in. Tap below if the app didn’t open by itself.';
+    history.replaceState(null, '', location.pathname);   // don't leave the tokens in the address bar
+    location.href = target;
+  } else {
+    msg.textContent = 'This page finishes signing in to the Two Minds app from your email link.';
+  }
+</script>
+</body>
+</html>
