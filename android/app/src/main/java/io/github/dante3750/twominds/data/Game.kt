@@ -26,7 +26,15 @@ data class Friend(val card: Card, val accepted: Boolean, val incoming: Boolean, 
 data class Topic(val id: String, val name: String, val icon: String, val color: String, val category: String)
 data class Count(val total: Int, val fresh: Int, val new: Int)
 data class ChallengeResult(val match: String, val topic: String, val myScore: Int, val player: Card, val score: Int)
-data class Inbox(val requests: Int, val invites: List<Match>, val challenges: List<Match>, val results: List<ChallengeResult>)
+data class InboxNote(val id: Long, val from: Card, val body: String)
+data class Inbox(val requests: Int, val invites: List<Match>, val challenges: List<Match>, val results: List<ChallengeResult>,
+                 val notes: List<InboxNote> = emptyList(), val partnerWaiting: Boolean = false)
+data class Prompt(val q: String, val options: List<String>)
+data class Reveal(val mySelf: List<Int>, val myGuess: List<Int>, val theirSelf: List<Int>, val theirGuess: List<Int>)
+data class CoupleDay(val prompts: List<Prompt>, val answered: Boolean, val partnerAnswered: Boolean, val reveal: Reveal?)
+data class Note(val id: Long, val mine: Boolean, val body: String, val at: String)
+data class Couple(val partner: Card?, val picked: Card?, val pickedMe: List<Card>, val streak: Int, val best: Int, val days: Int,
+                  val matched: Int, val asked: Int, val today: CoupleDay?, val notes: List<Note>)
 data class BoardRow(val card: Card, val points: Int, val games: Int, val best: Int, val me: Boolean)
 data class DetailPick(val choice: Int, val text: String?, val points: Int)
 data class DetailRound(val round: Int, val q: String, val a: String, val picks: Map<String, DetailPick>, val bot: DetailPick?)
@@ -95,8 +103,27 @@ class Game(val api: Api) {
     suspend fun inbox(): Inbox {
         val o = api.rpc("my_inbox") as JSONObject
         return Inbox(o.optInt("requests"), o.optJSONArray("invites").list { match(it) }, o.optJSONArray("challenges").list { match(it) },
-            o.optJSONArray("results").list { ChallengeResult(it.getString("match"), it.optString("topic"), it.optInt("my_score"), card(it.getJSONObject("player")), it.optInt("score")) })
+            o.optJSONArray("results").list { ChallengeResult(it.getString("match"), it.optString("topic"), it.optInt("my_score"), card(it.getJSONObject("player")), it.optInt("score")) },
+            o.optJSONArray("notes").list { InboxNote(it.optLong("id"), card(it.getJSONObject("from")), it.optString("body")) },
+            o.optBoolean("partner_waiting"))
     }
+
+    // ---------- couple
+    private fun ints(a: JSONArray?) = if (a == null) emptyList() else (0 until a.length()).map { a.optInt(it) }
+    private fun couple(o: JSONObject) = Couple(
+        o.optJSONObject("partner")?.let { card(it) }, o.optJSONObject("picked")?.let { card(it) }, o.optJSONArray("picked_me").list { card(it) },
+        o.optInt("streak"), o.optInt("best"), o.optInt("days"), o.optInt("matched"), o.optInt("asked"),
+        o.optJSONObject("today")?.let { t ->
+            CoupleDay(t.optJSONArray("prompts").list { Prompt(it.optString("q"), it.optJSONArray("o").strings()) }, t.optBoolean("answered"), t.optBoolean("partner_answered"),
+                t.optJSONObject("reveal")?.let { r -> Reveal(ints(r.optJSONArray("my_self")), ints(r.optJSONArray("my_guess")), ints(r.optJSONArray("their_self")), ints(r.optJSONArray("their_guess"))) })
+        },
+        o.optJSONArray("notes").list { Note(it.optLong("id"), it.optBoolean("mine"), it.optString("body"), it.optString("at")) })
+    suspend fun couple(): Couple = couple(api.rpc("my_couple") as JSONObject)
+    suspend fun setPartner(id: String?): Couple = couple(api.rpc("set_partner", args("p_user" to id)) as JSONObject)
+    suspend fun coupleAnswer(self: List<Int>, guess: List<Int>): Couple =
+        couple(api.rpc("couple_answer", args("p_self" to JSONArray(self), "p_guess" to JSONArray(guess))) as JSONObject)
+    suspend fun sendNote(body: String, match: String? = null): Couple = couple(api.rpc("send_note", args("p_body" to body, "p_match" to match)) as JSONObject)
+    suspend fun readNotes() { api.rpc("read_notes") }
     suspend fun weekly(scope: String): List<BoardRow> = (api.rpc("weekly_board", args("p_scope" to scope)) as? JSONArray).list { BoardRow(card(it), it.optInt("points"), it.optInt("games"), 0, it.optBoolean("me")) }
     suspend fun topicBoard(topic: String, scope: String): List<BoardRow> = (api.rpc("topic_board", args("p_topic" to topic, "p_scope" to scope)) as? JSONArray).list { BoardRow(card(it), it.optInt("xp"), it.optInt("played"), it.optInt("best"), it.optBoolean("me")) }
     suspend fun detail(id: String): Pair<Match, List<DetailRound>> {

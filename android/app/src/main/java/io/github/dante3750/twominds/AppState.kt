@@ -115,8 +115,10 @@ class AppState(ctx: Context) {
 
     // a challenge link that arrived before sign-in
     var pendingChallenge: String? = null
+    var pendingCouple = false
     var linkError by mutableStateOf<String?>(null)
     fun openLink(text: String?) {
+        if (text == Alerts.COUPLE_LINK) { if (profile != null) go(Route.Couple) else pendingCouple = true; return }
         if (text != null && text.startsWith(io.github.dante3750.twominds.data.LINK)) {
             launch {
                 try { if (api.signInFromLink(text)) onSignedIn() } catch (e: ApiException) { linkError = e.message }

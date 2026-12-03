@@ -39,6 +39,8 @@ fun ResultsScreen(id: String) {
     var after by remember { mutableStateOf<Profile?>(null) }
     val before = remember { s.profile }
     var levelUp by remember { mutableStateOf<Int?>(null) }
+    var partnerId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { partnerId = try { s.game.couple().partner?.id } catch (_: Exception) { null } }
 
     LaunchedEffect(id) {
         var x: Match? = null
@@ -141,6 +143,14 @@ fun ResultsScreen(id: String) {
             }
             if (oppScore != null && res != "p" && res != null) Btn("Share this result", Modifier.fillMaxWidth(), icon = "share") {
                 share(ctx, when (res) { "w" -> "I beat $oppName ${mine.score}–$oppScore at ${t.name} on Two Minds!"; "l" -> "$oppName beat me $oppScore–${mine.score} at ${t.name} on Two Minds. Rematch soon."; else -> "$oppName and I drew ${mine.score}–$oppScore at ${t.name} on Two Minds." })
+            }
+            if (opp != null && partnerId == opp.card.id) Btn("Send ${opp.card.name} a note", Modifier.fillMaxWidth(), icon = "heart", color = Color(0xFFFF7096)) {
+                s.sheet = {
+                    H2("A note for ${opp.card.name}")
+                    val picks = when (res) { "w" -> listOf("Good game ❤️", "Better luck next time 😘", "Rematch? 😏"); "l" -> listOf("You're too smart ❤️", "Lucky win 😤", "Rematch? 😏"); else -> listOf("Same brain ❤️", "Rematch? 😏", "Good game ❤️") }
+                    picks.forEach { n -> Btn(n, Modifier.fillMaxWidth()) { s.sheet = null; s.launch { s.game.sendNote(n, x.id); s.toast("Note sent ❤️") } } }
+                    Btn("Write my own in Couple corner", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null; s.go(Route.Couple) }
+                }
             }
             Btn("See every round", Modifier.fillMaxWidth(), icon = "eye") { s.go(Route.Detail(x.id)) }
             Btn("Home", Modifier.fillMaxWidth(), kind = "ghost") { s.resetTo(Route.Home) }

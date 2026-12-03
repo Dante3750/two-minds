@@ -83,6 +83,22 @@ fun HomeScreen() {
             Way("heart", "Couple", Color(0xFFFF7096)) { s.go(Route.Couple) }
         }
 
+        // couple nudges: an unread love note, or your partner already answered today's questions
+        val ib = s.inbox
+        val note = ib?.notes?.firstOrNull()
+        if (note != null || ib?.partnerWaiting == true) {
+            val shape = RoundedCornerShape(20.dp); val pink = Color(0xFFFF7096)
+            Row(Modifier.fillMaxWidth().press(label = "Open couple corner") { s.go(Route.Couple) }.clip(shape).background(pink.copy(alpha = 0.16f))
+                .border(1.dp, pink.copy(alpha = 0.5f), shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(if (note != null) "heart" else "sun", 26.dp, pink)
+                Column(Modifier.weight(1f)) {
+                    if (note != null) { Txt("Note from ${note.from.name}", weight = FontWeight.Bold); Small(note.body, lines = 2) }
+                    else { Txt("Your turn ❤️", weight = FontWeight.Bold); Small("Your partner answered today's 3 questions about you two") }
+                }
+                Icon("chev", 18.dp, p.muted)
+            }
+        }
+
         SectionHead(if (mine.isNotEmpty()) "Your topics" else "Popular topics", "All ${s.playable.size}") { s.go(Route.Topics) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { t -> TopicTile(t, Modifier.width(118.dp)) { s.go(Route.TopicPage(t.id)) } }

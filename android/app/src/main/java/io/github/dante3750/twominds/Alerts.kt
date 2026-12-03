@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit
  */
 object Alerts {
     private const val CHANNEL = "play"
+    const val COUPLE_LINK = "twominds://couple"
     @Volatile var foreground = false
 
     fun schedule(ctx: Context) {
@@ -55,7 +56,8 @@ object Alerts {
 
     /** Everything in this inbox counts as seen (the person is looking at the app). */
     fun markSeen(ctx: Context, ib: Inbox) {
-        val keys = ib.challenges.map { "c:" + it.id } + ib.results.map { "r:" + it.match }
+        val keys = ib.challenges.map { "c:" + it.id } + ib.results.map { "r:" + it.match } + ib.notes.map { "n:" + it.id } +
+            (if (ib.partnerWaiting) listOf("w:" + java.time.LocalDate.now()) else emptyList())
         val p = seen(ctx); val old = p.getStringSet("keys", emptySet())!!
         p.edit().putStringSet("keys", (old + keys).toList().takeLast(300).toSet()).putInt("requests", ib.requests).apply()
     }
@@ -75,6 +77,13 @@ object Alerts {
             if ("r:" + r.match in old) continue
             val verdict = when { r.score > r.myScore -> "beat you"; r.score < r.myScore -> "lost to you"; else -> "tied with you" }
             post(ctx, ("r" + r.match).hashCode(), "${r.player.name} $verdict", "${topicName(r.topic)}: ${r.score} vs your ${r.myScore}", null); n++
+        }
+        for (note in ib.notes) {
+            if ("n:" + note.id in old) continue
+            post(ctx, ("n" + note.id).hashCode(), "💌 ${note.from.name}", note.body, COUPLE_LINK); n++
+        }
+        if (ib.partnerWaiting && "w:" + java.time.LocalDate.now() !in old) {
+            post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK); n++
         }
         if (ib.requests > p.getInt("requests", 0)) {
             post(ctx, 7, "New friend request", "Someone wants to play with you on Two Minds", null); n++

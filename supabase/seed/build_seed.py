@@ -41,6 +41,11 @@ for i in range(0, len(rows), 500):
     out.append('insert into public.questions (topic_id, q, a, w, difficulty, source, license, norm) values')
     out.append(',\n'.join(rows[i:i + 500]))
     out.append('on conflict (norm) do nothing;')
+# couple prompts ("Us today"): each has 4 options
+cp = json.load(open(os.path.join(DATA, 'couple.json'), encoding='utf-8'))['know']
+out.append('insert into public.couple_prompts (id, q, o) values')
+out.append(',\n'.join(f"({i},{q(r['q'])},array[{','.join(q(o) for o in r['o'])}])" for i, r in enumerate(cp) if len(r['o']) == 4))
+out.append('on conflict (id) do update set q = excluded.q, o = excluded.o;')
 out.append('commit;')
 open(os.path.join(ROOT, 'supabase', 'seed.sql'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 print(len(rows), 'questions', dict(sorted(per.items())))

@@ -66,6 +66,9 @@ def post(path, body, token=None):
     req = urllib.request.Request(API + path, data=json.dumps(body).encode(), method='POST', headers={'Content-Type': 'application/json', 'apikey': 'anon', **({'Authorization': 'Bearer ' + token} if token else {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         t = r.read().decode(); return json.loads(t) if t.strip() else None
+def token(email): return post('/auth/v1/verify', {'type': 'email', 'email': email, 'token': '123456'})['access_token']
+def rpc(tok, fn, **args): return post('/rest/v1/rpc/' + fn, args, tok)
+
 def player_b(topic):
     s = post('/auth/v1/verify', {'type': 'email', 'email': 'rival@e2e.dev', 'token': '123456'}); tok = s['access_token']
     try: post('/rest/v1/rpc/create_profile', {'p_username': 'rival_rohan', 'p_name': 'Rohan', 'p_color': '#38d6ff'}, tok)
@@ -130,7 +133,30 @@ try:
     tap('Their name'); type_('Rohan'); hide_keyboard(); shot('18_couple')
     tap('Who\'s more likely to…'); time.sleep(1); shot('18b_couple_cover'); tap("I'm ready"); time.sleep(1); shot('18c_couple_vote')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
-    tap('Match history'); time.sleep(2); shot('19_history')
+
+    # couple: Rohan and Ananya become friends and Rohan picks her; she picks him back in the app
+    ta, tb = token('ananya@e2e.dev'), token('rival@e2e.dev')
+    me_a = rpc(ta, 'my_profile'); rpc(tb, 'friend_request', p_who='@' + me_a['username']); rpc(ta, 'friend_respond', p_other=rpc(tb, 'my_profile')['id'], p_accept=True)
+    rpc(tb, 'set_partner', p_user=me_a['id'])
+    tap('Play'); time.sleep(1); tap('Couple'); time.sleep(2)
+    check('couple: sees who picked her', wait('Rohan picked you!', 8) is not None); shot('20_couple_picked')
+    press('Pick Rohan too'); time.sleep(2)
+    check('couple: paired up', wait('You & Rohan', 8) is not None); shot('21_couple_paired')
+    today = rpc(ta, 'my_couple')['today']
+    tap_scroll('Start'); time.sleep(1); shot('22_us_today_q')
+    for k in range(6):
+        pr = today['prompts'][k % 3]; tap(pr['o'][k % 4], 8); time.sleep(0.8)
+    check('couple: waiting for partner', wait('Waiting for Rohan', 8) is not None); shot('23_us_waiting')
+    rpc(tb, 'couple_answer', p_self=[0, 1, 2], p_guess=[0, 1, 2])
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); tap('Couple'); time.sleep(2.5)
+    check('couple: answers revealed', wait('of 6 right today', 8) is not None); shot('24_us_reveal')
+    rpc(tb, 'send_note', p_body='Proud of you ❤️', p_match=None)
+    tap_scroll('Miss you'); time.sleep(1.5)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); tap('Couple'); time.sleep(2.5); scroll(); scroll()
+    check('couple: notes both ways', find('Miss you') is not None and find('Proud of you ❤️') is not None); shot('25_notes')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+    tap('Profile'); time.sleep(1.5)
+    tap_scroll('Match history'); time.sleep(2); shot('19_history')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     check('back button returns home', wait('Find an opponent', 5) is not None)
 except Exception as e:

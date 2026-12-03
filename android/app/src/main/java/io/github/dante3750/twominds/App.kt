@@ -42,6 +42,7 @@ fun App(s: AppState) {
             androidx.core.content.ContextCompat.checkSelfPermission(s.app, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }
+    LaunchedEffect(s.profile?.card?.id) { if (s.profile != null && s.pendingCouple) { s.pendingCouple = false; s.go(Route.Couple) } }
     LaunchedEffect(s.profile?.card?.id) { val id = s.pendingChallenge; if (s.profile != null && id != null) { s.pendingChallenge = null; s.go(Route.Challenge(id)) } }
     CompositionLocalProvider(LocalApp provides s, LocalPalette provides s.palette) {
         val p = pal
