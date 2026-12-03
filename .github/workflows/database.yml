@@ -1,13 +1,9 @@
 name: Set up database
 
 # Applies supabase/migrations/*.sql (each once) and the question bank to the
-# Supabase project in the SUPABASE_DB_URL secret. Run it from the Actions tab,
-# or it runs by itself when the SQL changes on native-app.
+# Supabase project in the SUPABASE_DB_URL secret. Run it by hand from the Actions tab.
 on:
   workflow_dispatch:
-  push:
-    branches: [native-app]
-    paths: ['supabase/migrations/**', 'supabase/seed.sql']
 
 concurrency: database
 
