@@ -16,6 +16,8 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 const val LINK = "twominds://login"
+/** Email links land here first; the page hands the sign-in to the app (twominds://login?...). */
+const val WEB_LOGIN = "https://dante3750.github.io/two-minds/login/"
 
 class ApiException(message: String, val code: String? = null) : Exception(message)
 
@@ -58,9 +60,9 @@ class Api(context: Context) {
 
     // ---------- sign-in with a 6-digit email code
     // The email carries a sign-in link (and a 6-digit code when the project's email template includes one).
-    // The link comes back to the app as twominds://login#access_token=...&refresh_token=...
+    // The link opens WEB_LOGIN, which passes the tokens to the app as twominds://login?access_token=...
     suspend fun sendCode(address: String) {
-        post("/auth/v1/otp?redirect_to=" + java.net.URLEncoder.encode(LINK, "UTF-8"),
+        post("/auth/v1/otp?redirect_to=" + java.net.URLEncoder.encode(WEB_LOGIN, "UTF-8"),
             JSONObject().put("email", address).put("create_user", true), auth = false)
     }
 
