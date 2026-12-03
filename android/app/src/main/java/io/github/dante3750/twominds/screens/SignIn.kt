@@ -58,18 +58,20 @@ fun SignInScreen() {
             if (step == "email") {
                 Label("Your email")
                 Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, onDone = { if (ok) send() }, tag = "email")
-                Small("We'll email you a 6-digit code. No password.")
-                Btn("Send my code", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { send() }
+                Small("We'll email you a sign-in link. No password.")
+                Btn("Email me a link", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { send() }
             } else {
-                Label("Code sent to ${email.trim()}")
+                Label("Check your email")
+                Txt("We sent a sign-in link to ${email.trim()}. Open the email on this phone and tap the link. It brings you straight back here.", color = p.ink2, lineHeight = 21.sp)
+                Small("If the email shows a 6-digit code instead, type it here:")
                 Field(code, { v -> val d = v.filter { it.isDigit() }.take(6); code = d; if (d.length == 6) verify(d) }, "6-digit code", keyboard = KeyboardType.NumberPassword, big = true, tag = "code")
                 Btn("Sign in", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = code.length == 6) { verify(code) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Txt("Change email", Modifier.press(label = "Change email") { step = "email"; code = ""; msg = null }.padding(6.dp), 13.sp, color = p.goldText)
-                    Txt("Send a new code", Modifier.press(label = "Send a new code") { send() }.padding(6.dp), 13.sp, color = p.goldText)
+                    Txt("Send a new link", Modifier.press(label = "Send a new code") { send() }.padding(6.dp), 13.sp, color = p.goldText)
                 }
             }
-            msg?.let { Txt(it, size = 13.sp, color = p.bad) }
+            (msg ?: s.linkError)?.let { Txt(it, size = 13.sp, color = p.bad) }
         }
         Small("Your account keeps your friends, levels and history on any phone.", Modifier.fillMaxWidth(), align = TextAlign.Center)
     }

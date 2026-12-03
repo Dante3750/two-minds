@@ -113,7 +113,14 @@ class AppState(ctx: Context) {
 
     // a challenge link that arrived before sign-in
     var pendingChallenge: String? = null
+    var linkError by mutableStateOf<String?>(null)
     fun openLink(text: String?) {
+        if (text != null && text.startsWith(io.github.dante3750.twominds.data.LINK)) {
+            launch {
+                try { if (api.signInFromLink(text)) onSignedIn() } catch (e: ApiException) { linkError = e.message }
+            }
+            return
+        }
         val id = text?.let { Regex("[?&#]m=([0-9a-fA-F-]{36})").find(it)?.groupValues?.get(1) } ?: return
         if (profile == null) pendingChallenge = id else go(Route.Challenge(id))
     }

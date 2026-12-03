@@ -96,7 +96,7 @@ def play_rounds(pick=0, tag='bot'):
 try:
     adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(4)
     shot('01_signin')
-    tap('email'); type_('ananya@e2e.dev'); press('Send my code')
+    tap('email'); type_('ananya@e2e.dev'); press('Email me a link')
     check('code screen', wait('code') is not None); shot('02_code')
     tap('code'); type_('123456')
     check('setup screen after sign-in', wait('What should we call you?', 20) is not None)

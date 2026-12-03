@@ -15,6 +15,8 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
+const val LINK = "twominds://login"
+
 class ApiException(message: String, val code: String? = null) : Exception(message)
 
 /**
@@ -55,8 +57,28 @@ class Api(context: Context) {
     }
 
     // ---------- sign-in with a 6-digit email code
+    // The email carries a sign-in link (and a 6-digit code when the project's email template includes one).
+    // The link comes back to the app as twominds://login#access_token=...&refresh_token=...
     suspend fun sendCode(address: String) {
-        post("/auth/v1/otp", JSONObject().put("email", address).put("create_user", true), auth = false)
+        post("/auth/v1/otp?redirect_to=" + java.net.URLEncoder.encode(LINK, "UTF-8"),
+            JSONObject().put("email", address).put("create_user", true), auth = false)
+    }
+
+    /** Finishes sign-in from the email link. Returns false if the link isn't a sign-in link. */
+    suspend fun signInFromLink(link: String): Boolean {
+        if (!link.startsWith(LINK)) return false
+        val parts = link.substringAfter('#', link.substringAfter('?', "")).split('&')
+            .mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to java.net.URLDecoder.decode(it[1], "UTF-8") } }.toMap()
+        parts["error_description"]?.let { throw ApiException(if (it.contains("expired", true) || it.contains("invalid", true)) "That sign-in link has expired. Ask for a new one." else it) }
+        val at = parts["access_token"] ?: return false
+        val rt = parts["refresh_token"] ?: return false
+        val user = withContext(Dispatchers.IO) {
+            val req = Request.Builder().url("$url/auth/v1/user").header("apikey", key).header("Authorization", "Bearer $at").get().build()
+            parse(execute(req)) as JSONObject
+        }
+        save(JSONObject().put("access_token", at).put("refresh_token", rt)
+            .put("expires_in", parts["expires_in"]?.toLongOrNull() ?: 3600).put("user", user))
+        return true
     }
 
     suspend fun verifyCode(address: String, code: String) {
@@ -92,7 +114,7 @@ class Api(context: Context) {
         return withContext(Dispatchers.IO) {
             val req = Request.Builder().url(url + path).apply {
                 header("apikey", key); header("Content-Type", "application/json")
-                header("Authorization", "Bearer " + (bearer ?: key))
+                if (bearer != null) header("Authorization", "Bearer $bearer")
             }.post(body.toString().toRequestBody(json)).build()
             parse(execute(req))
         }
@@ -100,7 +122,7 @@ class Api(context: Context) {
 
     private suspend fun Request.Builder.headers(auth: Boolean): Request.Builder {
         header("apikey", key)
-        header("Authorization", "Bearer " + ((if (auth) token() else null) ?: key))
+        (if (auth) token() else null)?.let { header("Authorization", "Bearer $it") }
         return this
     }
 
