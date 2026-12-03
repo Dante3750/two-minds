@@ -1,99 +1,952 @@
 [
-{"q":"Who is the mother of Lord Ganesha?","a":"Parvati","w":["Lakshmi","Saraswati","Durga"],"d":1},
-{"q":"Who is Lord Ganesha's brother, the god of war?","a":"Kartikeya","w":["Hanuman","Indra","Bhairava"],"d":1},
-{"q":"What is the vahana (mount) of Kartikeya?","a":"Peacock","w":["Swan","Owl","Parrot"],"d":2},
-{"q":"What is the vahana of Goddess Saraswati?","a":"Swan","w":["Owl","Peacock","Lotus"],"d":2},
-{"q":"What is the vahana of Goddess Lakshmi?","a":"Owl","w":["Swan","Elephant","Cow"],"d":2},
-{"q":"Goddess Durga is usually shown riding which animal?","a":"Lion","w":["Elephant","Bull","Horse"],"d":1},
-{"q":"Which mountain is Lord Shiva's abode?","a":"Mount Kailash","w":["Mount Meru","Mount Mandara","Mount Govardhan"],"d":1},
-{"q":"On which serpent does Lord Vishnu rest?","a":"Shesha","w":["Vasuki","Kaliya","Takshaka"],"d":2},
-{"q":"How many main avatars of Vishnu make up the Dashavatara?","a":"10","w":["7","9","12"],"d":1},
-{"q":"Which avatar of Vishnu was a fish?","a":"Matsya","w":["Kurma","Varaha","Vamana"],"d":1},
-{"q":"Which avatar of Vishnu was a tortoise?","a":"Kurma","w":["Matsya","Varaha","Narasimha"],"d":2},
-{"q":"Which half-man, half-lion avatar of Vishnu killed Hiranyakashipu?","a":"Narasimha","w":["Varaha","Vamana","Parashurama"],"d":1},
-{"q":"Which avatar of Vishnu was a dwarf?","a":"Vamana","w":["Kurma","Kalki","Balarama"],"d":2},
-{"q":"Vamana measured the worlds in three steps to humble which king?","a":"Mahabali","w":["Ravana","Hiranyaksha","Kamsa"],"d":2},
-{"q":"Which avatar of Vishnu carried an axe?","a":"Parashurama","w":["Rama","Balarama","Narasimha"],"d":2},
-{"q":"Which avatar of Vishnu is still to come at the end of Kali Yuga?","a":"Kalki","w":["Vamana","Buddha","Matsya"],"d":1},
-{"q":"In which city was Lord Krishna born?","a":"Mathura","w":["Vrindavan","Dwarka","Gokul"],"d":1},
-{"q":"Who was Krishna's foster mother?","a":"Yashoda","w":["Devaki","Rohini","Kunti"],"d":1},
-{"q":"Who was Krishna's birth mother?","a":"Devaki","w":["Yashoda","Rohini","Radha"],"d":1},
-{"q":"Who was Krishna's wicked uncle, the king of Mathura?","a":"Kansa","w":["Shishupala","Jarasandha","Duryodhana"],"d":1},
-{"q":"Which hill did Krishna lift to shelter the people from Indra's rain?","a":"Govardhan","w":["Kailash","Mandara","Chitrakoot"],"d":1},
-{"q":"What is the name of Krishna's conch?","a":"Panchajanya","w":["Devadatta","Paundra","Anantavijaya"],"d":3},
-{"q":"What is the name of the spinning discus weapon of Vishnu and Krishna?","a":"Sudarshana Chakra","w":["Vajra","Trishula","Pashupatastra"],"d":1},
-{"q":"Which coastal city did Krishna rule later in life?","a":"Dwarka","w":["Mathura","Hastinapura","Indraprastha"],"d":1},
-{"q":"Who was Lord Rama's father?","a":"Dasharatha","w":["Janaka","Bharata","Raghu"],"d":1},
-{"q":"Who was Lord Rama's mother?","a":"Kaushalya","w":["Kaikeyi","Sumitra","Mandodari"],"d":2},
-{"q":"Which queen demanded that Rama be sent into exile?","a":"Kaikeyi","w":["Kaushalya","Sumitra","Manthara"],"d":1},
-{"q":"Which brother ruled Ayodhya with Rama's sandals on the throne?","a":"Bharata","w":["Lakshmana","Shatrughna","Vibhishana"],"d":1},
-{"q":"Who was Sita's father?","a":"Janaka","w":["Dasharatha","Drupada","Sugriva"],"d":1},
-{"q":"Sita was the princess of which kingdom?","a":"Mithila","w":["Kosala","Lanka","Kishkindha"],"d":2},
-{"q":"What were the names of Rama and Sita's twin sons?","a":"Lava and Kusha","w":["Nakula and Sahadeva","Angada and Jambavan","Nala and Nila"],"d":1},
-{"q":"Which sister of Ravana had her nose cut off by Lakshmana?","a":"Shurpanakha","w":["Mandodari","Trijata","Tataka"],"d":1},
-{"q":"Which demon disguised himself as a golden deer to lure Rama away?","a":"Maricha","w":["Subahu","Khara","Kumbhakarna"],"d":2},
-{"q":"Which vanara king became Rama's ally?","a":"Sugriva","w":["Vali","Angada","Jambavan"],"d":1},
-{"q":"Which brother of Sugriva did Rama kill?","a":"Vali","w":["Angada","Nala","Jambavan"],"d":2},
-{"q":"Which vanara engineer led the building of the bridge to Lanka?","a":"Nala","w":["Hanuman","Angada","Jambavan"],"d":3},
-{"q":"Who was Hanuman's mother?","a":"Anjana","w":["Ahalya","Tara","Shabari"],"d":2},
-{"q":"Hanuman carried a whole mountain to find which life-saving herb?","a":"Sanjeevani","w":["Tulsi","Soma","Brahmi"],"d":1},
-{"q":"Which brother of Ravana left him to join Rama?","a":"Vibhishana","w":["Kumbhakarna","Indrajit","Khara"],"d":1},
-{"q":"Who was the mother of Yudhishthira, Bhima and Arjuna?","a":"Kunti","w":["Madri","Gandhari","Draupadi"],"d":1},
-{"q":"Who was the mother of the twins Nakula and Sahadeva?","a":"Madri","w":["Kunti","Gandhari","Satyavati"],"d":2},
-{"q":"Who was the eldest Pandava brother?","a":"Yudhishthira","w":["Bhima","Arjuna","Karna"],"d":1},
-{"q":"Which Pandava was famed for his strength and his mace?","a":"Bhima","w":["Arjuna","Nakula","Yudhishthira"],"d":1},
-{"q":"Who was the eldest of the Kaurava brothers?","a":"Duryodhana","w":["Dushasana","Vikarna","Karna"],"d":1},
-{"q":"How many Kaurava brothers were there?","a":"100","w":["5","50","1000"],"d":1},
-{"q":"Who was the mother of the Kauravas?","a":"Gandhari","w":["Kunti","Satyavati","Madri"],"d":1},
-{"q":"Which uncle of the Kauravas won the game of dice for them?","a":"Shakuni","w":["Vidura","Bhishma","Drona"],"d":1},
-{"q":"Which warrior did Arjuna shelter behind to bring down Bhishma?","a":"Shikhandi","w":["Dhrishtadyumna","Satyaki","Abhimanyu"],"d":2},
-{"q":"Who taught archery to both the Pandavas and the Kauravas?","a":"Dronacharya","w":["Kripacharya","Bhishma","Parashurama"],"d":1},
-{"q":"Who was Dronacharya's son?","a":"Ashwatthama","w":["Karna","Ekalavya","Jayadratha"],"d":2},
-{"q":"Duryodhana made Karna the king of which land?","a":"Anga","w":["Sindhu","Kalinga","Magadha"],"d":2},
-{"q":"Who is traditionally credited with composing the Mahabharata?","a":"Vyasa","w":["Valmiki","Kalidasa","Tulsidas"],"d":1},
-{"q":"Which god wrote down the Mahabharata as it was dictated?","a":"Ganesha","w":["Brahma","Saraswati","Hanuman"],"d":1},
-{"q":"Which son of Arjuna was trapped in the Chakravyuha?","a":"Abhimanyu","w":["Iravan","Babruvahana","Ghatotkacha"],"d":1},
-{"q":"Who was Bhima's giant son?","a":"Ghatotkacha","w":["Abhimanyu","Barbarika","Iravan"],"d":2},
-{"q":"In which game did Yudhishthira lose his kingdom?","a":"Dice","w":["Chess","Archery","Wrestling"],"d":1},
-{"q":"In whose kingdom did the Pandavas spend their year in disguise?","a":"Virata","w":["Drupada","Shalya","Jarasandha"],"d":2},
-{"q":"Who was Draupadi's father?","a":"Drupada","w":["Virata","Janaka","Shalya"],"d":2},
-{"q":"Kurukshetra, the Mahabharata battlefield, is in which present-day state?","a":"Haryana","w":["Uttar Pradesh","Punjab","Rajasthan"],"d":2},
-{"q":"Who is the king of the devas and lord of rain?","a":"Indra","w":["Agni","Varuna","Surya"],"d":1},
-{"q":"What is the name of Indra's thunderbolt weapon?","a":"Vajra","w":["Trishula","Sudarshana","Gandiva"],"d":2},
-{"q":"What is the name of Indra's white elephant?","a":"Airavata","w":["Uchchaihshravas","Gajendra","Nandi"],"d":2},
-{"q":"Who is the Hindu god of fire?","a":"Agni","w":["Vayu","Surya","Varuna"],"d":1},
-{"q":"Who is the Hindu god of the wind?","a":"Vayu","w":["Agni","Indra","Soma"],"d":1},
-{"q":"Which god is the creator in the Hindu Trimurti?","a":"Brahma","w":["Vishnu","Shiva","Indra"],"d":1},
-{"q":"Which wife of Shiva gave up her life at her father Daksha's sacrifice?","a":"Sati","w":["Parvati","Ganga","Annapurna"],"d":2},
-{"q":"Shiva is called Neelkantha because he drank what?","a":"Poison","w":["Amrita","Soma","Ganga water"],"d":1},
-{"q":"Whose penance brought the river Ganga down to Earth?","a":"Bhagiratha","w":["Vishwamitra","Agastya","Dhruva"],"d":2},
-{"q":"What nectar of immortality came out of the churning of the ocean?","a":"Amrita","w":["Soma","Halahala","Madhu"],"d":1},
-{"q":"Which enchantress form did Vishnu take to share out the amrita?","a":"Mohini","w":["Maya","Tilottama","Menaka"],"d":2},
-{"q":"What is the wish-granting divine cow called?","a":"Kamadhenu","w":["Nandini","Surabhi","Gauri"],"d":2},
-{"q":"Savitri won back the life of her husband from Yama. What was his name?","a":"Satyavan","w":["Nala","Dushyanta","Harishchandra"],"d":2},
-{"q":"Who is the Greek goddess of wisdom?","a":"Athena","w":["Hera","Artemis","Demeter"],"d":1},
-{"q":"Who is the Greek god of the underworld?","a":"Hades","w":["Ares","Hermes","Apollo"],"d":1},
-{"q":"Who is the Greek goddess of love and beauty?","a":"Aphrodite","w":["Athena","Hera","Persephone"],"d":1},
-{"q":"Which winged-sandalled god was the messenger of the Greek gods?","a":"Hermes","w":["Apollo","Ares","Hephaestus"],"d":1},
-{"q":"How many labours did Heracles have to complete?","a":"12","w":["7","10","9"],"d":1},
-{"q":"Which Greek hero killed the Minotaur?","a":"Theseus","w":["Perseus","Jason","Odysseus"],"d":1},
-{"q":"What did Jason and the Argonauts set out to find?","a":"The Golden Fleece","w":["The Holy Grail","Pandora's box","The apple of discord"],"d":1},
-{"q":"Which island was Odysseus trying to get home to?","a":"Ithaca","w":["Crete","Sparta","Rhodes"],"d":2},
-{"q":"Who was the faithful wife of Odysseus?","a":"Penelope","w":["Helen","Clytemnestra","Andromache"],"d":2},
-{"q":"What did Pandora let loose when she opened her jar?","a":"All the world's evils","w":["Fire","The seasons","The first rainbow"],"d":1},
-{"q":"Narcissus fell in love with what?","a":"His own reflection","w":["A nymph called Echo","A goddess","A golden statue"],"d":1},
-{"q":"Which three-headed dog guards the Greek underworld?","a":"Cerberus","w":["Orthrus","Typhon","Ladon"],"d":1},
-{"q":"What is the name of the winged horse of Greek myth?","a":"Pegasus","w":["Arion","Bucephalus","Sleipnir"],"d":1},
-{"q":"Who is the Roman god of war?","a":"Mars","w":["Jupiter","Mercury","Neptune"],"d":1},
-{"q":"Who is the Roman goddess of love?","a":"Venus","w":["Juno","Minerva","Diana"],"d":1},
-{"q":"Who is the one-eyed chief god of Norse mythology?","a":"Odin","w":["Thor","Tyr","Freyr"],"d":1},
-{"q":"What is the name of Thor's hammer?","a":"Mjolnir","w":["Gungnir","Gram","Tyrfing"],"d":1},
-{"q":"What is the Norse end of the world called?","a":"Ragnarok","w":["Valhalla","Midgard","Ginnungagap"],"d":1},
-{"q":"What is the great hall where Odin gathers slain warriors?","a":"Valhalla","w":["Asgard","Helheim","Bifrost"],"d":1},
-{"q":"Which Egyptian god has the head of a falcon?","a":"Horus","w":["Anubis","Thoth","Set"],"d":1},
-{"q":"Who is the sun goddess of Japanese Shinto myth?","a":"Amaterasu","w":["Izanami","Inari","Benzaiten"],"d":2},
-{"q":"Which hero-king stars in the ancient Mesopotamian epic?","a":"Gilgamesh","w":["Hammurabi","Sargon","Enkidu"],"d":2},
-{"q":"Which feathered serpent god was worshipped by the Aztecs?","a":"Quetzalcoatl","w":["Huitzilopochtli","Tlaloc","Tezcatlipoca"],"d":2},
-{"q":"What is the name of King Arthur's legendary sword?","a":"Excalibur","w":["Durendal","Joyeuse","Kusanagi"],"d":1},
-{"q":"Which Greek musician went to the underworld to bring back Eurydice?","a":"Orpheus","w":["Apollo","Pan","Adonis"],"d":1}
+{
+"q": "Who is the mother of Lord Ganesha?",
+"a": "Parvati",
+"w": [
+"Lakshmi",
+"Saraswati",
+"Durga"
+],
+"d": 1
+},
+{
+"q": "Who is Lord Ganesha's brother, the god of war?",
+"a": "Kartikeya",
+"w": [
+"Hanuman",
+"Indra",
+"Bhairava"
+],
+"d": 1
+},
+{
+"q": "What is the vahana (mount) of Kartikeya?",
+"a": "Peacock",
+"w": [
+"Swan",
+"Owl",
+"Parrot"
+],
+"d": 2
+},
+{
+"q": "What is the vahana of Goddess Saraswati?",
+"a": "Swan",
+"w": [
+"Owl",
+"Peacock",
+"Lotus"
+],
+"d": 2
+},
+{
+"q": "What is the vahana of Goddess Lakshmi?",
+"a": "Owl",
+"w": [
+"Swan",
+"Elephant",
+"Cow"
+],
+"d": 2
+},
+{
+"q": "Goddess Durga is usually shown riding which animal?",
+"a": "Lion",
+"w": [
+"Elephant",
+"Bull",
+"Horse"
+],
+"d": 1
+},
+{
+"q": "Which mountain is Lord Shiva's abode?",
+"a": "Mount Kailash",
+"w": [
+"Mount Meru",
+"Mount Mandara",
+"Mount Govardhan"
+],
+"d": 1
+},
+{
+"q": "On which serpent does Lord Vishnu rest?",
+"a": "Shesha",
+"w": [
+"Vasuki",
+"Kaliya",
+"Takshaka"
+],
+"d": 2
+},
+{
+"q": "How many main avatars of Vishnu make up the Dashavatara?",
+"a": "10",
+"w": [
+"7",
+"9",
+"12"
+],
+"d": 1
+},
+{
+"q": "Which avatar of Vishnu was a fish?",
+"a": "Matsya",
+"w": [
+"Kurma",
+"Varaha",
+"Vamana"
+],
+"d": 1
+},
+{
+"q": "Which avatar of Vishnu was a tortoise?",
+"a": "Kurma",
+"w": [
+"Matsya",
+"Varaha",
+"Narasimha"
+],
+"d": 2
+},
+{
+"q": "Which half-man, half-lion avatar of Vishnu killed Hiranyakashipu?",
+"a": "Narasimha",
+"w": [
+"Varaha",
+"Vamana",
+"Parashurama"
+],
+"d": 1
+},
+{
+"q": "Which avatar of Vishnu was a dwarf?",
+"a": "Vamana",
+"w": [
+"Kurma",
+"Kalki",
+"Balarama"
+],
+"d": 2
+},
+{
+"q": "Vamana measured the worlds in three steps to humble which king?",
+"a": "Mahabali",
+"w": [
+"Ravana",
+"Hiranyaksha",
+"Kamsa"
+],
+"d": 2
+},
+{
+"q": "Which avatar of Vishnu carried an axe?",
+"a": "Parashurama",
+"w": [
+"Rama",
+"Balarama",
+"Narasimha"
+],
+"d": 2
+},
+{
+"q": "Which avatar of Vishnu is still to come at the end of Kali Yuga?",
+"a": "Kalki",
+"w": [
+"Vamana",
+"Buddha",
+"Matsya"
+],
+"d": 1
+},
+{
+"q": "In which city was Lord Krishna born?",
+"a": "Mathura",
+"w": [
+"Vrindavan",
+"Dwarka",
+"Gokul"
+],
+"d": 1
+},
+{
+"q": "Who was Krishna's foster mother?",
+"a": "Yashoda",
+"w": [
+"Devaki",
+"Rohini",
+"Kunti"
+],
+"d": 1
+},
+{
+"q": "Who was Krishna's birth mother?",
+"a": "Devaki",
+"w": [
+"Yashoda",
+"Rohini",
+"Radha"
+],
+"d": 1
+},
+{
+"q": "Who was Krishna's wicked uncle, the king of Mathura?",
+"a": "Kansa",
+"w": [
+"Shishupala",
+"Jarasandha",
+"Duryodhana"
+],
+"d": 1
+},
+{
+"q": "Which hill did Krishna lift to shelter the people from Indra's rain?",
+"a": "Govardhan",
+"w": [
+"Kailash",
+"Mandara",
+"Chitrakoot"
+],
+"d": 1
+},
+{
+"q": "What is the name of Krishna's conch?",
+"a": "Panchajanya",
+"w": [
+"Devadatta",
+"Paundra",
+"Anantavijaya"
+],
+"d": 3
+},
+{
+"q": "What is the name of the spinning discus weapon of Vishnu and Krishna?",
+"a": "Sudarshana Chakra",
+"w": [
+"Vajra",
+"Trishula",
+"Pashupatastra"
+],
+"d": 1
+},
+{
+"q": "Which coastal city did Krishna rule later in life?",
+"a": "Dwarka",
+"w": [
+"Mathura",
+"Hastinapura",
+"Indraprastha"
+],
+"d": 1
+},
+{
+"q": "Who was Lord Rama's father?",
+"a": "Dasharatha",
+"w": [
+"Janaka",
+"Bharata",
+"Raghu"
+],
+"d": 1
+},
+{
+"q": "Who was Lord Rama's mother?",
+"a": "Kaushalya",
+"w": [
+"Kaikeyi",
+"Sumitra",
+"Mandodari"
+],
+"d": 2
+},
+{
+"q": "Which queen demanded that Rama be sent into exile?",
+"a": "Kaikeyi",
+"w": [
+"Kaushalya",
+"Sumitra",
+"Manthara"
+],
+"d": 1
+},
+{
+"q": "Which brother ruled Ayodhya with Rama's sandals on the throne?",
+"a": "Bharata",
+"w": [
+"Lakshmana",
+"Shatrughna",
+"Vibhishana"
+],
+"d": 1
+},
+{
+"q": "Who was Sita's father?",
+"a": "Janaka",
+"w": [
+"Dasharatha",
+"Drupada",
+"Sugriva"
+],
+"d": 1
+},
+{
+"q": "Sita was the princess of which kingdom?",
+"a": "Mithila",
+"w": [
+"Kosala",
+"Lanka",
+"Kishkindha"
+],
+"d": 2
+},
+{
+"q": "What were the names of Rama and Sita's twin sons?",
+"a": "Lava and Kusha",
+"w": [
+"Nakula and Sahadeva",
+"Angada and Jambavan",
+"Nala and Nila"
+],
+"d": 1
+},
+{
+"q": "Which sister of Ravana had her nose cut off by Lakshmana?",
+"a": "Shurpanakha",
+"w": [
+"Mandodari",
+"Trijata",
+"Tataka"
+],
+"d": 1
+},
+{
+"q": "Which demon disguised himself as a golden deer to lure Rama away?",
+"a": "Maricha",
+"w": [
+"Subahu",
+"Khara",
+"Kumbhakarna"
+],
+"d": 2
+},
+{
+"q": "Which vanara king became Rama's ally?",
+"a": "Sugriva",
+"w": [
+"Vali",
+"Angada",
+"Jambavan"
+],
+"d": 1
+},
+{
+"q": "Which brother of Sugriva did Rama kill?",
+"a": "Vali",
+"w": [
+"Angada",
+"Nala",
+"Jambavan"
+],
+"d": 2
+},
+{
+"q": "Which vanara engineer led the building of the bridge to Lanka?",
+"a": "Nala",
+"w": [
+"Hanuman",
+"Angada",
+"Jambavan"
+],
+"d": 3
+},
+{
+"q": "Who was Hanuman's mother?",
+"a": "Anjana",
+"w": [
+"Ahalya",
+"Tara",
+"Shabari"
+],
+"d": 2
+},
+{
+"q": "Hanuman carried a whole mountain to find which life-saving herb?",
+"a": "Sanjeevani",
+"w": [
+"Tulsi",
+"Soma",
+"Brahmi"
+],
+"d": 1
+},
+{
+"q": "Which brother of Ravana left him to join Rama?",
+"a": "Vibhishana",
+"w": [
+"Kumbhakarna",
+"Indrajit",
+"Khara"
+],
+"d": 1
+},
+{
+"q": "Who was the mother of Yudhishthira, Bhima and Arjuna?",
+"a": "Kunti",
+"w": [
+"Madri",
+"Gandhari",
+"Draupadi"
+],
+"d": 1
+},
+{
+"q": "Who was the mother of the twins Nakula and Sahadeva?",
+"a": "Madri",
+"w": [
+"Kunti",
+"Gandhari",
+"Satyavati"
+],
+"d": 2
+},
+{
+"q": "Who was the eldest Pandava brother?",
+"a": "Yudhishthira",
+"w": [
+"Bhima",
+"Arjuna",
+"Karna"
+],
+"d": 1
+},
+{
+"q": "Which Pandava was famed for his strength and his mace?",
+"a": "Bhima",
+"w": [
+"Arjuna",
+"Nakula",
+"Yudhishthira"
+],
+"d": 1
+},
+{
+"q": "Who was the eldest of the Kaurava brothers?",
+"a": "Duryodhana",
+"w": [
+"Dushasana",
+"Vikarna",
+"Karna"
+],
+"d": 1
+},
+{
+"q": "How many Kaurava brothers were there?",
+"a": "100",
+"w": [
+"5",
+"50",
+"1000"
+],
+"d": 1
+},
+{
+"q": "Who was the mother of the Kauravas?",
+"a": "Gandhari",
+"w": [
+"Kunti",
+"Satyavati",
+"Madri"
+],
+"d": 1
+},
+{
+"q": "Which uncle of the Kauravas won the game of dice for them?",
+"a": "Shakuni",
+"w": [
+"Vidura",
+"Bhishma",
+"Drona"
+],
+"d": 1
+},
+{
+"q": "Which warrior did Arjuna shelter behind to bring down Bhishma?",
+"a": "Shikhandi",
+"w": [
+"Dhrishtadyumna",
+"Satyaki",
+"Abhimanyu"
+],
+"d": 2
+},
+{
+"q": "Who taught archery to both the Pandavas and the Kauravas?",
+"a": "Dronacharya",
+"w": [
+"Kripacharya",
+"Bhishma",
+"Parashurama"
+],
+"d": 1
+},
+{
+"q": "Who was Dronacharya's son?",
+"a": "Ashwatthama",
+"w": [
+"Karna",
+"Ekalavya",
+"Jayadratha"
+],
+"d": 2
+},
+{
+"q": "Duryodhana made Karna the king of which land?",
+"a": "Anga",
+"w": [
+"Sindhu",
+"Kalinga",
+"Magadha"
+],
+"d": 2
+},
+{
+"q": "Who is traditionally credited with composing the Mahabharata?",
+"a": "Vyasa",
+"w": [
+"Valmiki",
+"Kalidasa",
+"Tulsidas"
+],
+"d": 1
+},
+{
+"q": "Which god wrote down the Mahabharata as it was dictated?",
+"a": "Ganesha",
+"w": [
+"Brahma",
+"Saraswati",
+"Hanuman"
+],
+"d": 1
+},
+{
+"q": "Which son of Arjuna was trapped in the Chakravyuha?",
+"a": "Abhimanyu",
+"w": [
+"Iravan",
+"Babruvahana",
+"Ghatotkacha"
+],
+"d": 1
+},
+{
+"q": "Who was Bhima's giant son?",
+"a": "Ghatotkacha",
+"w": [
+"Abhimanyu",
+"Barbarika",
+"Iravan"
+],
+"d": 2
+},
+{
+"q": "In which game did Yudhishthira lose his kingdom?",
+"a": "Dice",
+"w": [
+"Chess",
+"Archery",
+"Wrestling"
+],
+"d": 1
+},
+{
+"q": "In whose kingdom did the Pandavas spend their year in disguise?",
+"a": "Virata",
+"w": [
+"Drupada",
+"Shalya",
+"Jarasandha"
+],
+"d": 2
+},
+{
+"q": "Who was Draupadi's father?",
+"a": "Drupada",
+"w": [
+"Virata",
+"Janaka",
+"Shalya"
+],
+"d": 2
+},
+{
+"q": "Kurukshetra, the Mahabharata battlefield, is in which present-day state?",
+"a": "Haryana",
+"w": [
+"Uttar Pradesh",
+"Punjab",
+"Rajasthan"
+],
+"d": 2
+},
+{
+"q": "Who is the king of the devas and lord of rain?",
+"a": "Indra",
+"w": [
+"Agni",
+"Varuna",
+"Surya"
+],
+"d": 1
+},
+{
+"q": "What is the name of Indra's thunderbolt weapon?",
+"a": "Vajra",
+"w": [
+"Trishula",
+"Sudarshana",
+"Gandiva"
+],
+"d": 2
+},
+{
+"q": "What is the name of Indra's white elephant?",
+"a": "Airavata",
+"w": [
+"Uchchaihshravas",
+"Gajendra",
+"Nandi"
+],
+"d": 2
+},
+{
+"q": "Who is the Hindu god of fire?",
+"a": "Agni",
+"w": [
+"Vayu",
+"Surya",
+"Varuna"
+],
+"d": 1
+},
+{
+"q": "Who is the Hindu god of the wind?",
+"a": "Vayu",
+"w": [
+"Agni",
+"Indra",
+"Soma"
+],
+"d": 1
+},
+{
+"q": "Which god is the creator in the Hindu Trimurti?",
+"a": "Brahma",
+"w": [
+"Vishnu",
+"Shiva",
+"Indra"
+],
+"d": 1
+},
+{
+"q": "Which wife of Shiva gave up her life at her father Daksha's sacrifice?",
+"a": "Sati",
+"w": [
+"Parvati",
+"Ganga",
+"Annapurna"
+],
+"d": 2
+},
+{
+"q": "Shiva is called Neelkantha because he drank what?",
+"a": "Poison",
+"w": [
+"Amrita",
+"Soma",
+"Ganga water"
+],
+"d": 1
+},
+{
+"q": "Whose penance brought the river Ganga down to Earth?",
+"a": "Bhagiratha",
+"w": [
+"Vishwamitra",
+"Agastya",
+"Dhruva"
+],
+"d": 2
+},
+{
+"q": "What nectar of immortality came out of the churning of the ocean?",
+"a": "Amrita",
+"w": [
+"Soma",
+"Halahala",
+"Madhu"
+],
+"d": 1
+},
+{
+"q": "Which enchantress form did Vishnu take to share out the amrita?",
+"a": "Mohini",
+"w": [
+"Maya",
+"Tilottama",
+"Menaka"
+],
+"d": 2
+},
+{
+"q": "What is the wish-granting divine cow called?",
+"a": "Kamadhenu",
+"w": [
+"Nandini",
+"Surabhi",
+"Gauri"
+],
+"d": 2
+},
+{
+"q": "Savitri won back the life of her husband from Yama. What was his name?",
+"a": "Satyavan",
+"w": [
+"Nala",
+"Dushyanta",
+"Harishchandra"
+],
+"d": 2
+},
+{
+"q": "Who is the Greek goddess of wisdom?",
+"a": "Athena",
+"w": [
+"Hera",
+"Artemis",
+"Demeter"
+],
+"d": 1
+},
+{
+"q": "Who is the Greek god of the underworld?",
+"a": "Hades",
+"w": [
+"Ares",
+"Hermes",
+"Apollo"
+],
+"d": 1
+},
+{
+"q": "Who is the Greek goddess of love and beauty?",
+"a": "Aphrodite",
+"w": [
+"Athena",
+"Hera",
+"Persephone"
+],
+"d": 1
+},
+{
+"q": "Which winged-sandalled god was the messenger of the Greek gods?",
+"a": "Hermes",
+"w": [
+"Apollo",
+"Ares",
+"Hephaestus"
+],
+"d": 1
+},
+{
+"q": "How many labours did Heracles have to complete?",
+"a": "12",
+"w": [
+"7",
+"10",
+"9"
+],
+"d": 1
+},
+{
+"q": "Which Greek hero killed the Minotaur?",
+"a": "Theseus",
+"w": [
+"Perseus",
+"Jason",
+"Odysseus"
+],
+"d": 1
+},
+{
+"q": "What did Jason and the Argonauts set out to find?",
+"a": "The Golden Fleece",
+"w": [
+"The Holy Grail",
+"Pandora's box",
+"The apple of discord"
+],
+"d": 1
+},
+{
+"q": "Which island was Odysseus trying to get home to?",
+"a": "Ithaca",
+"w": [
+"Crete",
+"Sparta",
+"Rhodes"
+],
+"d": 2
+},
+{
+"q": "Who was the faithful wife of Odysseus?",
+"a": "Penelope",
+"w": [
+"Helen",
+"Clytemnestra",
+"Andromache"
+],
+"d": 2
+},
+{
+"q": "What did Pandora let loose when she opened her jar?",
+"a": "All the world's evils",
+"w": [
+"Fire",
+"The seasons",
+"The first rainbow"
+],
+"d": 1
+},
+{
+"q": "Narcissus fell in love with what?",
+"a": "His own reflection",
+"w": [
+"A nymph called Echo",
+"A goddess",
+"A golden statue"
+],
+"d": 1
+},
+{
+"q": "Which three-headed dog guards the Greek underworld?",
+"a": "Cerberus",
+"w": [
+"Orthrus",
+"Typhon",
+"Ladon"
+],
+"d": 1
+},
+{
+"q": "What is the name of the winged horse of Greek myth?",
+"a": "Pegasus",
+"w": [
+"Arion",
+"Bucephalus",
+"Sleipnir"
+],
+"d": 1
+},
+{
+"q": "Who is the Roman god of war?",
+"a": "Mars",
+"w": [
+"Jupiter",
+"Mercury",
+"Neptune"
+],
+"d": 1
+},
+{
+"q": "Who is the one-eyed chief god of Norse mythology?",
+"a": "Odin",
+"w": [
+"Thor",
+"Tyr",
+"Freyr"
+],
+"d": 1
+},
+{
+"q": "What is the Norse end of the world called?",
+"a": "Ragnarok",
+"w": [
+"Valhalla",
+"Midgard",
+"Ginnungagap"
+],
+"d": 1
+},
+{
+"q": "What is the great hall where Odin gathers slain warriors?",
+"a": "Valhalla",
+"w": [
+"Asgard",
+"Helheim",
+"Bifrost"
+],
+"d": 1
+},
+{
+"q": "Which Egyptian god has the head of a falcon?",
+"a": "Horus",
+"w": [
+"Anubis",
+"Thoth",
+"Set"
+],
+"d": 1
+},
+{
+"q": "Who is the sun goddess of Japanese Shinto myth?",
+"a": "Amaterasu",
+"w": [
+"Izanami",
+"Inari",
+"Benzaiten"
+],
+"d": 2
+},
+{
+"q": "Which hero-king stars in the ancient Mesopotamian epic?",
+"a": "Gilgamesh",
+"w": [
+"Hammurabi",
+"Sargon",
+"Enkidu"
+],
+"d": 2
+},
+{
+"q": "Which feathered serpent god was worshipped by the Aztecs?",
+"a": "Quetzalcoatl",
+"w": [
+"Huitzilopochtli",
+"Tlaloc",
+"Tezcatlipoca"
+],
+"d": 2
+},
+{
+"q": "What is the name of King Arthur's legendary sword?",
+"a": "Excalibur",
+"w": [
+"Durendal",
+"Joyeuse",
+"Kusanagi"
+],
+"d": 1
+},
+{
+"q": "Which Greek musician went to the underworld to bring back Eurydice?",
+"a": "Orpheus",
+"w": [
+"Apollo",
+"Pan",
+"Adonis"
+],
+"d": 1
+}
 ]

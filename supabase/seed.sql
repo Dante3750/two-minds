@@ -212,7 +212,6 @@ insert into public.questions (topic_id, q, a, w, difficulty, source, license, no
 ('bollywood','Who sang the classic ''Lag Ja Gale''?','Lata Mangeshkar',array['Asha Bhosle','Geeta Dutt','Shamshad Begum'],2,'claude','original','whosangtheclassiclagjagale'),
 ('bollywood','Who wrote the patriotic song ''Ae Mere Watan Ke Logon''?','Kavi Pradeep',array['Sahir Ludhianvi','Gulzar','Shailendra'],3,'claude','original','whowrotethepatrioticsongaemerewatankelogon'),
 ('bollywood','Who composed the music for Roja (1992)?','A. R. Rahman',array['Ilaiyaraaja','Anu Malik','Nadeem-Shravan'],1,'claude','original','whocomposedthemusicforroja1992'),
-('bollywood','A. R. Rahman won two Oscars for which film?','Slumdog Millionaire',array['Lagaan','Life of Pi','Bombay'],1,'claude','original','arrahmanwontwooscarsforwhichfilm'),
 ('bollywood','Who wrote the lyrics of ''Jai Ho''?','Gulzar',array['Javed Akhtar','Prasoon Joshi','Irshad Kamil'],2,'claude','original','whowrotethelyricsofjaiho'),
 ('bollywood','Who sang ''Chaiyya Chaiyya'' with Sapna Awasthi?','Sukhwinder Singh',array['Sonu Nigam','Udit Narayan','Kumar Sanu'],2,'claude','original','whosangchaiyyachaiyyawithsapnaawasthi'),
 ('bollywood','What was Kishore Kumar''s real name?','Abhas Kumar Ganguly',array['Ashok Kumar Ganguly','Anup Kumar Ganguly','Amit Kumar Ganguly'],3,'claude','original','whatwaskishorekumarsrealname'),
@@ -526,10 +525,10 @@ insert into public.questions (topic_id, q, a, w, difficulty, source, license, no
 ('cricket','Who was the first man to score a double century in an ODI?','Sachin Tendulkar',array['Virender Sehwag','Rohit Sharma','Chris Gayle'],2,'bank','original','whowasthefirstmantoscoreadoublecenturyinanodi'),
 ('cricket','Which team won the first IPL title in 2008?','Rajasthan Royals',array['Chennai Super Kings','Mumbai Indians','Deccan Chargers'],2,'bank','original','whichteamwonthefirstipltitlein2008'),
 ('cricket','An over in which the bowler concedes no runs is called a?','Maiden',array['Dead over','Blank over','Duck over'],2,'bank','original','anoverinwhichthebowlerconcedesnorunsiscalleda'),
-('cricket','Who bowled the famous ''Ball of the Century'' in 1993?','Shane Warne',array['Muttiah Muralitharan','Anil Kumble','Abdul Qadir'],2,'bank','original','whobowledthefamousballofthecenturyin1993')
+('cricket','Who bowled the famous ''Ball of the Century'' in 1993?','Shane Warne',array['Muttiah Muralitharan','Anil Kumble','Abdul Qadir'],2,'bank','original','whobowledthefamousballofthecenturyin1993'),
+('cricket','How long is a cricket pitch between the stumps?','22 yards',array['20 yards','24 yards','26 yards'],2,'bank','original','howlongisacricketpitchbetweenthestumps')
 on conflict (norm) do nothing;
 insert into public.questions (topic_id, q, a, w, difficulty, source, license, norm) values
-('cricket','How long is a cricket pitch between the stumps?','22 yards',array['20 yards','24 yards','26 yards'],2,'bank','original','howlongisacricketpitchbetweenthestumps'),
 ('cricket','Who hit six sixes in an over at the 2007 T20 World Cup?','Yuvraj Singh',array['MS Dhoni','Virender Sehwag','Yusuf Pathan'],2,'bank','original','whohitsixsixesinanoveratthe2007t20worldcup'),
 ('cricket','What was Don Bradman''s career Test batting average?','99.94',array['89.94','95.14','101.20'],3,'bank','original','whatwasdonbradmanscareertestbattingaverage'),
 ('cricket','Which South African fast bowler was nicknamed ''White Lightning''?','Allan Donald',array['Shaun Pollock','Dale Steyn','Makhaya Ntini'],3,'bank','original','whichsouthafricanfastbowlerwasnicknamedwhitelightning'),
@@ -1028,10 +1027,10 @@ insert into public.questions (topic_id, q, a, w, difficulty, source, license, no
 ('geography','Which is the largest country lying entirely within Europe?','Ukraine',array['France','Spain','Germany'],3,'bank','original','whichisthelargestcountrylyingentirelywithineurope'),
 ('geography','Which is the second-deepest lake in the world?','Lake Tanganyika',array['Lake Victoria','Lake Superior','Lake Titicaca'],3,'bank','original','whichistheseconddeepestlakeintheworld'),
 ('geography','Which is the second-longest river in Africa?','Congo',array['Niger','Zambezi','Orange'],3,'bank','original','whichisthesecondlongestriverinafrica'),
-('geography','The Indus river empties into which sea?','Arabian Sea',array['Bay of Bengal','Red Sea','Caspian Sea'],3,'bank','original','theindusriveremptiesintowhichsea')
+('geography','The Indus river empties into which sea?','Arabian Sea',array['Bay of Bengal','Red Sea','Caspian Sea'],3,'bank','original','theindusriveremptiesintowhichsea'),
+('geography','The Strait of Hormuz links the Persian Gulf to which gulf?','Gulf of Oman',array['Gulf of Aden','Gulf of Suez','Gulf of Aqaba'],3,'bank','original','thestraitofhormuzlinksthepersiangulftowhichgulf')
 on conflict (norm) do nothing;
 insert into public.questions (topic_id, q, a, w, difficulty, source, license, norm) values
-('geography','The Strait of Hormuz links the Persian Gulf to which gulf?','Gulf of Oman',array['Gulf of Aden','Gulf of Suez','Gulf of Aqaba'],3,'bank','original','thestraitofhormuzlinksthepersiangulftowhichgulf'),
 ('gk','How many sides does a hexagon have?','6',array['5','7','8'],1,'bank','original','howmanysidesdoesahexagonhave'),
 ('gk','How many legs does an insect have?','6',array['4','8','10'],1,'bank','original','howmanylegsdoesaninsecthave'),
 ('gk','How many days are there in a leap year?','366',array['365','364','367'],1,'bank','original','howmanydaysarethereinaleapyear'),
@@ -1383,7 +1382,6 @@ insert into public.questions (topic_id, q, a, w, difficulty, source, license, no
 ('india','Where is the Reserve Bank of India headquartered?','Mumbai',array['New Delhi','Kolkata','Chennai'],2,'claude','original','whereisthereservebankofindiaheadquartered'),
 ('india','In which city is ISRO headquartered?','Bengaluru',array['Sriharikota','Thiruvananthapuram','Ahmedabad'],2,'claude','original','inwhichcityisisroheadquartered'),
 ('india','In 2023, Chandrayaan-3 landed near which part of the Moon?','South pole',array['North pole','Equator','Far side'],1,'claude','original','in2023chandrayaan3landednearwhichpartofthemoon'),
-('india','What was the name of Chandrayaan-3''s lander?','Vikram',array['Pragyan','Aryabhata','Kalpana'],2,'claude','original','whatwasthenameofchandrayaan3slander'),
 ('india','What was the name of Chandrayaan-3''s rover?','Pragyan',array['Vikram','Mangal','Bhaskara'],2,'claude','original','whatwasthenameofchandrayaan3srover'),
 ('india','What was India''s first satellite, launched in 1975?','Aryabhata',array['Bhaskara','Rohini','INSAT-1A'],2,'claude','original','whatwasindiasfirstsatellitelaunchedin1975'),
 ('india','What is India''s Mars Orbiter Mission popularly called?','Mangalyaan',array['Chandrayaan','Gaganyaan','Aditya-L1'],1,'claude','original','whatisindiasmarsorbitermissionpopularlycalled'),
@@ -1530,13 +1528,14 @@ insert into public.questions (topic_id, q, a, w, difficulty, source, license, no
 ('music','Pandit Ravi Shankar was a world-famous player of which instrument?','Sitar',array['Sarod','Veena','Santoor'],1,'bank','original','panditravishankarwasaworldfamousplayerofwhichinstrument'),
 ('music','Ustad Zakir Hussain was famous for playing which instrument?','Tabla',array['Mridangam','Dholak','Ghatam'],1,'bank','original','ustadzakirhussainwasfamousforplayingwhichinstrument'),
 ('music','Freddie Mercury was the lead singer of which band?','Queen',array['The Who','Led Zeppelin','Aerosmith'],1,'bank','original','freddiemercurywastheleadsingerofwhichband'),
-('music','Which singer is known as the ''King of Pop''?','Michael Jackson',array['Elvis Presley','Prince','Stevie Wonder'],1,'bank','original','whichsingerisknownasthekingofpop')
+('music','Which singer is known as the ''King of Pop''?','Michael Jackson',array['Elvis Presley','Prince','Stevie Wonder'],1,'bank','original','whichsingerisknownasthekingofpop'),
+('music','The Beatles came from which English city?','Liverpool',array['Manchester','London','Birmingham'],1,'bank','original','thebeatlescamefromwhichenglishcity'),
+('music','Which legendary playback singer was Asha Bhosle''s elder sister?','Lata Mangeshkar',array['Geeta Dutt','Shamshad Begum','Suman Kalyanpur'],1,'bank','original','whichlegendaryplaybacksingerwasashabhosleseldersister')
 on conflict (norm) do nothing;
 insert into public.questions (topic_id, q, a, w, difficulty, source, license, norm) values
-('music','The Beatles came from which English city?','Liverpool',array['Manchester','London','Birmingham'],1,'bank','original','thebeatlescamefromwhichenglishcity'),
-('music','Which legendary playback singer was Asha Bhosle''s elder sister?','Lata Mangeshkar',array['Geeta Dutt','Shamshad Begum','Suman Kalyanpur'],1,'bank','original','whichlegendaryplaybacksingerwasashabhosleseldersister'),
 ('music','How many strings does a standard acoustic guitar have?','Six',array['Four','Five','Eight'],1,'bank','original','howmanystringsdoesastandardacousticguitarhave'),
 ('music','Which composer wrote his Ninth Symphony while almost totally deaf?','Beethoven',array['Mozart','Bach','Haydn'],1,'bank','original','whichcomposerwrotehisninthsymphonywhilealmosttotallydeaf'),
+('music','A. R. Rahman won two Oscars for which film?','Slumdog Millionaire',array['Lagaan','Life of Pi','Lion'],1,'bank','original','arrahmanwontwooscarsforwhichfilm'),
 ('music','What is the first note of the Indian sargam?','Sa',array['Re','Pa','Ni'],1,'bank','original','whatisthefirstnoteoftheindiansargam'),
 ('music','Bob Marley is most associated with which music genre?','Reggae',array['Calypso','Salsa','Bossa nova'],1,'bank','original','bobmarleyismostassociatedwithwhichmusicgenre'),
 ('music','RM, Jimin and Jungkook are members of which K-pop group?','BTS',array['EXO','Big Bang','Seventeen'],1,'bank','original','rmjiminandjungkookaremembersofwhichkpopgroup'),
@@ -1858,6 +1857,7 @@ insert into public.questions (topic_id, q, a, w, difficulty, source, license, no
 ('space','Kalpana Chawla died in 2003 aboard which space shuttle?','Columbia',array['Challenger','Discovery','Atlantis'],2,'bank','original','kalpanachawladiedin2003aboardwhichspaceshuttle'),
 ('space','What is the largest moon of Saturn?','Titan',array['Enceladus','Rhea','Iapetus'],2,'bank','original','whatisthelargestmoonofsaturn'),
 ('space','Chandrayaan-3 made India the first to land near which part of the Moon?','South pole region',array['North pole region','Lunar equator','Far side centre'],2,'bank','original','chandrayaan3madeindiathefirsttolandnearwhichpartofthemoon'),
+('space','What was the name of Chandrayaan-3''s lander?','Vikram',array['Pragyan','Aryabhata','Kalam'],2,'bank','original','whatwasthenameofchandrayaan3slander'),
 ('space','Who was the second person to walk on the Moon?','Buzz Aldrin',array['Michael Collins','Pete Conrad','Alan Bean'],2,'bank','original','whowasthesecondpersontowalkonthemoon'),
 ('space','ISRO''s main rocket launch centre is located at which place?','Sriharikota',array['Chennai','Bengaluru','Ahmedabad'],2,'bank','original','isrosmainrocketlaunchcentreislocatedatwhichplace'),
 ('space','What is the largest moon in our solar system?','Ganymede',array['Titan','Callisto','Io'],3,'bank','original','whatisthelargestmooninoursolarsystem'),
