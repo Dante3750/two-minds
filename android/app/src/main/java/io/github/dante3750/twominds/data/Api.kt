@@ -79,7 +79,7 @@ class Api(context: Context) {
                 throw ApiException("Wrong password for this email.")
             throw e
         }
-        if (!o.has("access_token")) throw ApiException("Account created. Open the confirmation email we sent, then sign in here.")
+        if (!o.has("access_token")) throw ApiException("Account created! Tap the link in the email we just sent (a web page opening is fine), then come back here and tap Continue again.")
         save(o)
     }
 
