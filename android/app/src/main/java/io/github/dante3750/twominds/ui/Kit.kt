@@ -213,7 +213,7 @@ fun SectionHead(title: String, action: String? = null, onAction: () -> Unit = {}
 
 @Composable
 fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, keyboard: KeyboardType = KeyboardType.Text,
-          big: Boolean = false, onDone: (() -> Unit)? = null, tag: String? = null) {
+          big: Boolean = false, onDone: (() -> Unit)? = null, tag: String? = null, password: Boolean = false) {
     val p = pal; var focus by remember { mutableStateOf(false) }; val shape = RoundedCornerShape(14.dp)
     val fm = LocalFocusManager.current
     val done = { fm.clearFocus(); onDone?.invoke(); Unit }
@@ -221,6 +221,7 @@ fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifi
         modifier.fillMaxWidth().clip(shape).background(p.bg).border(1.dp, if (focus) p.gold else p.line2, shape).padding(horizontal = 14.dp, vertical = 13.dp)
             .onFocusChanged { focus = it.isFocused }.then(if (tag != null) Modifier.semantics { contentDescription = tag } else Modifier),
         singleLine = true, cursorBrush = SolidColor(p.gold),
+        visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         textStyle = TextStyle(fontFamily = if (big) Display else Lexend, fontWeight = FontWeight.Medium, fontSize = if (big) 26.sp else 16.sp, color = p.ink,
             textAlign = if (big) TextAlign.Center else TextAlign.Start, letterSpacing = if (big) 10.sp else TextUnit.Unspecified),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = if (onDone != null) ImeAction.Go else ImeAction.Done),

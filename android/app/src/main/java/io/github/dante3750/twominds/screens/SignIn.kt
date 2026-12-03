@@ -26,20 +26,14 @@ import kotlinx.coroutines.launch
 fun SignInScreen() {
     val s = LocalApp.current; val p = pal; val scope = rememberCoroutineScope()
     var email by remember { mutableStateOf(s.api.email ?: "") }
-    var code by remember { mutableStateOf("") }
-    var step by remember { mutableStateOf("email") }
+    var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
-    val ok = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email.trim())
+    val ok = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email.trim()) && password.length >= 6
 
-    fun send() = scope.launch {
+    fun go() = scope.launch {
         busy = true; msg = null
-        try { s.api.sendCode(email.trim().lowercase()); step = "code" } catch (e: ApiException) { msg = e.message }
-        busy = false
-    }
-    fun verify(c: String) = scope.launch {
-        busy = true; msg = null
-        try { s.api.verifyCode(email.trim().lowercase(), c); s.onSignedIn() } catch (e: ApiException) { msg = e.message; code = "" }
+        try { s.api.signInWithPassword(email.trim().lowercase(), password); s.onSignedIn() } catch (e: ApiException) { msg = e.message }
         busy = false
     }
 
@@ -55,22 +49,12 @@ fun SignInScreen() {
         }
         if (!s.api.configured) CardBox { Small("This build isn't connected to the game server yet.") }
         CardBox {
-            if (step == "email") {
-                Label("Your email")
-                Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, onDone = { if (ok) send() }, tag = "email")
-                Small("We'll email you a sign-in link. No password.")
-                Btn("Email me a link", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { send() }
-            } else {
-                Label("Check your email")
-                Txt("We sent a sign-in link to ${email.trim()}. Open the email on this phone and tap the link. It brings you straight back here.", color = p.ink2, lineHeight = 21.sp)
-                Small("If the email shows a 6-digit code instead, type it here:")
-                Field(code, { v -> val d = v.filter { it.isDigit() }.take(6); code = d; if (d.length == 6) verify(d) }, "6-digit code", keyboard = KeyboardType.NumberPassword, big = true, tag = "code")
-                Btn("Sign in", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = code.length == 6) { verify(code) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Txt("Change email", Modifier.press(label = "Change email") { step = "email"; code = ""; msg = null }.padding(6.dp), 13.sp, color = p.goldText)
-                    Txt("Send a new link", Modifier.press(label = "Send a new code") { send() }.padding(6.dp), 13.sp, color = p.goldText)
-                }
-            }
+            Label("Your email")
+            Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, tag = "email")
+            Label("Password")
+            Field(password, { password = it }, "At least 6 characters", keyboard = KeyboardType.Password, password = true, onDone = { if (ok) go() }, tag = "password")
+            Small("New here? This creates your account. Already have one? This signs you in.")
+            Btn("Continue", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { go() }
             (msg ?: s.linkError)?.let { Txt(it, size = 13.sp, color = p.bad) }
         }
         Small("Your account keeps your friends, levels and history on any phone.", Modifier.fillMaxWidth(), align = TextAlign.Center)

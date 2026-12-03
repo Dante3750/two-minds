@@ -1,4 +1,4 @@
-"""A stand-in for Supabase during the emulator test: email-code sign-in (the code is always 123456)
+"""A stand-in for Supabase during the emulator test: email + password sign-in (and email codes, always 123456)
 and /rest/v1 forwarded to a local PostgREST. Never used outside CI."""
 import base64, hashlib, hmac, json, os, time, uuid, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -8,6 +8,7 @@ SECRET = os.environ.get('JWT_SECRET', 'e2e-secret-e2e-secret-e2e-secret-123')
 DB = os.environ.get('DB_DSN', 'host=localhost user=postgres password=postgres dbname=twominds_test')
 REST = 'http://127.0.0.1:3000'
 refresh = {}
+passwords = {}
 
 def b64(b): return base64.urlsafe_b64encode(b).rstrip(b'=').decode()
 def jwt(sub, email):
@@ -46,6 +47,13 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith('/auth/v1/verify'):
             if b.get('token') != '123456': return self.send(400, {'msg': 'Token has expired or is invalid'})
             return self.send(200, session(b['email']))
+        if self.path.startswith('/auth/v1/token?grant_type=password'):
+            if passwords.get(b.get('email')) != b.get('password'): return self.send(400, {'code': 400, 'error_code': 'invalid_credentials', 'msg': 'Invalid login credentials'})
+            return self.send(200, session(b['email']))
+        if self.path.startswith('/auth/v1/signup'):
+            if b.get('email') in passwords: return self.send(422, {'code': 422, 'error_code': 'user_already_exists', 'msg': 'User already registered'})
+            if len(b.get('password') or '') < 6: return self.send(422, {'code': 422, 'error_code': 'weak_password', 'msg': 'Password should be at least 6 characters.'})
+            passwords[b['email']] = b['password']; return self.send(200, session(b['email']))
         if self.path.startswith('/auth/v1/token'):
             r = refresh.get(b.get('refresh_token'))
             return self.send(200, session(r[1])) if r else self.send(400, {'msg': 'Invalid Refresh Token'})

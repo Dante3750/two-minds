@@ -66,6 +66,23 @@ class Api(context: Context) {
             JSONObject().put("email", address).put("create_user", true), auth = false)
     }
 
+    /** Email + password. Signs in, or creates the account if this email is new. No email is sent. */
+    suspend fun signInWithPassword(address: String, password: String) {
+        val body = JSONObject().put("email", address).put("password", password)
+        try {
+            save(post("/auth/v1/token?grant_type=password", body, auth = false) as JSONObject); return
+        } catch (e: ApiException) {
+            if (e.code != "400" && e.code != "invalid_credentials") throw e
+        }
+        val o = try { post("/auth/v1/signup", body, auth = false) as JSONObject } catch (e: ApiException) {
+            if (e.message?.contains("already registered", true) == true || e.code == "user_already_exists" || e.code == "422")
+                throw ApiException("Wrong password for this email.")
+            throw e
+        }
+        if (!o.has("access_token")) throw ApiException("Account created. Open the confirmation email we sent, then sign in here.")
+        save(o)
+    }
+
     /** Finishes sign-in from the email link. Returns false if the link isn't a sign-in link. */
     suspend fun signInFromLink(link: String): Boolean {
         if (!link.startsWith(LINK)) return false
@@ -154,6 +171,7 @@ class Api(context: Context) {
     }
 
     private fun friendly(m: String) = when {
+        m.contains("Password should be", true) -> "Use a password of at least 6 characters."
         m.contains("rate limit", true) || m.contains("only request this after", true) -> "Too many codes asked for. Wait a minute and try again."
         m.contains("expired", true) || m.contains("invalid", true) && m.contains("otp", true) -> "That code didn't work. Check the newest email, or ask for a new code."
         else -> m
