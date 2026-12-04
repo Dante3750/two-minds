@@ -41,7 +41,7 @@ private class Bit(val x: Float, val vx: Float, val vy: Float, val spin: Float, v
 
 /** A burst of confetti that falls once over the whole screen. */
 @Composable
-fun Confetti(play: Boolean, colors: List<Color> = listOf(pal.p1, Color.White, pal.p1.copy(alpha = 0.6f), Color(0xFFB0B8C1))) {
+fun Confetti(play: Boolean, colors: List<Color> = BRAND + Color.White) {
     if (!play) return
     val bits = remember {
         val rnd = Random(7)

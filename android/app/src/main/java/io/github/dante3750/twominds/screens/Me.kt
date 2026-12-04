@@ -69,7 +69,7 @@ fun MeScreen() {
                 Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(tc.copy(alpha = 0.2f)).border(1.dp, tc.copy(alpha = 0.45f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon("medal", color = tc) }
                 Column(Modifier.weight(1f)) { H2(tier.name); Small("${prof.seasonPts} pts" + if (next != null) " · ${next.from - prof.seasonPts} to ${next.name}" else " · top tier!") }
             }
-            if (next != null) Bar((prof.seasonPts - tier.from).toFloat() / (next.from - tier.from), hex(tier.color))
+            if (next != null) Bar((prof.seasonPts - tier.from).toFloat() / (next.from - tier.from))
             Small("Points from matches against people this month. Each tier unlocks an avatar frame.")
         }
         if (top.isNotEmpty()) {
@@ -81,7 +81,7 @@ fun MeScreen() {
                         TopicBadge(t, 36.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row { Txt(t.name, Modifier.weight(1f), 13.5.sp, FontWeight.Medium, lines = 1); Small("Lv ${l.lv} · ${titleFor(l.lv, TOPIC_TITLES)}") }
-                            Bar(l.pct, hex(t.color))
+                            Bar(l.pct)
                         }
                     }
                 }

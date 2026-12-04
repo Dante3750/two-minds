@@ -259,7 +259,8 @@ private fun TimerRing(left: Int, total: Int, running: Boolean) {
             val w = 5.dp.toPx(); val inset = w / 2 + 2
             val sz = Size(size.width - inset * 2, size.height - inset * 2)
             drawArc(Color.White.copy(alpha = 0.18f), 0f, 360f, false, Offset(inset, inset), sz, style = Stroke(w))
-            drawArc(if (hurry) WRONG else Color.White, -90f, 360f * pct, false, Offset(inset, inset), sz, style = Stroke(w, cap = StrokeCap.Round))
+            if (hurry) drawArc(WRONG, -90f, 360f * pct, false, Offset(inset, inset), sz, style = Stroke(w, cap = StrokeCap.Round))
+            else drawArc(brand(), -90f, 360f * pct, false, Offset(inset, inset), sz, style = Stroke(w, cap = StrokeCap.Round))
         }
         Txt("${(left + 999) / 1000}", size = 22.sp, color = Color.White, display = true)
     }
@@ -302,6 +303,6 @@ private fun PointsPop(points: Int) {
     if (a.value >= 1f) return
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(start = 64.dp, top = 96.dp)) {
         Txt("+$points", Modifier.graphicsLayer { translationY = -90f * a.value; alpha = if (a.value < 0.7f) 1f else (1f - a.value) / 0.3f; scaleX = 0.8f + a.value * 0.5f; scaleY = 0.8f + a.value * 0.5f },
-            size = 30.sp, color = RIGHT, display = true)
+            size = 30.sp, color = Color(0xFFF472B6), display = true)
     }
 }

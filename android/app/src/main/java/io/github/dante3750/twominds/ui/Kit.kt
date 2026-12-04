@@ -115,7 +115,8 @@ fun Btn(
     val shape = RoundedCornerShape(if (kind == "cta") 18.dp else 16.dp)
     Row(
         modifier.alpha(if (enabled) 1f else 0.5f).press(enabled && !busy, label = title, onClick = onClick)
-            .heightIn(min = if (height > 0.dp) height else if (kind == "cta") 56.dp else 50.dp).clip(shape).background(bg)
+            .heightIn(min = if (height > 0.dp) height else if (kind == "cta") 56.dp else 50.dp).clip(shape)
+            .then(if (kind == "cta" && color == null) Modifier.background(brand()) else Modifier.background(bg))
             .then(if (kind == "cta" || kind == "green") Modifier else Modifier.border(1.dp, p.line2, shape)).padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -177,10 +178,10 @@ fun LevelAvatar(name: String, color: String, xp: Int, size: Dp = 56.dp, frame: S
 }
 
 @Composable
-fun Bar(pct: Float, color: Color = pal.gold, height: Dp = 8.dp, track: Color = pal.line2) {
+fun Bar(pct: Float, color: Color? = null, height: Dp = 8.dp, track: Color = pal.line2) {
     val v by animateFloatAsState(pct.coerceIn(0f, 1f), tween(900), label = "bar")
     Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(height)).background(track)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(v).clip(RoundedCornerShape(height)).background(color))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(v).clip(RoundedCornerShape(height)).then(if (color == null) Modifier.background(brand(false)) else Modifier.background(color)))
     }
 }
 

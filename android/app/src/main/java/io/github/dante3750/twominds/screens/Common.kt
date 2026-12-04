@@ -52,24 +52,26 @@ fun TopBar(title: String? = null, sub: String? = null, right: @Composable (() ->
 
 @Composable
 fun TopicBadge(t: Topic, size: Dp = 36.dp, bg: Color = pal.p1.copy(alpha = 0.12f)) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(bg), contentAlignment = Alignment.Center) { Icon(t.icon, size * 0.55f, pal.p1, 2.1f) }
+    val e = TOPIC_EMOJI[t.id]
+    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(pal.s3), contentAlignment = Alignment.Center) {
+        if (e != null) androidx.compose.material3.Text(e, fontSize = (size.value * 0.52f).sp) else Icon(t.icon, size * 0.55f, pal.p1, 2.1f)
+    }
 }
 
 @Composable
 fun TopicTile(t: Topic, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val s = LocalApp.current; val st = s.profile?.topics?.get(t.id); val c = s.counts[t.id]
+    val s = LocalApp.current; val p = pal; val st = s.profile?.topics?.get(t.id); val c = s.counts[t.id]
     val sub = when { st != null -> "Level ${levelOf(st.xp).lv}"; c != null && c.new > 0 -> "${c.new} new"; else -> "" }
-    val shape = RoundedCornerShape(20.dp)
-    val p = pal
-    Box(modifier.heightIn(min = 116.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape)) {
-        Column(Modifier.padding(12.dp).heightIn(min = 92.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            TopicBadge(t)
+    val shape = RoundedCornerShape(22.dp)
+    Box(modifier.heightIn(min = 122.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape)) {
+        Column(Modifier.padding(12.dp).heightIn(min = 98.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            androidx.compose.material3.Text(TOPIC_EMOJI[t.id] ?: "✨", fontSize = 34.sp)
             Column {
                 Txt(t.name, size = 13.sp, weight = FontWeight.Bold, color = p.ink, lines = 2)
-                if (sub.isNotEmpty()) Txt(sub, size = 11.sp, weight = FontWeight.Medium, color = p.muted)
+                if (sub.isNotEmpty()) Txt(sub, size = 11.sp, weight = FontWeight.Medium, color = if (c != null && c.new > 0 && st == null) p.goldText else p.muted)
             }
         }
-        if (c != null && c.new > 0 && st != null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(9.dp)).background(TILE_INK).padding(horizontal = 7.dp, vertical = 2.dp)) {
+        if (c != null && c.new > 0 && st != null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(9.dp)).background(brand()).padding(horizontal = 7.dp, vertical = 2.dp)) {
             Txt("NEW", size = 10.sp, weight = FontWeight.Bold, color = Color.White)
         }
     }

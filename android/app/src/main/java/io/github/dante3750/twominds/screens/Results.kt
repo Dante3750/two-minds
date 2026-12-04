@@ -89,8 +89,9 @@ fun ResultsScreen(id: String) {
                 Pill("${t.name} · $modeName", t.icon, tc)
                 val hs = remember { Animatable(0.6f) }
                 LaunchedEffect(res) { hs.snapTo(0.6f); hs.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 260f)) }
-                Txt(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, size = 34.sp, weight = FontWeight.Bold, align = TextAlign.Center, spacing = (-1).sp,
-                    color = when (res) { "w" -> p.good; "l" -> p.ink; else -> p.ink })
+                androidx.compose.material3.Text(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, textAlign = TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(brush = if (res == "w") brand(false) else androidx.compose.ui.graphics.SolidColor(p.ink),
+                        fontSize = 34.sp, fontFamily = Lexend, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp))
             }
             CardBox(pad = 18.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -109,7 +110,7 @@ fun ResultsScreen(id: String) {
             if (x.practice) CardBox { Small("Practice: no XP. Today's Daily score is already in.") }
             else if (tl != null) CardBox(border = if (levelUp != null) p.gold.copy(alpha = 0.5f) else null) {
                 Row { Txt("+${maxOf(0, mine.xpGained)} XP", Modifier.weight(1f), weight = FontWeight.Bold, color = p.goldText); Small("Lv ${tl.lv} · ${titleFor(tl.lv, TOPIC_TITLES)}") }
-                Bar(tl.pct, tc)
+                Bar(tl.pct)
             }
             newBadges.forEach { bid ->
                 val b = BADGES.firstOrNull { it.id == bid } ?: return@forEach
@@ -204,7 +205,7 @@ private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.clipRectSafe
 private fun LevelUp(lv: Int, topic: String, color: Color, onClose: () -> Unit) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) { a.animateTo(1f, spring(dampingRatio = 0.45f)); delay(2000); onClose() }
-    Box(Modifier.fillMaxSize().background(color).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(brand()).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.Center) {
         Column(Modifier.scale(a.value), horizontalAlignment = Alignment.CenterHorizontally) {
             Txt("LEVEL UP", size = 13.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = 3.sp)
             Txt("$lv", size = 120.sp, color = TILE_INK, display = true)

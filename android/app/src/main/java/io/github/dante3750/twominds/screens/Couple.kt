@@ -153,7 +153,7 @@ private fun UsToday(t: CoupleDay, partner: Card, set: (Couple) -> Unit) {
             else -> {
                 val i = step % 3; val guess = step >= 3; val pr = t.prompts[i]
                 Label(if (guess) "Guess ${partner.name} · ${i + 1} of 3" else "About you · ${i + 1} of 3")
-                Bar((step + 1) / 6f, if (guess) pal.p1 else pal.p1, 6.dp)
+                Bar((step + 1) / 6f, height = 6.dp)
                 Txt(about(pr.q, if (guess) partner.name else null), size = 19.sp, weight = FontWeight.Bold, lineHeight = 25.sp)
                 pr.options.forEachIndexed { k, o ->
                     val on = picks[step] == k; val shape = RoundedCornerShape(16.dp)

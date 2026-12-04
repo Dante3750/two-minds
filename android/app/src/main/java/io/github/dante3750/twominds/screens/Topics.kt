@@ -64,7 +64,7 @@ fun TopicScreen(id: String) {
                     }
                 }
                 Txt("Lv ${L.lv} · ${titleFor(L.lv, TOPIC_TITLES)}", size = 12.5.sp, weight = FontWeight.Bold, color = p.ink2)
-                Bar(L.pct, p.p1, track = p.line)
+                Bar(L.pct, track = p.line)
             }
         }
         Btn("Play", Modifier.fillMaxWidth(), sub = "Quick match with anyone playing now", kind = "cta", icon = "zap", color = color, height = 68.dp) { s.startQuick(id) }

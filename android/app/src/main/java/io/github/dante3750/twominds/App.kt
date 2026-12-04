@@ -98,7 +98,7 @@ private fun Splash() {
 @Composable
 fun Logo(big: Boolean = false) {
     val p = pal; val sz = if (big) 46.sp else 28.sp
-    Txt("Two Minds", size = sz, color = p.ink, display = true, spacing = (-0.8).sp)
+    androidx.compose.material3.Text("Two Minds", style = androidx.compose.ui.text.TextStyle(brush = brand(false), fontSize = sz, fontFamily = Display, letterSpacing = (-0.8).sp))
 }
 
 @Composable

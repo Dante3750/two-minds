@@ -38,7 +38,7 @@ class AppState(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     // settings
-    var theme by mutableStateOf(prefs.getString("theme", "black") ?: "black")
+    var theme by mutableStateOf(prefs.getString("theme", "night") ?: "night")
     var relaxed by mutableStateOf(prefs.getBoolean("relaxed", false))
     var bot by mutableStateOf(prefs.getInt("bot", 1))
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
