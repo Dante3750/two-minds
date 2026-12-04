@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -46,7 +47,7 @@ fun HomeScreen() {
             IconBtn("history", "Match history") { s.go(Route.History) }
         }
 
-        CardBox(Modifier.press(label = "Your profile") { s.go(Route.Me) }) {
+        CardBox(Modifier.appear(1).press(label = "Your profile") { s.go(Route.Me) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 LevelAvatar(prof.card.name, prof.card.color, prof.card.xp, 52.dp, prof.card.frame)
                 Column(Modifier.weight(1f)) {
@@ -73,7 +74,7 @@ fun HomeScreen() {
             if (ib.requests > 0) Banner(null, "useradd", p.p2, "${ib.requests} friend request${if (ib.requests > 1) "s" else ""}", "Tap to answer", "Open") { s.go(Route.Friends) }
         }
 
-        Hero(onQuick = { s.sheet = { TopicPicker("Quick match on…") { s.startQuick(it) } } }, onAny = { s.startQuick("mixed") })
+        Box(Modifier.appear(2)) { Hero(onQuick = { s.sheet = { TopicPicker("Quick match on…") { s.startQuick(it) } } }, onAny = { s.startQuick("mixed") }) }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Way("zap", "Live", Color(0xFF3DDC97)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
@@ -81,6 +82,14 @@ fun HomeScreen() {
             Way("sun", "Daily", Color(0xFFFFC53D)) { s.startDaily() }
             Way("bot", "Practice", Color(0xFFFF7A6B)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
             Way("heart", "Couple", Color(0xFFFF7096)) { s.go(Route.Couple) }
+        }
+
+        // today: what's fresh
+        Row(Modifier.fillMaxWidth().appear(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val news = s.counts["news"]
+            TodayCard(Modifier.weight(1f), "news", Color(0xFFEF4444), "Current Affairs",
+                if ((news?.new ?: 0) > 0) "${news!!.new} new this week" else "From this week's news") { s.go(Route.TopicPage("news")) }
+            TodayCard(Modifier.weight(1f), "sun", Color(0xFFFFC53D), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
         }
 
         // couple nudges: an unread love note, or your partner already answered today's questions
@@ -107,6 +116,20 @@ fun HomeScreen() {
         if (recent.isNotEmpty()) {
             SectionHead("Recent matches", "See all") { s.go(Route.History) }
             recent.forEach { m -> MatchRow(m) { s.go(Route.Detail(m.id)) } }
+        }
+    }
+}
+
+@Composable
+private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: String, sub: String, onClick: () -> Unit) {
+    val p = pal; val shape = RoundedCornerShape(20.dp)
+    Column(modifier.press(label = title, onClick = onClick).clip(shape)
+        .background(Brush.verticalGradient(listOf(color.copy(alpha = if (p.dark) 0.30f else 0.22f), color.copy(alpha = if (p.dark) 0.10f else 0.08f))))
+        .border(1.dp, color.copy(alpha = 0.45f), shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(color), contentAlignment = Alignment.Center) { Icon(icon, 20.dp, TILE_INK, 2.2f) }
+        Column {
+            Txt(title, size = 15.sp, weight = FontWeight.Bold, lines = 1)
+            Txt(sub, size = 12.sp, color = p.muted, lines = 1)
         }
     }
 }

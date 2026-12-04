@@ -254,6 +254,7 @@ fun Pill(text: String, icon: String? = null, color: Color, onDark: Boolean = fal
 fun Page(tabs: Boolean = false, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = pal
     Box(Modifier.fillMaxSize().background(p.bg)) {
+        AmbientGlow(p.p1, p.p2, if (p.dark) 0.14f else 0.09f)
         Column(
             Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))

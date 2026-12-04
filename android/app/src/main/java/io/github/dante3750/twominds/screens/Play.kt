@@ -66,6 +66,8 @@ fun PlayScreen(match: Match) {
     var rec by remember { mutableStateOf("") }
     var quitArm by remember { mutableStateOf(false) }
     var answering by remember { mutableStateOf(false) }
+    var gain by remember { mutableIntStateOf(0) }; var gainKey by remember { mutableIntStateOf(0) }
+    var inRow by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
     // leaving: back once warns, twice quits (the server counts unanswered rounds as no answer)
@@ -99,6 +101,7 @@ fun PlayScreen(match: Match) {
         val right = a.you.option == a.right
         Sfx.play(if (right) "right" else "wrong"); Sfx.buzz(if (right) "success" else "error")
         myScore = a.total; oppScore += a.opp?.points ?: 0
+        if (right && a.you.points > 0) { gain = a.you.points; gainKey++; inRow++ } else inRow = 0
         log.add(a.you.points to a.opp?.points)
         scope.launch { delay(1900); if (round >= ROUNDS - 1) finish() else loadRound(round + 1) }
     }
@@ -168,7 +171,13 @@ fun PlayScreen(match: Match) {
                     when { opp.kind == "none" -> if (match.mode == "daily") "same for all" else "plays your link"; oppAnswered && phase == "question" -> "answered"; else -> "" }, Modifier.weight(1f))
             }
             Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Txt(if (round == ROUNDS - 1) "BONUS ROUND · ×2" else "ROUND ${round + 1} OF $ROUNDS", size = 11.5.sp, weight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f), spacing = 1.6.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Txt(if (round == ROUNDS - 1) "BONUS ROUND · ×2" else "ROUND ${round + 1} OF $ROUNDS", size = 11.5.sp, weight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f), spacing = 1.6.sp)
+                    if (inRow >= 2) Row(Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFFFF9F43)).padding(horizontal = 8.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon("flame", 12.dp, TILE_INK, 2.4f); Txt("$inRow in a row", size = 11.sp, weight = FontWeight.Bold, color = TILE_INK)
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     repeat(ROUNDS) { i ->
                         val l = log.getOrNull(i)
@@ -187,7 +196,11 @@ fun PlayScreen(match: Match) {
                     Txt("NEW THIS WEEK", size = 11.sp, weight = FontWeight.Bold, color = TILE_INK)
                 }
                 val long = (q?.q?.length ?: 0) > 110
-                Txt(q?.q ?: "", size = if (long) 20.sp else 24.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = if (long) 28.sp else 32.sp)
+                val qs by animateFloatAsState(if (q != null && phase == "question") 1f else 0.96f, spring(dampingRatio = 0.6f), label = "qs")
+                Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = qs; scaleY = qs }.clip(RoundedCornerShape(26.dp)).background(Color.White.copy(alpha = 0.10f))
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp)).padding(horizontal = 20.dp, vertical = 26.dp), contentAlignment = Alignment.Center) {
+                    Txt(q?.q ?: "", size = if (long) 20.sp else 24.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = if (long) 28.sp else 32.sp)
+                }
             }
             val oa by animateFloatAsState(if (showOptions) 1f else 0f, tween(300), label = "o")
             Column(Modifier.fillMaxWidth().alpha(oa).graphicsLayer { translationY = (1 - oa) * 30f }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -212,6 +225,7 @@ fun PlayScreen(match: Match) {
             }
             Spacer(Modifier.height(8.dp))
         }
+        if (gainKey > 0) key(gainKey) { PointsPop(gain) }
         if (phase == "finishing") Box(Modifier.fillMaxSize().background(DEEP.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
             Txt(if (live) "Waiting for the final score…" else "Adding up…", size = 22.sp, color = Color.White, display = true)
         }
@@ -277,5 +291,17 @@ private fun VsIntro(match: Match, opp: Opp, rec: String, topicName: String, topi
             }
             side(myName, myColor, myFrame, "Lv $myLv", false, Modifier.weight(1f))
         }
+    }
+}
+
+
+@Composable
+private fun PointsPop(points: Int) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { a.animateTo(1f, tween(1100, easing = LinearOutSlowInEasing)) }
+    if (a.value >= 1f) return
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(start = 64.dp, top = 96.dp)) {
+        Txt("+$points", Modifier.graphicsLayer { translationY = -90f * a.value; alpha = if (a.value < 0.7f) 1f else (1f - a.value) / 0.3f; scaleX = 0.8f + a.value * 0.5f; scaleY = 0.8f + a.value * 0.5f },
+            size = 30.sp, color = Color(0xFF7DFFB0), display = true)
     }
 }

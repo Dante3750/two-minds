@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -86,7 +87,10 @@ fun ResultsScreen(id: String) {
         Page {
             Column(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Pill("${t.name} · $modeName", t.icon, tc)
-                Txt(head, size = 34.sp, weight = FontWeight.Bold, align = TextAlign.Center, spacing = (-1).sp)
+                val hs = remember { Animatable(0.6f) }
+                LaunchedEffect(res) { hs.snapTo(0.6f); hs.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 260f)) }
+                Txt(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, size = 34.sp, weight = FontWeight.Bold, align = TextAlign.Center, spacing = (-1).sp,
+                    color = when (res) { "w" -> p.good; "l" -> p.ink; else -> p.ink })
             }
             CardBox(pad = 18.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -155,6 +159,7 @@ fun ResultsScreen(id: String) {
             Btn("See every round", Modifier.fillMaxWidth(), icon = "eye") { s.go(Route.Detail(x.id)) }
             Btn("Home", Modifier.fillMaxWidth(), kind = "ghost") { s.resetTo(Route.Home) }
         }
+        Confetti(res == "w")
         levelUp?.let { LevelUp(it, t.name, tc) { levelUp = null } }
     }
 }
