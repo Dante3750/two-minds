@@ -98,7 +98,7 @@ private fun Splash() {
 @Composable
 fun Logo(big: Boolean = false) {
     val p = pal; val sz = if (big) 46.sp else 28.sp
-    Row { Txt("Two ", size = sz, color = p.p1, display = true); Txt("Minds", size = sz, color = p.p2, display = true) }
+    Txt("Two Minds", size = sz, color = p.ink, display = true, spacing = (-0.8).sp)
 }
 
 @Composable

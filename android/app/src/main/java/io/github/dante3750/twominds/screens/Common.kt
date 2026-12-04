@@ -51,8 +51,8 @@ fun TopBar(title: String? = null, sub: String? = null, right: @Composable (() ->
 }
 
 @Composable
-fun TopicBadge(t: Topic, size: Dp = 36.dp, bg: Color = TILE_INK.copy(alpha = 0.14f)) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(bg), contentAlignment = Alignment.Center) { Icon(t.icon, size * 0.55f, TILE_INK, 2.1f) }
+fun TopicBadge(t: Topic, size: Dp = 36.dp, bg: Color = pal.p1.copy(alpha = 0.12f)) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(bg), contentAlignment = Alignment.Center) { Icon(t.icon, size * 0.55f, pal.p1, 2.1f) }
 }
 
 @Composable
@@ -60,13 +60,13 @@ fun TopicTile(t: Topic, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = LocalApp.current; val st = s.profile?.topics?.get(t.id); val c = s.counts[t.id]
     val sub = when { st != null -> "Level ${levelOf(st.xp).lv}"; c != null && c.new > 0 -> "${c.new} new"; else -> "" }
     val shape = RoundedCornerShape(20.dp)
-    Box(modifier.heightIn(min = 116.dp).press(label = t.name, onClick = onClick).clip(shape).background(hex(t.color))) {
-        Canvas(Modifier.matchParentSize()) { drawCircle(Color.White.copy(alpha = 0.18f), radius = 45.dp.toPx(), center = Offset(size.width + 15.dp.toPx(), -15.dp.toPx())) }
+    val p = pal
+    Box(modifier.heightIn(min = 116.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape)) {
         Column(Modifier.padding(12.dp).heightIn(min = 92.dp), verticalArrangement = Arrangement.SpaceBetween) {
             TopicBadge(t)
             Column {
-                Txt(t.name, size = 13.sp, weight = FontWeight.Bold, color = TILE_INK, lines = 2)
-                if (sub.isNotEmpty()) Txt(sub, size = 11.sp, weight = FontWeight.Medium, color = TILE_INK.copy(alpha = 0.62f))
+                Txt(t.name, size = 13.sp, weight = FontWeight.Bold, color = p.ink, lines = 2)
+                if (sub.isNotEmpty()) Txt(sub, size = 11.sp, weight = FontWeight.Medium, color = p.muted)
             }
         }
         if (c != null && c.new > 0 && st != null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(9.dp)).background(TILE_INK).padding(horizontal = 7.dp, vertical = 2.dp)) {
@@ -128,7 +128,7 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Row(Modifier.fillMaxWidth().press(label = "${t.name} $word", onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(12.dp).heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        TopicBadge(t, 36.dp, hex(t.color))
+        TopicBadge(t, 36.dp)
         Column(Modifier.weight(1f)) {
             Txt(t.name, size = 14.sp, weight = FontWeight.Bold, lines = 1)
             Small("$mode${if (m.practice) " practice" else ""} vs $who · ${m.createdAt.take(10)}", lines = 1)
@@ -144,8 +144,7 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
 @Composable
 fun GameBackground(color: Color) {
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(Brush.verticalGradient(listOf(mix(DEEP, color, 0.46f), mix(DEEP, color, 0.18f))))
-        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.4f), Color.Transparent), center = Offset(size.width / 2, 0f), radius = size.width * 0.9f), radius = size.width * 0.9f, center = Offset(size.width / 2, 0f))
+        drawRect(DEEP)
     }
 }
 

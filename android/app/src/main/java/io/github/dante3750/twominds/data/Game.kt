@@ -57,7 +57,7 @@ private fun pick(o: JSONObject?) = o?.let { Pick(it.optInt("option", -1), it.opt
 class Game(val api: Api) {
     private fun args(vararg p: Pair<String, Any?>) = JSONObject().apply { p.forEach { (k, v) -> put(k, v ?: JSONObject.NULL) } }
 
-    suspend fun topics(): List<Topic> = api.select("topics?select=*&order=position").list { Topic(it.getString("id"), it.getString("name"), it.getString("icon"), it.getString("color"), it.getString("category")) }
+    suspend fun topics(): List<Topic> = api.select("topics?select=*&order=position").list { Topic(it.getString("id"), it.getString("name"), it.getString("icon"), io.github.dante3750.twominds.ui.ACCENT_HEX, it.getString("category")) }
     suspend fun counts(): Map<String, Count> {
         val o = api.rpc("topic_counts") as? JSONObject ?: return emptyMap()
         return o.keys().asSequence().associateWith { k -> o.getJSONObject(k).let { Count(it.optInt("total"), it.optInt("fresh"), it.optInt("new")) } }

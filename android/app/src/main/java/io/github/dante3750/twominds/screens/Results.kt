@@ -148,7 +148,7 @@ fun ResultsScreen(id: String) {
             if (oppScore != null && res != "p" && res != null) Btn("Share this result", Modifier.fillMaxWidth(), icon = "share") {
                 share(ctx, when (res) { "w" -> "I beat $oppName ${mine.score}–$oppScore at ${t.name} on Two Minds!"; "l" -> "$oppName beat me $oppScore–${mine.score} at ${t.name} on Two Minds. Rematch soon."; else -> "$oppName and I drew ${mine.score}–$oppScore at ${t.name} on Two Minds." })
             }
-            if (opp != null && partnerId == opp.card.id) Btn("Send ${opp.card.name} a note", Modifier.fillMaxWidth(), icon = "heart", color = Color(0xFFFF7096)) {
+            if (opp != null && partnerId == opp.card.id) Btn("Send ${opp.card.name} a note", Modifier.fillMaxWidth(), icon = "heart") {
                 s.sheet = {
                     H2("A note for ${opp.card.name}")
                     val picks = when (res) { "w" -> listOf("Good game ❤️", "Better luck next time 😘", "Rematch? 😏"); "l" -> listOf("You're too smart ❤️", "Lucky win 😤", "Rematch? 😏"); else -> listOf("Same brain ❤️", "Rematch? 😏", "Good game ❤️") }

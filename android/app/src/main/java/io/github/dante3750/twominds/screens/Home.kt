@@ -96,9 +96,9 @@ fun HomeScreen() {
         val ib = s.inbox
         val note = ib?.notes?.firstOrNull()
         if (note != null || ib?.partnerWaiting == true) {
-            val shape = RoundedCornerShape(20.dp); val pink = Color(0xFFFF7096)
-            Row(Modifier.fillMaxWidth().press(label = "Open couple corner") { s.go(Route.Couple) }.clip(shape).background(pink.copy(alpha = 0.16f))
-                .border(1.dp, pink.copy(alpha = 0.5f), shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val shape = RoundedCornerShape(20.dp); val pink = p.p1
+            Row(Modifier.fillMaxWidth().press(label = "Open couple corner") { s.go(Route.Couple) }.clip(shape).background(p.s1)
+                .border(1.dp, p.line, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(if (note != null) "heart" else "sun", 26.dp, pink)
                 Column(Modifier.weight(1f)) {
                     if (note != null) { Txt("Note from ${note.from.name}", weight = FontWeight.Bold); Small(note.body, lines = 2) }
@@ -124,9 +124,8 @@ fun HomeScreen() {
 private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: String, sub: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Column(modifier.press(label = title, onClick = onClick).clip(shape)
-        .background(Brush.verticalGradient(listOf(color.copy(alpha = if (p.dark) 0.30f else 0.22f), color.copy(alpha = if (p.dark) 0.10f else 0.08f))))
-        .border(1.dp, color.copy(alpha = 0.45f), shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(color), contentAlignment = Alignment.Center) { Icon(icon, 20.dp, TILE_INK, 2.2f) }
+        .background(p.s1).border(1.dp, p.line, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, 22.dp, p.ink, 2.0f)
         Column {
             Txt(title, size = 15.sp, weight = FontWeight.Bold, lines = 1)
             Txt(sub, size = 12.sp, color = p.muted, lines = 1)
@@ -137,12 +136,12 @@ private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: Str
 @Composable
 private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: String, action: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(1.dp, color.copy(alpha = 0.45f), shape).padding(10.dp),
+    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (who != null) Avatar(who.name, who.color, 34.dp, who.frame)
-        else Box(Modifier.size(34.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, color) }
+        else Box(Modifier.size(34.dp).clip(CircleShape).background(p.s3), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, p.ink) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
-        Box(Modifier.clip(RoundedCornerShape(999.dp)).background(color).padding(horizontal = 14.dp, vertical = 9.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = TILE_INK) }
+        Box(Modifier.clip(RoundedCornerShape(999.dp)).background(p.p1).padding(horizontal = 14.dp, vertical = 9.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = Color.White) }
     }
 }
 
@@ -150,8 +149,8 @@ private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: 
 private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(18.dp)
     Column(Modifier.width(62.dp).press(label = label, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(54.dp).clip(shape).background(if (p.dark) mix(p.s1, color, 0.2f) else mix(Color.White, color, 0.22f)).border(1.dp, color.copy(alpha = 0.4f), shape), contentAlignment = Alignment.Center) {
-            Icon(icon, color = if (p.dark) color else mix(color, Color.Black, 0.35f))
+        Box(Modifier.size(54.dp).clip(CircleShape).background(p.s1).border(1.dp, p.line, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, color = p.ink)
         }
         Txt(label, size = 11.5.sp, weight = FontWeight.Medium, color = p.ink2, lines = 1)
     }
@@ -159,27 +158,21 @@ private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) 
 
 @Composable
 private fun Hero(onQuick: () -> Unit, onAny: () -> Unit) {
-    val p = pal; val shape = RoundedCornerShape(26.dp)
-    val inf = rememberInfiniteTransition(label = "hero")
-    val wave by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "wave")
-    Box(Modifier.fillMaxWidth().clip(shape).background(p.gold)) {
-        Canvas(Modifier.matchParentSize()) {
-            for (k in 0..2) {
-                val v = (wave + k / 3f) % 1f
-                drawCircle(TILE_INK.copy(alpha = 0.14f * (1 - v)), radius = 100.dp.toPx() * (0.3f + v * 0.95f), center = Offset(size.width - 30.dp.toPx(), 30.dp.toPx()), style = Stroke(2.dp.toPx()))
-            }
+    val p = pal; val shape = RoundedCornerShape(24.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.press(label = "Quick match", onClick = onQuick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Txt("Quick match", size = 12.sp, weight = FontWeight.Bold, color = p.muted)
+            Txt("Find an opponent", size = 26.sp, weight = FontWeight.Bold, color = p.ink, spacing = (-0.8).sp)
+            Txt("Pick a topic. Anyone playing it right now gets matched with you.", size = 13.5.sp, color = p.muted)
         }
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.press(label = "Quick match", onClick = onQuick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon("zap", 15.dp, TILE_INK.copy(alpha = 0.75f), 2.2f); Txt("QUICK MATCH", size = 11.5.sp, weight = FontWeight.Bold, color = TILE_INK.copy(alpha = 0.75f), spacing = 1.6.sp)
-                }
-                Txt("Find an opponent", size = 28.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = (-0.8).sp)
-                Txt("Pick a topic. Anyone playing it right now gets matched with you.", size = 13.5.sp, weight = FontWeight.Medium, color = TILE_INK.copy(alpha = 0.8f))
-            }
-            Row(Modifier.press(label = "Any topic", onClick = onAny).clip(RoundedCornerShape(999.dp)).background(TILE_INK.copy(alpha = 0.14f)).padding(horizontal = 14.dp, vertical = 10.dp),
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.press(label = "Pick a topic", onClick = onQuick).clip(RoundedCornerShape(999.dp)).background(p.p1).padding(horizontal = 18.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon("shuffle", 16.dp, TILE_INK, 2.2f); Txt("Any topic", size = 13.sp, weight = FontWeight.Bold, color = TILE_INK)
+                Icon("zap", 16.dp, Color.White, 2.2f); Txt("Pick a topic", size = 14.sp, weight = FontWeight.Bold, color = Color.White)
+            }
+            Row(Modifier.press(label = "Any topic", onClick = onAny).clip(RoundedCornerShape(999.dp)).border(1.dp, p.line2, RoundedCornerShape(999.dp)).padding(horizontal = 18.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon("shuffle", 16.dp, p.ink, 2.2f); Txt("Any topic", size = 14.sp, weight = FontWeight.Bold, color = p.ink)
             }
         }
     }

@@ -190,7 +190,7 @@ fun Chip(label: String, icon: String? = null, iconColor: Color? = null, active: 
     Row(Modifier.then(if (onClick != null) Modifier.press(label = label, onClick = onClick) else Modifier).heightIn(min = 34.dp).clip(shape)
         .background(if (active) p.ink else p.bg).border(1.dp, if (active) p.ink else p.line, shape).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (icon != null) Icon(icon, 15.dp, iconColor ?: p.muted, 2.2f)
+        if (icon != null) Icon(icon, 15.dp, p.muted, 2.2f)
         Txt(label, size = 12.5.sp, weight = FontWeight.Medium, color = if (active) p.bg else p.ink2, lines = 1)
     }
 }
@@ -254,7 +254,6 @@ fun Pill(text: String, icon: String? = null, color: Color, onDark: Boolean = fal
 fun Page(tabs: Boolean = false, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = pal
     Box(Modifier.fillMaxSize().background(p.bg)) {
-        AmbientGlow(p.p1, p.p2, if (p.dark) 0.14f else 0.09f)
         Column(
             Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))

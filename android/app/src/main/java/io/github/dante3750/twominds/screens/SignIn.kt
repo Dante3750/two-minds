@@ -41,10 +41,6 @@ fun SignInScreen() {
     Page {
         Spacer(Modifier.height(40.dp))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Canvas(Modifier.size(150.dp, 96.dp)) {
-                drawCircle(p.p1, 44.dp.toPx(), Offset(48.dp.toPx(), 48.dp.toPx()))
-                drawCircle(p.p2.copy(alpha = 0.85f), 44.dp.toPx(), Offset(102.dp.toPx(), 48.dp.toPx()))
-            }
             Logo(big = true)
             Txt("Head-to-head trivia. Same question, ten seconds, the fastest right answer wins.", color = p.ink2, align = TextAlign.Center, lineHeight = 22.sp)
         }

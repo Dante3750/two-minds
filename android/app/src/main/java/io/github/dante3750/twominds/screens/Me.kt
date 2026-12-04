@@ -78,7 +78,7 @@ fun MeScreen() {
                 top.forEach { (id, st) ->
                     val t = s.topic(id); val l = levelOf(st.xp)
                     Row(Modifier.press(label = t.name) { s.go(Route.TopicPage(id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TopicBadge(t, 36.dp, hex(t.color))
+                        TopicBadge(t, 36.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row { Txt(t.name, Modifier.weight(1f), 13.5.sp, FontWeight.Medium, lines = 1); Small("Lv ${l.lv} · ${titleFor(l.lv, TOPIC_TITLES)}") }
                             Bar(l.pct, hex(t.color))

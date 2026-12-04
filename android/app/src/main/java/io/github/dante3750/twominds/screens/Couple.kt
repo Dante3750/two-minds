@@ -24,7 +24,6 @@ import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.*
 import org.json.JSONObject
 
-private val PINK = Color(0xFFFF7096)
 
 /** Pass-the-phone games for two people on one phone. Scores stay on this phone. */
 @Composable
@@ -59,8 +58,8 @@ fun CoupleScreen() {
             Field(partner, { partner = it.take(20); prefs.edit().putString("partner", partner).apply() }, "Their name")
         }
         val ok = partner.isNotBlank()
-        CoupleRow("eye", PINK, "How well do you know me?", "One answers in secret, the other guesses", "${prefs.getInt("bestKnow", 0)}%", ok) { s.go(Route.CoupleGame("know", partner.trim())) }
-        CoupleRow("scale", Color(0xFFFFC53D), "Who's more likely to…", "Vote in secret, then see if you agree", "${prefs.getInt("bestLikely", 0)}%", ok) { s.go(Route.CoupleGame("likely", partner.trim())) }
+        CoupleRow("eye", pal.p1, "How well do you know me?", "One answers in secret, the other guesses", "${prefs.getInt("bestKnow", 0)}%", ok) { s.go(Route.CoupleGame("know", partner.trim())) }
+        CoupleRow("scale", pal.p1, "Who's more likely to…", "Vote in secret, then see if you agree", "${prefs.getInt("bestLikely", 0)}%", ok) { s.go(Route.CoupleGame("likely", partner.trim())) }
         val current = cp?.partner
         if (current != null) Btn("Change partner", Modifier.fillMaxWidth(), kind = "ghost") {
             s.sheet = {
@@ -76,15 +75,15 @@ fun CoupleScreen() {
 @Composable
 private fun PickPartner(c: Couple, set: (Couple) -> Unit) {
     val s = LocalApp.current; val p = pal
-    CardBox(border = PINK.copy(alpha = 0.5f)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("hearts", 28.dp, PINK); H2("Pair up with your person") }
+    CardBox(border = pal.p1.copy(alpha = 0.5f)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("hearts", 28.dp, pal.p1); H2("Pair up with your person") }
         Small("Pick a friend as your partner. When they pick you too, you both get 3 questions about each other every day, a shared streak and love notes.")
         c.pickedMe.forEach { who ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Avatar(who.name, who.color, 40.dp, who.frame)
                 Txt("${who.name} picked you!", Modifier.weight(1f), weight = FontWeight.Bold)
             }
-            Btn("Pick ${who.name} too", Modifier.fillMaxWidth(), kind = "cta", color = PINK, icon = "heart") { s.launch { set(s.game.setPartner(who.id)); Sfx.buzz("success") } }
+            Btn("Pick ${who.name} too", Modifier.fillMaxWidth(), kind = "cta", color = pal.p1, icon = "heart") { s.launch { set(s.game.setPartner(who.id)); Sfx.buzz("success") } }
         }
         if (c.picked != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -93,7 +92,7 @@ private fun PickPartner(c: Couple, set: (Couple) -> Unit) {
             }
         }
         Btn(if (c.picked == null) "Choose from my friends" else "Pick someone else", Modifier.fillMaxWidth(), kind = if (c.pickedMe.isEmpty() && c.picked == null) "cta" else "plain",
-            color = PINK, icon = "users") {
+            color = pal.p1, icon = "users") {
             s.sheet = { FriendPicker("Who's your partner?") { f -> s.launch { set(s.game.setPartner(f.id)); s.toast("Now ask ${f.name} to pick you too") } } }
         }
     }
@@ -102,7 +101,7 @@ private fun PickPartner(c: Couple, set: (Couple) -> Unit) {
 @Composable
 private fun PartnerHeader(c: Couple, partner: Card) {
     val s = LocalApp.current; val p = pal; val me = s.profile?.card
-    CardBox(border = PINK.copy(alpha = 0.45f)) {
+    CardBox(border = pal.p1.copy(alpha = 0.45f)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(84.dp)) {
                 if (me != null) Avatar(me.name, me.color, 46.dp, me.frame)
@@ -114,9 +113,9 @@ private fun PartnerHeader(c: Couple, partner: Card) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat(Modifier.weight(1f), "flame", Color(0xFFFF8A3D), "${c.streak}", "Day streak")
-            Stat(Modifier.weight(1f), "crown", Color(0xFFFFC53D), "${c.best}", "Best streak")
-            Stat(Modifier.weight(1f), "eye", PINK, if (c.asked == 0) "–" else "${c.matched * 100 / c.asked}%", "Guessed right")
+            Stat(Modifier.weight(1f), "flame", pal.p1, "${c.streak}", "Day streak")
+            Stat(Modifier.weight(1f), "crown", pal.p1, "${c.best}", "Best streak")
+            Stat(Modifier.weight(1f), "eye", pal.p1, if (c.asked == 0) "–" else "${c.matched * 100 / c.asked}%", "Guessed right")
         }
     }
 }
@@ -138,23 +137,23 @@ private fun UsToday(t: CoupleDay, partner: Card, set: (Couple) -> Unit) {
     val picks = remember(t) { mutableStateListOf(-1, -1, -1, -1, -1, -1) }
     var busy by remember { mutableStateOf(false) }
     SectionHead("Us today")
-    CardBox(border = Color(0xFFFFC53D).copy(alpha = 0.5f)) {
+    CardBox(border = pal.p1.copy(alpha = 0.5f)) {
         when {
             t.reveal != null -> RevealCard(t, t.reveal, partner)
             t.answered -> {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("hourglass", 24.dp, Color(0xFFFFC53D)); H2("Waiting for ${partner.name}") }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("hourglass", 24.dp, pal.p1); H2("Waiting for ${partner.name}") }
                 Small("You've answered. The answers show up here as soon as ${partner.name} answers too.")
                 Btn("Send a nudge", Modifier.fillMaxWidth(), icon = "bell") { s.launch { set(s.game.sendNote("Your turn for today's 3 questions 😘")); s.toast("Nudge sent") } }
             }
             step == -1 -> {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("sun", 24.dp, Color(0xFFFFC53D)); H2("3 questions about you two") }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("sun", 24.dp, pal.p1); H2("3 questions about you two") }
                 Small(if (t.partnerAnswered) "${partner.name} already answered. Your turn!" else "Answer about yourself, then guess what ${partner.name} said. You'll both see the answers once you're done.")
-                Btn("Start", Modifier.fillMaxWidth(), kind = "cta", color = Color(0xFFFFC53D), icon = "zap") { step = 0 }
+                Btn("Start", Modifier.fillMaxWidth(), kind = "cta", color = pal.p1, icon = "zap") { step = 0 }
             }
             else -> {
                 val i = step % 3; val guess = step >= 3; val pr = t.prompts[i]
                 Label(if (guess) "Guess ${partner.name} · ${i + 1} of 3" else "About you · ${i + 1} of 3")
-                Bar((step + 1) / 6f, if (guess) PINK else Color(0xFFFFC53D), 6.dp)
+                Bar((step + 1) / 6f, if (guess) pal.p1 else pal.p1, 6.dp)
                 Txt(about(pr.q, if (guess) partner.name else null), size = 19.sp, weight = FontWeight.Bold, lineHeight = 25.sp)
                 pr.options.forEachIndexed { k, o ->
                     val on = picks[step] == k; val shape = RoundedCornerShape(16.dp)
@@ -164,7 +163,7 @@ private fun UsToday(t: CoupleDay, partner: Card, set: (Couple) -> Unit) {
                             busy = true
                             s.launch { try { set(s.game.coupleAnswer(picks.take(3), picks.drop(3))); Sfx.buzz("success") } finally { busy = false } }
                         }
-                    }.clip(shape).background(if (on) PINK.copy(alpha = 0.2f) else p.bg).border(1.dp, if (on) PINK else p.line2, shape).padding(14.dp)) {
+                    }.clip(shape).background(if (on) pal.p1.copy(alpha = 0.2f) else p.bg).border(1.dp, if (on) pal.p1 else p.line2, shape).padding(14.dp)) {
                         Txt(o, weight = FontWeight.Medium)
                     }
                 }
@@ -182,7 +181,7 @@ private fun RevealCard(t: CoupleDay, r: Reveal, partner: Card) {
     val p = pal
     val got = (0 until 3).count { r.myGuess[it] == r.theirSelf[it] } + (0 until 3).count { r.theirGuess[it] == r.mySelf[it] }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon("hearts", 24.dp, PINK); H2("$got of 6 right today")
+        Icon("hearts", 24.dp, pal.p1); H2("$got of 6 right today")
     }
     Small(when { got >= 5 -> "You two are basically one mind."; got >= 3 -> "Nicely in sync!"; else -> "Plenty to learn about each other. Talk about it tonight 😄" })
     t.prompts.forEachIndexed { i, pr ->
@@ -224,7 +223,7 @@ private fun Notes(c: Couple, partner: Card, set: (Couple) -> Unit) {
         c.notes.take(12).forEach { n ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (n.mine) Arrangement.End else Arrangement.Start) {
                 val shape = RoundedCornerShape(18.dp)
-                Txt(n.body, Modifier.widthIn(max = 280.dp).clip(shape).background(if (n.mine) PINK.copy(alpha = 0.22f) else p.bg).padding(horizontal = 14.dp, vertical = 9.dp), 14.sp)
+                Txt(n.body, Modifier.widthIn(max = 280.dp).clip(shape).background(if (n.mine) pal.p1.copy(alpha = 0.22f) else p.bg).padding(horizontal = 14.dp, vertical = 9.dp), 14.sp)
             }
         }
     }
@@ -257,7 +256,7 @@ fun CoupleGameScreen(kind: String, partner: String) {
     var stage by remember { mutableStateOf("cover1") }       // cover1, play1, cover2, play2, done
     var i by remember { mutableIntStateOf(0) }
     val first = remember { mutableStateListOf<Int>() }; val second = remember { mutableStateListOf<Int>() }
-    val color = if (kind == "know") PINK else Color(0xFFFFC53D)
+    val color = if (kind == "know") pal.p1 else pal.p1
     val firstName = if (kind == "know") answerer else me; val secondName = if (kind == "know") guesser else partner
 
     fun choose(v: Int) {

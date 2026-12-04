@@ -53,19 +53,18 @@ fun TopicScreen(id: String) {
 
     Page {
         TopBar(sub = "Topic")
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(color)) {
-            Canvas(Modifier.matchParentSize()) { drawCircle(Color.White.copy(alpha = 0.18f), 80.dp.toPx(), Offset(size.width - 40.dp.toPx(), 40.dp.toPx())) }
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.s1).border(1.dp, p.line, RoundedCornerShape(26.dp))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TopicBadge(t, 60.dp)
                     Column(Modifier.weight(1f)) {
-                        Txt(t.name, size = 26.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = (-0.6).sp, lines = 2)
-                        Txt(if (c != null) "${c.total} questions · ${c.fresh} you haven't seen${if (c.new > 0) " · ${c.new} new" else ""}" else "7 rounds · last one counts double", size = 13.sp, color = TILE_INK.copy(alpha = 0.7f))
-                        if (t.id == "news") Txt("Fresh questions from the news every week", size = 12.5.sp, weight = FontWeight.Bold, color = TILE_INK)
+                        Txt(t.name, size = 26.sp, weight = FontWeight.Bold, color = p.ink, spacing = (-0.6).sp, lines = 2)
+                        Txt(if (c != null) "${c.total} questions · ${c.fresh} you haven't seen${if (c.new > 0) " · ${c.new} new" else ""}" else "7 rounds · last one counts double", size = 13.sp, color = p.muted)
+                        if (t.id == "news") Txt("Fresh questions from the news every week", size = 12.5.sp, weight = FontWeight.Bold, color = p.p1)
                     }
                 }
-                Txt("Lv ${L.lv} · ${titleFor(L.lv, TOPIC_TITLES)}", size = 12.5.sp, weight = FontWeight.Bold, color = TILE_INK)
-                Bar(L.pct, TILE_INK, track = TILE_INK.copy(alpha = 0.14f))
+                Txt("Lv ${L.lv} · ${titleFor(L.lv, TOPIC_TITLES)}", size = 12.5.sp, weight = FontWeight.Bold, color = p.ink2)
+                Bar(L.pct, p.p1, track = p.line)
             }
         }
         Btn("Play", Modifier.fillMaxWidth(), sub = "Quick match with anyone playing now", kind = "cta", icon = "zap", color = color, height = 68.dp) { s.startQuick(id) }
