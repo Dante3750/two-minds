@@ -74,6 +74,7 @@ class Api(context: Context) {
         } catch (e: ApiException) {
             if (e.code != "400" && e.code != "invalid_credentials") throw e
         }
+        if (password.length < 8) throw ApiException("New accounts need a password of at least 8 characters.")
         val o = try { post("/auth/v1/signup", body, auth = false) as JSONObject } catch (e: ApiException) {
             if (e.message?.contains("already registered", true) == true || e.code == "user_already_exists" || e.code == "422")
                 throw ApiException("Wrong password for this email.")
@@ -81,6 +82,11 @@ class Api(context: Context) {
         }
         if (!o.has("access_token")) throw ApiException("Account created! Tap the link in the email we just sent (a web page opening is fine), then come back here and tap Continue again.")
         save(o)
+    }
+
+    /** Emails a link to set a new password (it opens the web page at WEB_LOGIN). */
+    suspend fun recover(address: String) {
+        post("/auth/v1/recover?redirect_to=" + java.net.URLEncoder.encode(WEB_LOGIN, "UTF-8"), JSONObject().put("email", address), auth = false)
     }
 
     /** Finishes sign-in from the email link. Returns false if the link isn't a sign-in link. */

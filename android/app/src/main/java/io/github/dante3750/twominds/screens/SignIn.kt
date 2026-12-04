@@ -29,6 +29,7 @@ fun SignInScreen() {
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
+    var info by remember { mutableStateOf<String?>(null) }
     val ok = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email.trim()) && password.length >= 6
 
     fun go() = scope.launch {
@@ -52,10 +53,19 @@ fun SignInScreen() {
             Label("Your email")
             Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, tag = "email")
             Label("Password")
-            Field(password, { password = it }, "At least 6 characters", keyboard = KeyboardType.Password, password = true, onDone = { if (ok) go() }, tag = "password")
+            Field(password, { password = it }, "8+ characters for a new account", keyboard = KeyboardType.Password, password = true, onDone = { if (ok) go() }, tag = "password")
             Small("New here? This creates your account. Already have one? This signs you in.")
             Btn("Continue", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { go() }
+            Txt("Forgot password?", Modifier.align(Alignment.CenterHorizontally).press(label = "Forgot password") {
+                val e = email.trim().lowercase()
+                if (!Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(e)) { msg = "Type your email first, then tap Forgot password."; return@press }
+                scope.launch {
+                    try { s.api.recover(e); msg = null; info = "We emailed you a link to set a new password. Open it, choose a new password, then sign in here." }
+                    catch (x: ApiException) { msg = x.message }
+                }
+            }.padding(8.dp), 13.sp, color = p.goldText)
             (msg ?: s.linkError)?.let { Txt(it, size = 13.sp, color = p.bad) }
+            info?.let { Txt(it, size = 13.sp, color = p.good) }
         }
         Small("Your account keeps your friends, levels and history on any phone.", Modifier.fillMaxWidth(), align = TextAlign.Center)
     }
