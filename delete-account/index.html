@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your Two Minds account</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; --bg:#140d1f; --card:#1f1630; --line:#3a2e52; --ink:#f4f1ea; --muted:#b3abc4; --p1:#ff4fa3; --p2:#38d6ff; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; padding:40px 16px; }
+  main { width:100%; max-width:420px; }
+  h1 { font-size:30px; margin:0 0 8px; }
+  h1 b:first-child { color:var(--p1); } h1 b:last-child { color:var(--p2); }
+  p { color:var(--muted); margin:8px 0 20px; }
+  form { background:var(--card); border-radius:20px; padding:20px; display:grid; gap:12px; }
+  label { font-size:13px; color:var(--muted); }
+  input { width:100%; padding:14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; }
+  button { padding:15px; border:0; border-radius:16px; background:var(--bad); color:#1a0b0b; font:inherit; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  #msg { min-height:1.5em; margin-top:16px; }
+  .ok { color:#5ee0a0; } .err { color:var(--bad); }
+  a { color:var(--p2); }
+</style>
+</head>
+<body>
+<main>
+  <h1><b>Two </b><b>Minds</b></h1>
+  <p>Delete your account and all its data: profile, matches, friends, couple streak and notes. This can't be undone. You can also do this in the app under <strong>Profile → Delete my account</strong>.</p>
+  <form id="f">
+    <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+    <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <div><label for="confirm">Type DELETE to confirm</label><input id="confirm" autocomplete="off" required></div>
+    <button id="go" type="submit">Delete my account</button>
+  </form>
+  <div id="msg"></div>
+  <p><a href="../privacy/">Privacy policy</a></p>
+</main>
+<script>
+  // Talks straight to the game's own server (the public project address and key the app uses).
+  var URL_ = 'https://wftjfdmwhradqxrbuxfx.supabase.co', KEY = 'sb_publishable_8IUR0GrsOC7UMdTP0POsGQ_mMaA1Uce';
+  var f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
+  function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (document.getElementById('confirm').value.trim().toUpperCase() !== 'DELETE') { say('Type DELETE to confirm.', 'err'); return; }
+    go.disabled = true; say('Deleting…');
+    try {
+      var r = await fetch(URL_ + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: document.getElementById('email').value.trim().toLowerCase(), password: document.getElementById('pw').value }) });
+      var s = await r.json();
+      if (!r.ok || !s.access_token) { say('That email and password don’t match an account.', 'err'); go.disabled = false; return; }
+      var d = await fetch(URL_ + '/rest/v1/rpc/delete_account', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!d.ok) { say('Something went wrong. Please try again in a minute.', 'err'); go.disabled = false; return; }
+      f.remove(); say('Your account and its data have been deleted.', 'ok');
+    } catch (err) { say('Couldn’t reach the server. Check your connection and try again.', 'err'); go.disabled = false; }
+  });
+</script>
+</body>
+</html>
