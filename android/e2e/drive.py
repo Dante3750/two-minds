@@ -149,7 +149,7 @@ try:
     check('couple: waiting for partner', wait('Waiting for Rohan', 8) is not None); shot('23_us_waiting')
     rpc(tb, 'couple_answer', p_self=[0, 1, 2], p_guess=[0, 1, 2])
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); tap('Couple'); time.sleep(2.5)
-    check('couple: answers revealed', wait('of 6 right today', 8) is not None); shot('24_us_reveal')
+    check('couple: answers revealed', wait('of 6 right today', 8, exact=False) is not None); shot('24_us_reveal')
     rpc(tb, 'send_note', p_body='Proud of you ❤️', p_match=None)
     tap_scroll('Miss you'); time.sleep(1.5)
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); tap('Couple'); time.sleep(2.5); scroll(); scroll()
@@ -158,7 +158,7 @@ try:
     tap('Profile'); time.sleep(1.5)
     tap_scroll('Match history'); time.sleep(2); shot('19_history')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
-    check('back button returns home', wait('Find an opponent', 5) is not None)
+    check('back button returns to profile', wait('Edit name, colour and frame', 5, exact=False) is not None)
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 
