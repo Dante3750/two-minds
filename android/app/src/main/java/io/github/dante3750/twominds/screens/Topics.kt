@@ -61,6 +61,7 @@ fun TopicScreen(id: String) {
                     Column(Modifier.weight(1f)) {
                         Txt(t.name, size = 26.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = (-0.6).sp, lines = 2)
                         Txt(if (c != null) "${c.total} questions · ${c.fresh} you haven't seen${if (c.new > 0) " · ${c.new} new" else ""}" else "7 rounds · last one counts double", size = 13.sp, color = TILE_INK.copy(alpha = 0.7f))
+                        if (t.id == "news") Txt("Fresh questions from the news every week", size = 12.5.sp, weight = FontWeight.Bold, color = TILE_INK)
                     }
                 }
                 Txt("Lv ${L.lv} · ${titleFor(L.lv, TOPIC_TITLES)}", size = 12.5.sp, weight = FontWeight.Bold, color = TILE_INK)

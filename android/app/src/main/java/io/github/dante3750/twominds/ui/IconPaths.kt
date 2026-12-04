@@ -71,4 +71,5 @@ val ICON_PATHS: Map<String, List<Pair<String, Boolean>>> = mapOf(
     "logout" to listOf(Pair("M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4", false)),
     "bell" to listOf(Pair("M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z", false), Pair("M10 20a2 2 0 0 0 4 0", false)),
     "flagx" to listOf(Pair("M5 21V4h11l-2 4 2 4H5", false)),
+    "news" to listOf(Pair("M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z", false), Pair("M17 9h3v9a2 2 0 0 1-4 0", false), Pair("M7.5 9h6M7.5 12.5h6M7.5 16h4", false)),
 )

@@ -11,3 +11,4 @@ psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f seed.sql
 python3 tests/test_game.py
 python3 tests/test_import.py
 python3 tests/test_couple.py
+python3 tests/test_news.py
