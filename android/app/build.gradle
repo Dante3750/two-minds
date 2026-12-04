@@ -12,12 +12,12 @@ if (pf.exists()) pf.withInputStream { props.load(it) }
 
 android {
     namespace 'io.github.dante3750.twominds'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'io.github.dante3750.twominds'
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         versionCode env('VERSION_CODE', '100').toInteger()
         versionName env('VERSION_NAME', '2.0')
         // public project address and key (safe to ship; the database rules decide what they can do)
