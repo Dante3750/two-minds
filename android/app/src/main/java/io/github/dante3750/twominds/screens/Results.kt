@@ -101,7 +101,7 @@ fun ResultsScreen(id: String) {
                 }
                 val rs = rounds
                 if (rs != null && oppScore != null) {
-                    val c0 = hex(s.profile?.card?.color ?: "#ff6b5a"); val c1 = hex(oppColor)
+                    val c0 = p.p1; val c1 = p.muted
                     // two players with the same colour: draw the other line in gold so they can be told apart
                     val close = kotlin.math.abs(c0.red - c1.red) + kotlin.math.abs(c0.green - c1.green) + kotlin.math.abs(c0.blue - c1.blue) < 0.35f
                     Race(rs, me, opp?.card?.id, c0, if (close) p.gold else c1)
@@ -137,7 +137,7 @@ fun ResultsScreen(id: String) {
                     }
                 }
             }
-            if (x.mode != "daily") Btn(when { x.mode == "live" -> "Rematch"; x.mode == "challenge" && !isHost -> "Challenge back"; else -> "Play again" }, Modifier.fillMaxWidth(), kind = "cta", icon = "repeat", color = tc) {
+            if (x.mode != "daily") Btn(when { x.mode == "live" -> "Rematch"; x.mode == "challenge" && !isHost -> "Challenge back"; else -> "Play again" }, Modifier.fillMaxWidth(), kind = "cta", icon = "repeat") {
                 when {
                     x.mode == "bot" -> s.startBot(x.topic)
                     x.mode == "quick" -> s.startQuick(x.topic)
@@ -172,7 +172,7 @@ private fun ScoreCol(name: String, color: String, frame: String?, score: Int?, w
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.height(24.dp)) { if (win) Icon("crown", color = p.goldText) }
         Box(Modifier.then(if (win) Modifier.border(3.dp, p.gold, CircleShape).padding(3.dp) else Modifier)) { Avatar(name, color, 70.dp, frame) }
-        Txt(if (score == null) "?" else "${anim.value.toInt()}", size = 42.sp, color = hex(color), display = true)
+        Txt(if (score == null) "?" else "${anim.value.toInt()}", size = 42.sp, color = p.ink, display = true)
         Txt(name, size = 13.sp, weight = FontWeight.Medium, color = p.ink2, lines = 1)
     }
 }

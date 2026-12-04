@@ -67,7 +67,7 @@ fun TopicScreen(id: String) {
                 Bar(L.pct, track = p.line)
             }
         }
-        Btn("Play", Modifier.fillMaxWidth(), sub = "Quick match with anyone playing now", kind = "cta", icon = "zap", color = color, height = 68.dp) { s.startQuick(id) }
+        Btn("Play", Modifier.fillMaxWidth(), sub = "Quick match with anyone playing now", kind = "cta", icon = "zap", height = 68.dp) { s.startQuick(id) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             WayTile("users", "Live", "With a friend", Modifier.weight(1f)) { s.sheet = { FriendPicker("Play live with…") { f -> s.startLive(id, f.id) } } }
             WayTile("send", "Challenge", "They play later", Modifier.weight(1f)) { s.startChallenge(id) }

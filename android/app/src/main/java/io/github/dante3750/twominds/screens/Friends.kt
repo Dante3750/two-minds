@@ -83,7 +83,7 @@ fun FriendsScreen() {
                         Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
                         Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("@${f.card.username}") }
                         Btn("Decline", height = 40.dp) { s.launch { s.game.friendRespond(f.card.id, false); tick++ } }
-                        Btn("Accept", kind = "cta", color = p.good, height = 40.dp) { s.launch { s.game.friendRespond(f.card.id, true); s.toast("You and ${f.card.name} are friends now"); tick++ } }
+                        Btn("Accept", kind = "cta", height = 40.dp) { s.launch { s.game.friendRespond(f.card.id, true); s.toast("You and ${f.card.name} are friends now"); tick++ } }
                     }
                 }
             }

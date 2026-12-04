@@ -83,7 +83,7 @@ private fun PickPartner(c: Couple, set: (Couple) -> Unit) {
                 Avatar(who.name, who.color, 40.dp, who.frame)
                 Txt("${who.name} picked you!", Modifier.weight(1f), weight = FontWeight.Bold)
             }
-            Btn("Pick ${who.name} too", Modifier.fillMaxWidth(), kind = "cta", color = pal.p1, icon = "heart") { s.launch { set(s.game.setPartner(who.id)); Sfx.buzz("success") } }
+            Btn("Pick ${who.name} too", Modifier.fillMaxWidth(), kind = "cta", icon = "heart") { s.launch { set(s.game.setPartner(who.id)); Sfx.buzz("success") } }
         }
         if (c.picked != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -148,7 +148,7 @@ private fun UsToday(t: CoupleDay, partner: Card, set: (Couple) -> Unit) {
             step == -1 -> {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("sun", 24.dp, pal.p1); H2("3 questions about you two") }
                 Small(if (t.partnerAnswered) "${partner.name} already answered. Your turn!" else "Answer about yourself, then guess what ${partner.name} said. You'll both see the answers once you're done.")
-                Btn("Start", Modifier.fillMaxWidth(), kind = "cta", color = pal.p1, icon = "zap") { step = 0 }
+                Btn("Start", Modifier.fillMaxWidth(), kind = "cta", icon = "zap") { step = 0 }
             }
             else -> {
                 val i = step % 3; val guess = step >= 3; val pr = t.prompts[i]
@@ -288,7 +288,7 @@ fun CoupleGameScreen(kind: String, partner: String) {
                             kind == "know" -> "Guess how $answerer answered."
                             else -> "Vote in secret. $other, look away!"
                         }, color = Color.White.copy(alpha = 0.85f), align = TextAlign.Center)
-                        Btn("I'm ready", Modifier.fillMaxWidth(), kind = "cta", color = color) { stage = if (stage == "cover1") "play1" else "play2"; i = 0 }
+                        Btn("I'm ready", Modifier.fillMaxWidth(), kind = "cta") { stage = if (stage == "cover1") "play1" else "play2"; i = 0 }
                     }
                     Spacer(Modifier.weight(1f))
                 }
@@ -327,7 +327,7 @@ fun CoupleGameScreen(kind: String, partner: String) {
                         Txt("$pct%", size = 76.sp, color = Color.White, display = true)
                         Txt(if (kind == "know") (if (pct >= 80) "$guesser really knows $answerer!" else if (pct >= 40) "Not bad. Keep learning each other!" else "Time for a long chat…")
                             else (if (pct >= 75) "You two think alike" else "You see things differently"), size = 20.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
-                        Btn("Play again", Modifier.fillMaxWidth(), kind = "cta", color = color) { s.replace(Route.CoupleGame(kind, partner)) }
+                        Btn("Play again", Modifier.fillMaxWidth(), kind = "cta") { s.replace(Route.CoupleGame(kind, partner)) }
                         Btn("Done", Modifier.fillMaxWidth(), kind = "ghost") { s.back() }
                     }
                     Spacer(Modifier.weight(1f))
@@ -380,7 +380,7 @@ fun AdminScreen() {
                     sub.w.forEach { Small("✗ $it") }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn("Reject", Modifier.weight(1f), kind = "danger") { s.launch { s.game.review(sub.id, false); tick++ } }
-                        Btn("Approve", Modifier.weight(1f), kind = "cta", color = p.good) { s.launch { s.game.review(sub.id, true); s.toast("Added to the game"); tick++ } }
+                        Btn("Approve", Modifier.weight(1f), kind = "cta") { s.launch { s.game.review(sub.id, true); s.toast("Added to the game"); tick++ } }
                     }
                 }
             }

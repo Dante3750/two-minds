@@ -42,7 +42,7 @@ def tap(label, t=25, exact=True):
 def press(label, t=25):
     hide_keyboard(); tap(label, t)
 def visible(n):
-    a = list(map(int, re.findall(r'\d+', n.get('bounds')))); return a[1] > 120 and a[3] < 2200
+    a = list(map(int, re.findall(r'\d+', n.get('bounds')))); return a[1] > 120 and a[3] < 2330
 def tap_scroll(label, tries=5):
     """tap something that may be further down the page"""
     for _ in range(tries):
