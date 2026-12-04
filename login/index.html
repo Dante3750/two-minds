@@ -25,6 +25,11 @@
   <p id="msg">Opening the app…</p>
   <a class="btn" id="open" href="#" hidden>Open Two Minds</a>
   <small id="hint" hidden>Open this link on the phone that has the Two Minds app installed.</small>
+  <form id="reset" hidden style="display:grid;gap:12px;text-align:left">
+    <label for="np" style="color:var(--muted);font-size:13px">New password (at least 8 characters)</label>
+    <input id="np" type="password" autocomplete="new-password" minlength="8" required style="padding:14px;border-radius:14px;border:1px solid #3a2e52;background:#0e0a17;color:var(--ink);font:inherit">
+    <button type="submit" style="padding:15px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700">Save new password</button>
+  </form>
 </main>
 <script>
   // Supabase sends the sign-in tokens after "#". Hand them to the Android app.
@@ -34,6 +39,21 @@
   if (params.get('error_description')) {
     msg.textContent = 'That link has expired or was already used. In the app, tap "Send a new link".';
     msg.className = 'err';
+  } else if (params.get('type') === 'recovery' && params.get('access_token')) {
+    // "Forgot password" link: let the person choose a new password here
+    var token = params.get('access_token'), form = document.getElementById('reset');
+    history.replaceState(null, '', location.pathname);
+    msg.textContent = 'Choose a new password for your Two Minds account.'; form.hidden = false;
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var pw = document.getElementById('np').value;
+      if (pw.length < 8) { msg.textContent = 'Use at least 8 characters.'; return; }
+      var r = await fetch('https://wftjfdmwhradqxrbuxfx.supabase.co/auth/v1/user', { method: 'PUT',
+        headers: { 'apikey': 'sb_publishable_8IUR0GrsOC7UMdTP0POsGQ_mMaA1Uce', 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }) });
+      if (r.ok) { form.remove(); msg.textContent = 'Password changed. Open Two Minds and sign in with your new password.'; }
+      else { msg.textContent = 'That link has expired. In the app, tap "Forgot password?" again.'; msg.className = 'err'; }
+    });
   } else if (params.get('access_token') && params.get('refresh_token')) {
     var keep = new URLSearchParams();
     ['access_token', 'refresh_token', 'expires_in'].forEach(function (k) { if (params.get(k)) keep.set(k, params.get(k)); });
