@@ -120,8 +120,9 @@ jobs:
           VERSION_NAME: 2.0.${{ github.run_number }}
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
+          gradle --no-daemon --console=plain assembleRelease bundleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/two-minds-native.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/two-minds-play.aab"
       - name: Show what went wrong
         if: failure()
         run: |
@@ -130,7 +131,7 @@ jobs:
             echo "::error title=Android build failed::$msg"
           fi
       - uses: actions/upload-artifact@v4
-        with: { name: two-minds-native-apk, path: two-minds-native.apk }
+        with: { name: two-minds-native-apk, path: "two-minds-native.apk\ntwo-minds-play.aab" }
       - name: Publish the download
         uses: softprops/action-gh-release@v2
         with:
@@ -138,11 +139,15 @@ jobs:
           name: Two Minds 2.0 for Android (native, test build)
           prerelease: true
           make_latest: false
-          files: two-minds-native.apk
+          files: |
+            two-minds-native.apk
+            two-minds-play.aab
           body: |
             **Two Minds 2.0: the native Android app** (Kotlin + Jetpack Compose), with accounts, friends and fresh questions.
 
             Install: on the phone, tap `two-minds-native.apk` below, open it and allow the install. It replaces the earlier
-            Two Minds app (same signature). Sign in with your email; the 6-digit code arrives by email.
+            Two Minds app (same signature). Sign in with your email and a password.
+
+            `two-minds-play.aab` is the same build as an app bundle, for uploading to Google Play.
 
             Build ${{ github.run_number }} from `${{ github.ref_name }}` (${{ github.sha }}).

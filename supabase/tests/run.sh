@@ -12,3 +12,4 @@ python3 tests/test_game.py
 python3 tests/test_import.py
 python3 tests/test_couple.py
 python3 tests/test_news.py
+python3 tests/test_account.py

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -114,6 +115,12 @@ fun MeScreen() {
         Btn("Suggest a question", Modifier.fillMaxWidth(), sub = "Good ones join the game for everyone", icon = "pen") { s.go(Route.Suggest) }
         if (prof.isAdmin) Btn("Review questions", Modifier.fillMaxWidth(), sub = "Admin", icon = "check") { s.go(Route.Admin) }
         Btn("Sign out", Modifier.fillMaxWidth(), kind = "ghost", icon = "logout") { s.signOut() }
+        val ctx = LocalContext.current
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Txt("Privacy policy", Modifier.press(label = "Privacy policy") { openUrl(ctx, PRIVACY_URL) }.padding(8.dp), 12.5.sp, color = p.muted)
+            Txt("·", Modifier.padding(vertical = 8.dp), 12.5.sp, color = p.muted)
+            Txt("Delete my account", Modifier.press(label = "Delete my account") { s.sheet = { DeleteAccountSheet() } }.padding(8.dp), 12.5.sp, color = p.bad)
+        }
         Small("Questions include ones from Open Trivia DB (CC BY-SA 4.0) and The Trivia API (CC BY-NC 4.0).", Modifier.fillMaxWidth(), align = TextAlign.Center)
     }
 }
@@ -234,4 +241,32 @@ private fun PickLine(who: String, pk: DetailPick?) {
     val p = pal
     val text = when { pk == null || pk.choice == -1 -> "no answer"; pk.choice == 0 -> "right · +${pk.points}"; else -> pk.text ?: "wrong" }
     Row { Small("$who: ", lines = 1); Txt(text, size = 13.sp, weight = FontWeight.Medium, color = when { pk == null || pk.choice == -1 -> p.muted; pk.choice == 0 -> p.good; else -> p.bad }, lines = 2) }
+}
+
+
+const val PRIVACY_URL = "https://dante3750.github.io/two-minds/privacy/"
+
+fun openUrl(ctx: android.content.Context, url: String) {
+    try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (_: Exception) { }
+}
+
+@Composable
+private fun DeleteAccountSheet() {
+    val s = LocalApp.current; val p = pal
+    var typed by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("close", 24.dp, p.bad); H2("Delete your account?") }
+    Small("This permanently deletes your account, profile, matches, friends, couple streak and notes. It can't be undone.")
+    Label("Type DELETE to confirm")
+    Field(typed, { typed = it }, "DELETE", tag = "confirm-delete")
+    msg?.let { Txt(it, size = 13.sp, color = p.bad) }
+    Btn("Delete my account", Modifier.fillMaxWidth(), kind = "danger", busy = busy, enabled = typed.trim().equals("DELETE", true)) {
+        busy = true
+        s.launch {
+            try { s.game.deleteAccount(); s.sheet = null; s.signOut(); s.toast("Your account was deleted") }
+            catch (e: ApiException) { msg = e.message } finally { busy = false }
+        }
+    }
+    Btn("Keep my account", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null }
 }

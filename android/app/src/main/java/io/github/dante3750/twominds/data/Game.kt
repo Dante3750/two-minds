@@ -124,6 +124,7 @@ class Game(val api: Api) {
         couple(api.rpc("couple_answer", args("p_self" to JSONArray(self), "p_guess" to JSONArray(guess))) as JSONObject)
     suspend fun sendNote(body: String, match: String? = null): Couple = couple(api.rpc("send_note", args("p_body" to body, "p_match" to match)) as JSONObject)
     suspend fun readNotes() { api.rpc("read_notes") }
+    suspend fun deleteAccount() { api.rpc("delete_account") }
     suspend fun weekly(scope: String): List<BoardRow> = (api.rpc("weekly_board", args("p_scope" to scope)) as? JSONArray).list { BoardRow(card(it), it.optInt("points"), it.optInt("games"), 0, it.optBoolean("me")) }
     suspend fun topicBoard(topic: String, scope: String): List<BoardRow> = (api.rpc("topic_board", args("p_topic" to topic, "p_scope" to scope)) as? JSONArray).list { BoardRow(card(it), it.optInt("xp"), it.optInt("played"), it.optInt("best"), it.optBoolean("me")) }
     suspend fun detail(id: String): Pair<Match, List<DetailRound>> {
