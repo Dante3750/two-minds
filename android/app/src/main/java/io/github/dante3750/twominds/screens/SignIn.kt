@@ -44,6 +44,7 @@ fun SignInScreen() {
             Logo(big = true)
             Txt("Head-to-head trivia. Same question, ten seconds, the fastest right answer wins.", color = p.ink2, align = TextAlign.Center, lineHeight = 22.sp)
         }
+        CardBox { LangSeg() }
         if (!s.api.configured) CardBox { Small("This build isn't connected to the game server yet.") }
         CardBox {
             Label("Your email")

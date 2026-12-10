@@ -80,9 +80,10 @@ fun Icon(name: String, size: Dp = 22.dp, color: Color = pal.ink, stroke: Float =
 fun Txt(
     text: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, weight: FontWeight = FontWeight.Normal, color: Color = pal.ink,
     align: TextAlign? = null, lines: Int = Int.MAX_VALUE, display: Boolean = false, spacing: TextUnit = TextUnit.Unspecified, lineHeight: TextUnit = TextUnit.Unspecified,
+    raw: Boolean = false,
 ) {
     androidx.compose.foundation.text.BasicText(
-        text, modifier,
+        if (raw) text else tr(text), modifier,
         style = TextStyle(fontFamily = if (display) Display else Lexend, fontWeight = weight, fontSize = size, color = color,
             textAlign = align ?: TextAlign.Unspecified, letterSpacing = spacing, lineHeight = lineHeight),
         maxLines = lines, overflow = TextOverflow.Ellipsis,
@@ -91,7 +92,7 @@ fun Txt(
 @Composable fun H1(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Txt(text, modifier, 26.sp, FontWeight.Bold, align = align, spacing = (-0.5).sp, lines = 2)
 @Composable fun H2(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Txt(text, modifier, 19.sp, FontWeight.Bold, align = align, lines = 2)
 @Composable fun Small(text: String, modifier: Modifier = Modifier, align: TextAlign? = null, color: Color = pal.muted, lines: Int = Int.MAX_VALUE) = Txt(text, modifier, 13.sp, color = color, align = align, lineHeight = 19.sp, lines = lines)
-@Composable fun Label(text: String, modifier: Modifier = Modifier) = Txt(text.uppercase(), modifier, 11.5.sp, FontWeight.Medium, pal.muted, spacing = 1.2.sp)
+@Composable fun Label(text: String, modifier: Modifier = Modifier) = Txt(tr(text).uppercase(), modifier, 11.5.sp, FontWeight.Medium, pal.muted, spacing = 1.2.sp)
 
 // ---------------------------------------------------------------- press feedback
 @Composable
@@ -99,7 +100,7 @@ fun Modifier.press(enabled: Boolean = true, sound: Boolean = true, label: String
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(if (down) 0.96f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "press")
-    return this.scale(s).then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
+    return this.scale(s).then(if (label != null) Modifier.semantics { contentDescription = tr(label) } else Modifier)
         .clickable(src, indication = null, enabled = enabled) { if (sound) Sfx.play("tap"); onClick() }
 }
 
@@ -227,7 +228,7 @@ fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifi
             textAlign = if (big) TextAlign.Center else TextAlign.Start, letterSpacing = if (big) 10.sp else TextUnit.Unspecified),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = if (onDone != null) ImeAction.Go else ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { done() }, onGo = { done() }, onSend = { done() }),
-        decorationBox = { inner -> Box { if (value.isEmpty()) Txt(placeholder, size = if (big) 18.sp else 16.sp, color = p.muted, align = if (big) TextAlign.Center else null, modifier = Modifier.fillMaxWidth()); inner() } })
+        decorationBox = { inner -> Box { if (value.isEmpty()) Txt(tr(placeholder), size = if (big) 18.sp else 16.sp, color = p.muted, align = if (big) TextAlign.Center else null, modifier = Modifier.fillMaxWidth()); inner() } })
 }
 
 

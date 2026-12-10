@@ -23,6 +23,8 @@ import io.github.dante3750.twominds.data.Api
 import io.github.dante3750.twominds.data.Game
 import io.github.dante3750.twominds.data.Inbox
 import io.github.dante3750.twominds.screens.challengeUrl
+import io.github.dante3750.twominds.ui.Lang
+import io.github.dante3750.twominds.ui.tr
 import java.util.concurrent.TimeUnit
 
 /**
@@ -36,6 +38,7 @@ object Alerts {
     @Volatile var foreground = false
 
     fun schedule(ctx: Context) {
+        Lang.init(ctx)
         channel(ctx)
         val req = PeriodicWorkRequestBuilder<InboxWorker>(15, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
@@ -47,8 +50,8 @@ object Alerts {
     private fun channel(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Challenges and friends", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "When someone challenges you, beats your score or adds you as a friend"
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, tr("Challenges and friends"), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = tr("When someone challenges you, beats your score or adds you as a friend")
         })
     }
 
@@ -64,6 +67,7 @@ object Alerts {
 
     /** Posts notifications for what's new since last time; returns how many. */
     fun notifyNew(ctx: Context, ib: Inbox, myId: String?): Int {
+        Lang.init(ctx)
         val p = seen(ctx)
         if (!p.contains("keys")) { markSeen(ctx, ib); return 0 }     // first run: don't replay old news
         val old = p.getStringSet("keys", emptySet())!!
@@ -104,7 +108,7 @@ object Alerts {
         val pi = PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat).setColor(0xFFFF4FA3.toInt())
-            .setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi)
+            .setContentTitle(tr(title)).setContentText(tr(text)).setAutoCancel(true).setContentIntent(pi)
             .setPriority(NotificationCompat.PRIORITY_HIGH).build()
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) { }
     }

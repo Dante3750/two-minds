@@ -159,6 +159,23 @@ try:
     tap_scroll('Match history'); time.sleep(2); shot('19_history')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     check('back button returns to profile', wait('Edit name, colour and frame', 5, exact=False) is not None)
+
+    # the whole app in Hindi
+    tap_scroll('हिन्दी'); time.sleep(1.5)
+    check('hindi: profile switches language', wait('सेटिंग्स', 8) is not None); shot('30_hi_profile')
+    adb('shell', 'input', 'swipe', '540', '600', '540', '2000', '200'); adb('shell', 'input', 'swipe', '540', '600', '540', '2000', '200'); time.sleep(1); shot('31_hi_profile_top')
+    tap('खेलें'); time.sleep(2)
+    check('hindi: home in Hindi', wait('विरोधी ढूँढें', 8) is not None); shot('32_hi_home'); scroll(); shot('33_hi_home_scrolled')
+    tap('टॉपिक'); time.sleep(1.5); shot('34_hi_topics')
+    tap('सामान्य ज्ञान'); time.sleep(1.5); shot('35_hi_topic')
+    tap('प्रैक्टिस'); time.sleep(1.0); shot('36_hi_vs')
+    play_rounds(1, 'hi')
+    check('hindi: results in Hindi', wait('हर राउंड देखें', 30) is not None); time.sleep(2.5); shot('37_hi_results')
+    tap_scroll('होम'); time.sleep(1)
+    tap('दोस्त'); time.sleep(2); shot('38_hi_friends')
+    tap('प्रोफ़ाइल'); time.sleep(1.5)
+    tap_scroll('English'); time.sleep(1.5)
+    check('hindi: back to English', wait('Settings', 8) is not None)
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 

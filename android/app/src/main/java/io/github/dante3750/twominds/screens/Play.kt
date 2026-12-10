@@ -199,7 +199,7 @@ fun PlayScreen(match: Match) {
                 val qs by animateFloatAsState(if (q != null && phase == "question") 1f else 0.96f, spring(dampingRatio = 0.6f), label = "qs")
                 Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = qs; scaleY = qs }.clip(RoundedCornerShape(26.dp)).background(Color.White.copy(alpha = 0.10f))
                     .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp)).padding(horizontal = 20.dp, vertical = 26.dp), contentAlignment = Alignment.Center) {
-                    Txt(q?.q ?: "", size = if (long) 20.sp else 24.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = if (long) 28.sp else 32.sp)
+                    Txt(q?.q ?: "", raw = true, size = if (long) 20.sp else 24.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center, lineHeight = if (long) 28.sp else 32.sp)
                 }
             }
             val oa by animateFloatAsState(if (showOptions) 1f else 0f, tween(300), label = "o")
@@ -217,7 +217,7 @@ fun PlayScreen(match: Match) {
                         .heightIn(min = 60.dp).clip(RoundedCornerShape(16.dp)).background(bg)
                         .then(if (isMine || isRight) Modifier.border(3.dp, Color.White, RoundedCornerShape(16.dp)) else Modifier).padding(horizontal = 44.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
-                        Txt((if (isRight) "✓  " else if (wrongMine) "✗  " else "") + o, size = 16.sp, weight = FontWeight.Medium, color = fg, align = TextAlign.Center)
+                        Txt((if (isRight) "✓  " else if (wrongMine) "✗  " else "") + o, raw = true, size = 16.sp, weight = FontWeight.Medium, color = fg, align = TextAlign.Center)
                         if (isMine) Box(Modifier.align(Alignment.CenterStart).offset(x = (-34).dp)) { Dot(myName, myColor) }
                         if (oppHere) Box(Modifier.align(Alignment.CenterEnd).offset(x = 34.dp)) { Dot(opp.name, opp.color) }
                     }

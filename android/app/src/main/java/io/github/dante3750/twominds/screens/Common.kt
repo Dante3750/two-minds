@@ -30,8 +30,8 @@ const val WEB_BASE = "https://dante3750.github.io/two-minds/"
 fun challengeUrl(id: String) = "${WEB_BASE}app/?m=$id"
 
 fun share(ctx: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    ctx.startActivity(Intent.createChooser(send, "Send with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tr(text))
+    ctx.startActivity(Intent.createChooser(send, tr("Send with")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 fun copy(ctx: Context, text: String) {
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Two Minds", text))

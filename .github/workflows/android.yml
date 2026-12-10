@@ -4,7 +4,7 @@ name: Android app
 # and publishes the APK as a download.
 on:
   push:
-    branches: [native-app]
+    branches: [native-app, hindi]
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -97,8 +97,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         if: always()
         with:
-          tag_name: ci-phone-screens
-          name: Phone test screenshots (CI)
+          tag_name: ${{ github.ref_name == 'native-app' && 'ci-phone-screens' || format('ci-phone-screens-{0}', github.ref_name) }}
+          name: Phone test screenshots (CI, ${{ github.ref_name }})
           prerelease: true
           make_latest: false
           files: phone-screens.zip
@@ -135,8 +135,8 @@ jobs:
       - name: Publish the download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-native
-          name: Two Minds 2.0 for Android (native, test build)
+          tag_name: ${{ github.ref_name == 'native-app' && 'android-native' || format('android-{0}', github.ref_name) }}
+          name: ${{ github.ref_name == 'native-app' && 'Two Minds 2.0 for Android (native, test build)' || format('Two Minds for Android ({0} branch, test build)', github.ref_name) }}
           prerelease: true
           make_latest: false
           files: |

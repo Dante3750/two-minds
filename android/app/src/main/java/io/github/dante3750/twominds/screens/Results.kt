@@ -89,7 +89,7 @@ fun ResultsScreen(id: String) {
                 Pill("${t.name} · $modeName", t.icon, tc)
                 val hs = remember { Animatable(0.6f) }
                 LaunchedEffect(res) { hs.snapTo(0.6f); hs.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 260f)) }
-                androidx.compose.material3.Text(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, textAlign = TextAlign.Center,
+                androidx.compose.material3.Text(tr(head), Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, textAlign = TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(brush = if (res == "w") brand(false) else androidx.compose.ui.graphics.SolidColor(p.ink),
                         fontSize = 34.sp, fontFamily = Lexend, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp))
             }
@@ -209,7 +209,7 @@ private fun LevelUp(lv: Int, topic: String, color: Color, onClose: () -> Unit) {
         Column(Modifier.scale(a.value), horizontalAlignment = Alignment.CenterHorizontally) {
             Txt("LEVEL UP", size = 13.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = 3.sp)
             Txt("$lv", size = 120.sp, color = TILE_INK, display = true)
-            Txt("${titleFor(lv, TOPIC_TITLES)} in $topic", size = 16.sp, weight = FontWeight.Bold, color = TILE_INK)
+            Txt(if (Lang.hi) "${tr(topic)} में ${tr(titleFor(lv, TOPIC_TITLES))}" else "${titleFor(lv, TOPIC_TITLES)} in $topic", size = 16.sp, weight = FontWeight.Bold, color = TILE_INK)
         }
     }
 }

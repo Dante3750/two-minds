@@ -106,6 +106,7 @@ fun MeScreen() {
         }
         SectionHead("Settings")
         CardBox {
+            LangSeg()
             Seg("Answer time", listOf("10 seconds" to !s.relaxed, "15 seconds" to s.relaxed)) { s.relaxed = it == 1; s.saveSettings() }
             Seg("Practice bot", listOf("Easy", "Normal", "Hard").mapIndexed { i, n -> n to (s.bot == i) }) { s.bot = it; s.saveSettings() }
             Seg("Feedback", listOf("Sound ${if (s.sound) "on" else "off"}" to s.sound, "Vibration ${if (s.vibrate) "on" else "off"}" to s.vibrate)) { if (it == 0) s.sound = !s.sound else s.vibrate = !s.vibrate; s.saveSettings() }
@@ -147,7 +148,7 @@ fun BadgeGrid(list: List<Badge>, have: List<String>) {
 }
 
 @Composable
-private fun Seg(label: String, opts: List<Pair<String, Boolean>>, onPick: (Int) -> Unit) {
+fun Seg(label: String, opts: List<Pair<String, Boolean>>, onPick: (Int) -> Unit) {
     val p = pal
     Small(label)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.bg).border(1.dp, p.line, RoundedCornerShape(14.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -224,8 +225,8 @@ fun DetailScreen(id: String) {
             val mine = r.picks[s.me]; val theirs = if (opp != null) r.picks[opp.card.id] else r.bot
             CardBox(pad = 14.dp) {
                 Small(if (r.round == ROUNDS - 1) "BONUS ROUND" else "ROUND ${r.round + 1}")
-                Txt(r.q, weight = FontWeight.Medium, lineHeight = 21.sp)
-                Txt("✓ ${r.a}", weight = FontWeight.Bold, color = p.good)
+                Txt(r.q, raw = true, weight = FontWeight.Medium, lineHeight = 21.sp)
+                Txt("✓ ${r.a}", raw = true, weight = FontWeight.Bold, color = p.good)
                 PickLine("You", mine)
                 if (oppName != null && theirs != null) PickLine(oppName, theirs)
                 Txt(if (r.round in reported) "Thanks, reported" else "Report a wrong question", Modifier.press(enabled = r.round !in reported, label = "Report") {
@@ -269,4 +270,11 @@ private fun DeleteAccountSheet() {
         }
     }
     Btn("Keep my account", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null }
+}
+
+/** English / Hindi switch. Changes every screen at once and is remembered on this phone. */
+@Composable
+fun LangSeg() {
+    val s = LocalApp.current
+    Seg("Language", listOf("English" to !Lang.hi, "हिन्दी" to Lang.hi)) { Lang.set(s.app, if (it == 1) "hi" else "en") }
 }

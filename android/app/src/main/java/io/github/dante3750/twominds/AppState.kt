@@ -50,7 +50,7 @@ class AppState(ctx: Context) {
         prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify).apply()
         Sfx.sound = sound; Sfx.vibrate = vibrate
     }
-    init { Sfx.sound = sound; Sfx.vibrate = vibrate }
+    init { Sfx.sound = sound; Sfx.vibrate = vibrate; io.github.dante3750.twominds.ui.Lang.init(ctx) }
 
     // session + data
     var signedIn by mutableStateOf(api.signedIn)
