@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.Sfx
 import io.github.dante3750.twominds.ui.THEMES
+import io.github.dante3750.twominds.screens.WHATS_NEW_ID
 import kotlinx.coroutines.*
 
 sealed class Route {
