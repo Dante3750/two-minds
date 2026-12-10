@@ -22,20 +22,30 @@ import io.github.dante3750.twominds.data.COLORS
 import io.github.dante3750.twominds.ui.*
 import kotlinx.coroutines.launch
 
+private val EMAIL_RE = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+
 @Composable
 fun SignInScreen() {
     val s = LocalApp.current; val p = pal; val scope = rememberCoroutineScope()
     var email by remember { mutableStateOf(s.api.email ?: "") }
     var password by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var step by remember { mutableStateOf("main") }          // main · confirm · reset
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
     var info by remember { mutableStateOf<String?>(null) }
-    val ok = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email.trim()) && password.length >= 6
+    val addr = email.trim().lowercase()
+    val ok = EMAIL_RE.matches(addr) && password.length >= 6
 
-    fun go() = scope.launch {
+    fun run(block: suspend () -> Unit) = scope.launch {
         busy = true; msg = null
-        try { s.api.signInWithPassword(email.trim().lowercase(), password); s.onSignedIn() } catch (e: ApiException) { msg = e.message }
+        try { block() } catch (e: ApiException) { msg = e.message }
         busy = false
+    }
+    fun go() = run {
+        if (s.api.signInWithPassword(addr, password)) s.onSignedIn()
+        else { step = "confirm"; code = ""; info = null }
     }
 
     Page {
@@ -46,26 +56,62 @@ fun SignInScreen() {
         }
         CardBox { LangSeg() }
         if (!s.api.configured) CardBox { Small("This build isn't connected to the game server yet.") }
-        CardBox {
-            Label("Your email")
-            Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, tag = "email")
-            Label("Password")
-            Field(password, { password = it }, "8+ characters for a new account", keyboard = KeyboardType.Password, password = true, onDone = { if (ok) go() }, tag = "password")
-            Small("New here? This creates your account. Already have one? This signs you in.")
-            Btn("Continue", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { go() }
-            Txt("Forgot password?", Modifier.align(Alignment.CenterHorizontally).press(label = "Forgot password") {
-                val e = email.trim().lowercase()
-                if (!Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(e)) { msg = "Type your email first, then tap Forgot password."; return@press }
-                scope.launch {
-                    try { s.api.recover(e); msg = null; info = "We emailed you a link to set a new password. Open it, choose a new password, then sign in here." }
-                    catch (x: ApiException) { msg = x.message }
+        when (step) {
+            "confirm" -> CardBox {
+                H2("Check your email")
+                Small("We sent a 6-digit code to $addr. Type it here to finish creating your account.")
+                Field(code, { code = it.filter { c -> c.isDigit() }.take(8) }, "6-digit code", keyboard = KeyboardType.Number, tag = "code",
+                    onDone = { if (code.length >= 6) run { s.api.confirmWithCode(addr, code); s.onSignedIn() } })
+                Btn("Confirm", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = code.length >= 6) {
+                    run { s.api.confirmWithCode(addr, code); s.onSignedIn() }
                 }
-            }.padding(8.dp), 13.sp, color = p.goldText)
-            (msg ?: s.linkError)?.let { Txt(it, size = 13.sp, color = p.bad) }
-            info?.let { Txt(it, size = 13.sp, color = p.good) }
+                CodeLinks(
+                    onResend = { run { s.api.resendSignupCode(addr); info = "New code sent. Use the newest email." } },
+                    onBack = { step = "main"; msg = null; info = null })
+                msg?.let { Txt(it, size = 13.sp, color = p.bad) }
+                info?.let { Txt(it, size = 13.sp, color = p.good) }
+            }
+            "reset" -> CardBox {
+                H2("Set a new password")
+                Small("We sent a 6-digit code to $addr. Type it with your new password.")
+                Field(code, { code = it.filter { c -> c.isDigit() }.take(8) }, "6-digit code", keyboard = KeyboardType.Number, tag = "code")
+                Field(newPassword, { newPassword = it }, "New password (8+ characters)", keyboard = KeyboardType.Password, password = true, tag = "newpassword",
+                    onDone = { if (code.length >= 6 && newPassword.length >= 8) run { s.api.resetWithCode(addr, code, newPassword); s.onSignedIn() } })
+                Btn("Save and sign in", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = code.length >= 6 && newPassword.length >= 8) {
+                    run { s.api.resetWithCode(addr, code, newPassword); s.onSignedIn() }
+                }
+                CodeLinks(
+                    onResend = { run { s.api.recover(addr); info = "New code sent. Use the newest email." } },
+                    onBack = { step = "main"; msg = null; info = null })
+                msg?.let { Txt(it, size = 13.sp, color = p.bad) }
+                info?.let { Txt(it, size = 13.sp, color = p.good) }
+            }
+            else -> CardBox {
+                Label("Your email")
+                Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, tag = "email")
+                Label("Password")
+                Field(password, { password = it }, "8+ characters for a new account", keyboard = KeyboardType.Password, password = true, onDone = { if (ok) go() }, tag = "password")
+                Small("New here? This creates your account. Already have one? This signs you in.")
+                Btn("Continue", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = ok) { go() }
+                Txt("Forgot password?", Modifier.align(Alignment.CenterHorizontally).press(label = "Forgot password") {
+                    if (!EMAIL_RE.matches(addr)) { msg = "Type your email first, then tap Forgot password."; return@press }
+                    run { s.api.recover(addr); step = "reset"; code = ""; newPassword = ""; info = null }
+                }.padding(8.dp), 13.sp, color = p.goldText)
+                (msg ?: s.linkError)?.let { Txt(it, size = 13.sp, color = p.bad) }
+            }
         }
         Small("Your account keeps your friends, levels and history on any phone.", Modifier.fillMaxWidth(), align = TextAlign.Center)
     }
+}
+
+@Composable
+private fun CodeLinks(onResend: () -> Unit, onBack: () -> Unit) {
+    val p = pal
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Txt("Send a new code", Modifier.press(label = "Send a new code") { onResend() }.padding(8.dp), 13.sp, color = p.goldText)
+        Txt("Change email", Modifier.press(label = "Change email") { onBack() }.padding(8.dp), 13.sp, color = p.ink2)
+    }
+    Small("Can't find it? Check spam. It comes from Two Minds.")
 }
 
 @Composable
