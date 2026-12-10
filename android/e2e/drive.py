@@ -50,6 +50,15 @@ def tap_scroll(label, tries=5):
         if n is not None and visible(n): x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
         scroll()
     raise RuntimeError(f'not found after scrolling: {label}')
+def tap_clear(label, tries=8):
+    """like tap_scroll, but keeps clear of the floating tab bar at the bottom"""
+    for _ in range(tries):
+        n = find(label)
+        if n is not None:
+            a = list(map(int, re.findall(r'\d+', n.get('bounds'))))
+            if a[1] > 200 and a[3] < 1850: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
+        scroll()
+    raise RuntimeError(f'not found clear of the tab bar: {label}')
 def type_(text): adb('shell', 'input', 'text', text.replace(' ', '%s')); time.sleep(0.5)
 def keyboard_up(): return b'mInputShown=true' in adb('shell', 'dumpsys', 'input_method', out=True)
 def hide_keyboard():
@@ -161,7 +170,7 @@ try:
     check('back button returns to profile', wait('Edit name, colour and frame', 5, exact=False) is not None)
 
     # the whole app in Hindi
-    tap_scroll('हिन्दी'); time.sleep(1.5)
+    tap('Profile'); time.sleep(1.5); tap_clear('हिन्दी'); time.sleep(1.5)
     check('hindi: profile switches language', wait('सेटिंग्स', 8) is not None); shot('30_hi_profile')
     adb('shell', 'input', 'swipe', '540', '600', '540', '2000', '200'); adb('shell', 'input', 'swipe', '540', '600', '540', '2000', '200'); time.sleep(1); shot('31_hi_profile_top')
     tap('खेलें'); time.sleep(2)
@@ -174,7 +183,7 @@ try:
     tap_scroll('होम'); time.sleep(1)
     tap('दोस्त'); time.sleep(2); shot('38_hi_friends')
     tap('प्रोफ़ाइल'); time.sleep(1.5)
-    tap_scroll('English'); time.sleep(1.5)
+    tap_clear('English'); time.sleep(1.5)
     check('hindi: back to English', wait('Settings', 8) is not None)
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
