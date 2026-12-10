@@ -66,14 +66,17 @@ class Api(context: Context) {
             JSONObject().put("email", address).put("create_user", true), auth = false)
     }
 
-    /** Email + password. Signs in, or creates the account if this email is new. No email is sent. */
-    suspend fun signInWithPassword(address: String, password: String) {
+    /**
+     * Email + password. Signs in, or creates the account if this email is new.
+     * Returns true when signed in, false when a 6-digit code was emailed to confirm the address
+     * (then call [confirmWithCode]).
+     */
+    suspend fun signInWithPassword(address: String, password: String): Boolean {
         val body = JSONObject().put("email", address).put("password", password)
         try {
-            save(post("/auth/v1/token?grant_type=password", body, auth = false) as JSONObject); return
+            save(post("/auth/v1/token?grant_type=password", body, auth = false) as JSONObject); return true
         } catch (e: ApiException) {
-            if (e.code == "email_not_confirmed")
-                throw ApiException("This email isn't confirmed yet. Open the link in the email we sent, then tap Continue again.")
+            if (e.code == "email_not_confirmed") { resendSignupCode(address); return false }
             if (e.code != "invalid_credentials" && e.code != "400") throw e
         }
         if (password.length < 8) throw ApiException("Wrong password for this email (new accounts need at least 8 characters).")
@@ -87,13 +90,37 @@ class Api(context: Context) {
         // An existing account comes back with no identities: the password was wrong.
         val ids = o.optJSONObject("user")?.optJSONArray("identities") ?: o.optJSONArray("identities")
         if (!o.has("access_token") && ids != null && ids.length() == 0) throw ApiException("Wrong password for this email.")
-        if (!o.has("access_token")) throw ApiException("Account created! Tap the link in the email we just sent (a web page opening is fine), then come back here and tap Continue again.")
-        save(o)
+        if (!o.has("access_token")) return false
+        save(o); return true
     }
 
-    /** Emails a link to set a new password (it opens the web page at WEB_LOGIN). */
+    /** Confirms a new account with the 6-digit code from the email, and signs in. */
+    suspend fun confirmWithCode(address: String, code: String) {
+        save(verify("signup", address, code))
+    }
+
+    suspend fun resendSignupCode(address: String) {
+        post("/auth/v1/resend", JSONObject().put("type", "signup").put("email", address), auth = false)
+    }
+
+    /** Emails a 6-digit code (and a link, for older versions of the app) to set a new password. */
     suspend fun recover(address: String) {
         post("/auth/v1/recover?redirect_to=" + java.net.URLEncoder.encode(WEB_LOGIN, "UTF-8"), JSONObject().put("email", address), auth = false)
+    }
+
+    /** Checks the reset code, signs in, and sets the new password. */
+    suspend fun resetWithCode(address: String, code: String, newPassword: String) {
+        if (newPassword.length < 8) throw ApiException("Use a password of at least 8 characters.")
+        save(verify("recovery", address, code))
+        send("PUT", "/auth/v1/user", JSONObject().put("password", newPassword))
+    }
+
+    private suspend fun verify(type: String, address: String, code: String): JSONObject = try {
+        post("/auth/v1/verify", JSONObject().put("type", type).put("email", address).put("token", code.filter { it.isDigit() }), auth = false) as JSONObject
+    } catch (e: ApiException) {
+        if (e.code == "otp_expired" || e.code == "403" || e.message?.contains("expired", true) == true || e.message?.contains("invalid", true) == true)
+            throw ApiException("That code is wrong or has expired. Check the newest email, or tap Send a new code.")
+        throw e
     }
 
     /** Finishes sign-in from the email link. Returns false if the link isn't a sign-in link. */
@@ -139,6 +166,17 @@ class Api(context: Context) {
     suspend fun select(path: String): JSONArray = withContext(Dispatchers.IO) {
         val req = Request.Builder().url("$url/rest/v1/$path").headers(true).get().build()
         parse(execute(req)) as? JSONArray ?: JSONArray()
+    }
+
+    private suspend fun send(method: String, path: String, body: JSONObject): Any? {
+        val bearer = token()
+        return withContext(Dispatchers.IO) {
+            val req = Request.Builder().url(url + path).apply {
+                header("apikey", key); header("Content-Type", "application/json")
+                if (bearer != null) header("Authorization", "Bearer $bearer")
+            }.method(method, body.toString().toRequestBody(json)).build()
+            parse(execute(req))
+        }
     }
 
     private suspend fun post(path: String, body: JSONObject, auth: Boolean): Any? {
