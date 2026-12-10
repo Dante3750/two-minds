@@ -88,6 +88,12 @@ val HI: Map<String, String> = mapOf(
     "Too many emails sent from the app just now. Try again in an hour." to "अभी ऐप से बहुत ईमेल भेजे गए हैं। एक घंटे बाद फिर कोशिश करें।",
     "That code didn't work. Check the newest email, or ask for a new code." to "यह कोड काम नहीं किया। सबसे नया ईमेल देखें या नया कोड मँगाएँ।",
     "Language" to "भाषा",
+    "Check your email" to "अपना ईमेल देखें", "6-digit code" to "6 अंकों का कोड", "Confirm" to "कन्फ़र्म करें",
+    "Send a new code" to "नया कोड भेजें", "Change email" to "ईमेल बदलें", "Can't find it? Check spam. It comes from Two Minds." to "नहीं मिला? स्पैम फ़ोल्डर देखें। ईमेल Two Minds से आता है।",
+    "New code sent. Use the newest email." to "नया कोड भेज दिया। सबसे नए ईमेल वाला कोड डालें।", "Set a new password" to "नया पासवर्ड बनाएँ",
+    "New password (8+ characters)" to "नया पासवर्ड (8+ अक्षर)", "Save and sign in" to "सेव करें और साइन इन करें",
+    "That code is wrong or has expired. Check the newest email, or tap Send a new code." to "यह कोड गलत है या पुराना हो गया है। सबसे नया ईमेल देखें, या ‘नया कोड भेजें’ दबाएँ।",
+    "Use a password of at least 8 characters." to "कम से कम 8 अक्षरों का पासवर्ड रखें।",
 
     // home
     "Match history" to "मैच हिस्ट्री", "Your profile" to "आपकी प्रोफ़ाइल", "Start a streak" to "स्ट्रीक शुरू करें",
@@ -222,6 +228,8 @@ val HI: Map<String, String> = mapOf(
 
 /** Lines with names or numbers in them. More specific patterns go first; "{0} · {1}" last splits anything left. */
 val TEMPLATES: List<Pair<String, String>> = listOf(
+    "We sent a 6-digit code to {0}. Type it here to finish creating your account." to "हमने {0} पर 6 अंकों का कोड भेजा है। अकाउंट बनाना पूरा करने के लिए उसे यहाँ लिखें।",
+    "We sent a 6-digit code to {0}. Type it with your new password." to "हमने {0} पर 6 अंकों का कोड भेजा है। उसे अपने नए पासवर्ड के साथ लिखें।",
     "Hi, {0}!" to "नमस्ते, {0}!", "Hi, {0}" to "नमस्ते, {0}",
     "@{0} is taken. Try another." to "@{0} पहले से लिया हुआ है। कोई और आज़माएँ।",
     "{0} challenged you on Two Minds: {1}. {2} points to beat!\n{3}" to "{0} ने आपको Two Minds पर चैलेंज किया: {1}। हराने के लिए {2} पॉइंट!\n{3}",
