@@ -26,7 +26,7 @@ android {
         manifestPlaceholders = [cleartext: env('ALLOW_CLEARTEXT', 'false')]
         buildConfigField 'String', 'SUPABASE_ANON_KEY', "\"${env('SUPABASE_ANON_KEY', props.getProperty('anonKey', ''))}\""
         // Google sign-in: the public "Web" OAuth client ID from Google Cloud. Empty = the Google button is hidden.
-        buildConfigField 'String', 'GOOGLE_CLIENT_ID', "\"${env('GOOGLE_CLIENT_ID', props.getProperty('googleClientId', ''))}\""
+        buildConfigField 'String', 'GOOGLE_CLIENT_ID', "\"${env('GOOGLE_CLIENT_ID', props.getProperty('googleClientId', '405986175756-pn9ao2thrt3sh57dgpthlbgsmsflblfv.apps.googleusercontent.com'))}\""
     }
 
     signingConfigs {
