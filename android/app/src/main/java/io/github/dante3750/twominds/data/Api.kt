@@ -72,14 +72,21 @@ class Api(context: Context) {
         try {
             save(post("/auth/v1/token?grant_type=password", body, auth = false) as JSONObject); return
         } catch (e: ApiException) {
-            if (e.code != "400" && e.code != "invalid_credentials") throw e
+            if (e.code == "email_not_confirmed")
+                throw ApiException("This email isn't confirmed yet. Open the link in the email we sent, then tap Continue again.")
+            if (e.code != "invalid_credentials" && e.code != "400") throw e
         }
-        if (password.length < 8) throw ApiException("New accounts need a password of at least 8 characters.")
+        if (password.length < 8) throw ApiException("Wrong password for this email (new accounts need at least 8 characters).")
         val o = try { post("/auth/v1/signup", body, auth = false) as JSONObject } catch (e: ApiException) {
-            if (e.message?.contains("already registered", true) == true || e.code == "user_already_exists" || e.code == "422")
+            if (e.code == "user_already_exists" || e.code == "422" || e.message?.contains("already registered", true) == true)
                 throw ApiException("Wrong password for this email.")
+            if (e.code == "over_email_send_rate_limit" || e.code == "429")
+                throw ApiException("Wrong password for this email. If this is a new account, too many people signed up just now, so try again in an hour.")
             throw e
         }
+        // An existing account comes back with no identities: the password was wrong.
+        val ids = o.optJSONObject("user")?.optJSONArray("identities") ?: o.optJSONArray("identities")
+        if (!o.has("access_token") && ids != null && ids.length() == 0) throw ApiException("Wrong password for this email.")
         if (!o.has("access_token")) throw ApiException("Account created! Tap the link in the email we just sent (a web page opening is fine), then come back here and tap Continue again.")
         save(o)
     }
@@ -173,12 +180,12 @@ class Api(context: Context) {
         }
         val o = try { JSONObject(text) } catch (_: Exception) { JSONObject() }
         val msg = o.optString("message").ifBlank { o.optString("msg") }.ifBlank { o.optString("error_description") }.ifBlank { "Something went wrong ($code)" }
-        throw ApiException(friendly(msg), if (o.has("code")) o.optString("code") else code.toString())
+        throw ApiException(friendly(msg), o.optString("error_code").ifBlank { if (o.has("code")) o.optString("code") else code.toString() })
     }
 
     private fun friendly(m: String) = when {
         m.contains("Password should be", true) -> "Use a password of at least 6 characters."
-        m.contains("rate limit", true) || m.contains("only request this after", true) -> "Too many codes asked for. Wait a minute and try again."
+        m.contains("rate limit", true) || m.contains("only request this after", true) -> "Too many emails sent from the app just now. Try again in an hour."
         m.contains("expired", true) || m.contains("invalid", true) && m.contains("otp", true) -> "That code didn't work. Check the newest email, or ask for a new code."
         else -> m
     }
