@@ -101,7 +101,7 @@ val ML: Map<String, String> = mapOf(
     "⚡ QUICK MATCH" to "⚡ ക്വിക്ക് മാച്ച്",
     "Find an opponent" to "എതിരാളിയെ കണ്ടെത്തുക",
     "Pick a topic. Anyone playing it right now gets matched with you." to "ഒരു ടോപ്പിക്ക് തിരഞ്ഞെടുക്കുക. ഇപ്പോൾ അത് കളിക്കുന്ന ആരുമായും നിങ്ങൾക്ക് മാച്ച് കിട്ടും.",
-    "Any topic" to "ഏത് ടോപ്പിക്കും",
+    "Any topic" to "ഏതും",
     "Knowledge" to "അറിവ്",
     "Pop culture" to "പോപ്പ് കൾച്ചർ",
     "World" to "ലോകം",
