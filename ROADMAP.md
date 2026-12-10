@@ -27,3 +27,19 @@ Ships together in one Play update after Google approves 1.0.
 - Play in-app update prompt and an in-app review prompt after a win
 - Free crash reports (Firebase Crashlytics)
 - Larger-text setting
+
+## Settings screen (gear on Profile) – picked
+- Profile keeps only: you, stats, badges, history
+- Settings: Account · Language · Look (theme, text size, reduce motion) · Game (answer time, practice bot) · Sound & vibration · Notifications by type + quiet hours · Help & feedback (report a bug, rate the app) · About (version, what's new, credits, privacy, terms) · Sign out / delete account
+- Sign-in screen keeps a small language button
+
+## Engineering must-haves (proposed)
+- Minimum-version check: tell old apps to update when the backend changes
+- Feature switches stored in Supabase (turn a feature off without an update)
+- Crash reports, privacy-friendly usage counts
+- Weekly database backup through GitHub Actions
+- Block and report a player (Play policy for apps where users write content)
+- Clear offline/error screens with retry
+- "What's new" sheet after an update
+- Staged rollouts on Play (10% → 100%)
+- Watch free-tier limits (database size, emails per hour)
