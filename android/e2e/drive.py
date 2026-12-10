@@ -193,6 +193,17 @@ try:
     tap('प्रोफ़ाइल'); time.sleep(1.5)
     tap_clear('English'); time.sleep(1.5)
     check('hindi: back to English', wait('Answer time', 8) is not None)
+
+    # and Malayalam
+    tap_clear('മലയാളം'); time.sleep(1.5)
+    check('malayalam: profile switches language', wait('ഉത്തരം നൽകാനുള്ള സമയം', 8) is not None); shot('40_ml_profile')
+    tap('കളിക്കാം'); time.sleep(2)
+    check('malayalam: home in Malayalam', wait('എതിരാളിയെ കണ്ടെത്തുക', 8) is not None); shot('41_ml_home')
+    tap('ടോപ്പിക്കുകൾ'); time.sleep(1.5); shot('42_ml_topics')
+    tap('കൂട്ടുകാർ'); time.sleep(2); shot('43_ml_friends')
+    tap('പ്രൊഫൈൽ'); time.sleep(1.5)
+    tap_clear('English'); time.sleep(1.5)
+    check('malayalam: back to English', wait('Answer time', 8) is not None)
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 

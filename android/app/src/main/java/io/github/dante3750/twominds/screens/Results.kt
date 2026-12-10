@@ -209,7 +209,7 @@ private fun LevelUp(lv: Int, topic: String, color: Color, onClose: () -> Unit) {
         Column(Modifier.scale(a.value), horizontalAlignment = Alignment.CenterHorizontally) {
             Txt("LEVEL UP", size = 13.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = 3.sp)
             Txt("$lv", size = 120.sp, color = TILE_INK, display = true)
-            Txt(if (Lang.hi) "${tr(topic)} में ${tr(titleFor(lv, TOPIC_TITLES))}" else "${titleFor(lv, TOPIC_TITLES)} in $topic", size = 16.sp, weight = FontWeight.Bold, color = TILE_INK)
+            Txt(if (Lang.hi) "${tr(topic)} में ${tr(titleFor(lv, TOPIC_TITLES))}" else if (Lang.ml) "${tr(topic)}: ${tr(titleFor(lv, TOPIC_TITLES))}" else "${titleFor(lv, TOPIC_TITLES)} in $topic", size = 16.sp, weight = FontWeight.Bold, color = TILE_INK)
         }
     }
 }

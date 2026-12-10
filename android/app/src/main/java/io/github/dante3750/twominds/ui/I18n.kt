@@ -15,11 +15,12 @@ import androidx.compose.runtime.setValue
 object Lang {
     var lang by mutableStateOf("en")
     val hi get() = lang == "hi"
+    val ml get() = lang == "ml"
     private var loaded = false
     fun init(ctx: Context) {
         if (loaded) return; loaded = true
         val p = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        lang = p.getString("lang", null) ?: if (java.util.Locale.getDefault().language == "hi") "hi" else "en"
+        lang = p.getString("lang", null) ?: java.util.Locale.getDefault().language.let { if (it == "hi" || it == "ml") it else "en" }
     }
     fun set(ctx: Context, l: String) {
         lang = l; ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putString("lang", l).apply()
@@ -27,12 +28,13 @@ object Lang {
 }
 
 fun tr(s: String): String {
-    if (!Lang.hi || s.isBlank()) return s
-    HI[s]?.let { return it }
+    if (Lang.lang == "en" || s.isBlank()) return s
+    val table = if (Lang.ml) ML else HI
+    table[s]?.let { return it }
     val t = s.trim()
-    if (t != s) HI[t]?.let { return s.replace(t, it) }
+    if (t != s) table[t]?.let { return s.replace(t, it) }
     val dot = '·' in s
-    for ((re, out, hasDot) in COMPILED) {
+    for ((re, out, hasDot) in if (Lang.ml) COMPILED_ML else COMPILED) {
         if (dot && !hasDot) continue   // let "{0} · {1}" split it first
         val m = re.matchEntire(s) ?: continue
         var o = out
@@ -42,8 +44,11 @@ fun tr(s: String): String {
     return s
 }
 
-private val COMPILED: List<Triple<Regex, String, Boolean>> by lazy {
-    TEMPLATES.map { (en, hi) ->
+private val COMPILED: List<Triple<Regex, String, Boolean>> by lazy { compile(TEMPLATES) }
+private val COMPILED_ML: List<Triple<Regex, String, Boolean>> by lazy { compile(TEMPLATES_ML) }
+
+private fun compile(list: List<Pair<String, String>>): List<Triple<Regex, String, Boolean>> =
+    list.map { (en, hi) ->
         val parts = Regex("\\{\\d\\}").split(en).map { Regex.escape(it) }
         val idx = Regex("\\{(\\d)\\}").findAll(en).map { it.groupValues[1].toInt() }.toList()
         // groups come out in the English order; rename {n} in the Hindi to the group's position
@@ -52,7 +57,6 @@ private val COMPILED: List<Triple<Regex, String, Boolean>> by lazy {
         h = h.replace("{#", "{")
         Triple(Regex(parts.joinToString("(.+?)")), h, '·' in en)
     }
-}
 
 val HI: Map<String, String> = mapOf(
     // tabs, common
