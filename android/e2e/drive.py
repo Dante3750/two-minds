@@ -184,7 +184,7 @@ try:
     tap('दोस्त'); time.sleep(2); shot('38_hi_friends')
     tap('प्रोफ़ाइल'); time.sleep(1.5)
     tap_clear('English'); time.sleep(1.5)
-    check('hindi: back to English', wait('Settings', 8) is not None)
+    check('hindi: back to English', wait('Answer time', 8) is not None)
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 

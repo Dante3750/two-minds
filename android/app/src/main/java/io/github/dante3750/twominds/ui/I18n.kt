@@ -163,6 +163,8 @@ val HI: Map<String, String> = mapOf(
     "Thanks! We'll check it" to "धन्यवाद! हम इसे देखेंगे", "no answer" to "कोई जवाब नहीं", "Delete your account?" to "अपना अकाउंट डिलीट करें?",
     "This permanently deletes your account, profile, matches, friends, couple streak and notes. It can't be undone." to "इससे आपका अकाउंट, प्रोफ़ाइल, मैच, दोस्त, कपल स्ट्रीक और नोट्स हमेशा के लिए मिट जाएँगे। यह वापस नहीं होगा।",
     "Type DELETE to confirm" to "पक्का करने के लिए DELETE लिखें", "Your account was deleted" to "आपका अकाउंट डिलीट हो गया", "Keep my account" to "मेरा अकाउंट रहने दें",
+    "January" to "जनवरी", "February" to "फ़रवरी", "March" to "मार्च", "April" to "अप्रैल", "May" to "मई", "June" to "जून",
+    "July" to "जुलाई", "August" to "अगस्त", "September" to "सितंबर", "October" to "अक्टूबर", "November" to "नवंबर", "December" to "दिसंबर",
     "Night" to "रात", "Dim" to "डिम", "Light" to "लाइट",
 
     // levels, tiers, badges
@@ -229,6 +231,7 @@ val TEMPLATES: List<Pair<String, String>> = listOf(
     "{0} and I drew {1}–{2} at {3} on Two Minds." to "Two Minds पर {3} में मेरा और {0} का मुकाबला {1}–{2} से बराबर रहा।",
     "{0}: can you beat their score?" to "{0}: क्या आप उनका स्कोर हरा सकते हैं?",
     "{0}: {1} vs your {2}" to "{0}: {1} बनाम आपके {2}",
+    "{0} (you)" to "{0} (आप)",
     "{0} beat you" to "{0} ने आपको हराया", "{0} lost to you" to "{0} आपसे हार गए", "{0} tied with you" to "{0} आपके बराबर रहे",
     "{0} challenged you" to "{0} ने आपको चैलेंज किया", "{0} wants to play live" to "{0} लाइव खेलना चाहते हैं",
     "{0} played your challenge" to "{0} ने आपका चैलेंज खेला", "{0} to beat" to "हराने के लिए {0}",
