@@ -28,9 +28,15 @@ def find(label, exact=True):
             v = n.get(k) or ''
             if (v == label) if exact else (label.lower() in v.lower()): return n
     return None
+def dismiss_anr():
+    """the emulator sometimes shows "X isn't responding" over the app: tap Wait"""
+    if find("isn't responding", exact=False) is not None:
+        w = find('Wait')
+        if w is not None: x, y = center(w); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(1)
 def wait(label, t=25, exact=True):
     end = time.time() + t
     while time.time() < end:
+        dismiss_anr()
         n = find(label, exact)
         if n is not None: return n
         time.sleep(0.8)
