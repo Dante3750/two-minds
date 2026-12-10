@@ -110,7 +110,7 @@ try:
     shot('01_signin')
     tap('email'); type_('ananya@e2e.dev')
     tap('password'); type_('secret123'); shot('02_signin_filled')
-    press('Continue')
+    hide_keyboard(); tap_scroll('Continue')
     check('setup screen after sign-in', wait('What should we call you?', 20) is not None)
     tap('name'); type_('Ananya'); time.sleep(0.5); shot('03_setup')
     press('Start playing')
