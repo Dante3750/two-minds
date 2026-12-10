@@ -44,8 +44,8 @@ fun tr(s: String): String {
 
 private val COMPILED: List<Triple<Regex, String, Boolean>> by lazy {
     TEMPLATES.map { (en, hi) ->
-        val parts = Regex("\\{\\d}").split(en).map { Regex.escape(it) }
-        val idx = Regex("\\{(\\d)}").findAll(en).map { it.groupValues[1].toInt() }.toList()
+        val parts = Regex("\\{\\d\\}").split(en).map { Regex.escape(it) }
+        val idx = Regex("\\{(\\d)\\}").findAll(en).map { it.groupValues[1].toInt() }.toList()
         // groups come out in the English order; rename {n} in the Hindi to the group's position
         var h = hi
         idx.forEachIndexed { pos, n -> h = h.replace("{$n}", "{#$pos}") }
