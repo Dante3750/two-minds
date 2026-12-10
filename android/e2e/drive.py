@@ -116,7 +116,8 @@ try:
     shot('01_signin')
     tap('email'); type_('ananya@e2e.dev')
     press('password'); type_('secret123'); shot('02_signin_filled')
-    adb('shell', 'input', 'keyevent', '66'); time.sleep(1)   # Enter on the password field signs in
+    adb('shell', 'input', 'keyevent', '66'); time.sleep(2)   # Enter on the password field signs in
+    if find('മലയാളം') is not None: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)   # the key-up can also press the language button
     check('setup screen after sign-in', wait('What should we call you?', 20) is not None)
     tap('name'); type_('Ananya'); time.sleep(0.5); shot('03_setup')
     press('Start playing')
