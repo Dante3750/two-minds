@@ -32,6 +32,9 @@ fun MeScreen() {
     val top = prof.topics.entries.sortedByDescending { it.value.xp }.take(4)
 
     Page(tabs = true) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+            H1("Profile", Modifier.weight(1f)); IconBtn("gear", "Settings") { s.go(Route.Settings) }
+        }
         CardBox(pad = 18.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LevelAvatar(prof.card.name, prof.card.color, prof.card.xp, 88.dp, prof.card.frame)
@@ -90,39 +93,8 @@ fun MeScreen() {
         SectionHead("Badges · ${got.size}/${BADGES.size}", if (all) "Less" else "All") { all = !all }
         BadgeGrid(if (all) BADGES else got + todo.take(3), prof.badges)
 
-        SectionHead("Look")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            THEMES.forEach { th ->
-                val on = s.theme == th.id; val shape = RoundedCornerShape(16.dp)
-                Column(Modifier.weight(1f).press(label = th.name) { s.theme = th.id; s.saveSettings() }.clip(shape).background(p.s1).border(if (on) 2.dp else 1.dp, if (on) p.gold else p.line, shape).padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(th.bg).border(1.dp, p.line2, RoundedCornerShape(14.dp))) {
-                        Box(Modifier.align(Alignment.BottomStart).padding(6.dp).size(18.dp).clip(CircleShape).background(th.p1))
-                        Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp).clip(CircleShape).background(th.p2))
-                    }
-                    Txt(th.name, size = 12.sp, weight = FontWeight.Medium, color = p.ink2)
-                }
-            }
-        }
-        SectionHead("Settings")
-        CardBox {
-            LangSeg()
-            Seg("Answer time", listOf("10 seconds" to !s.relaxed, "15 seconds" to s.relaxed)) { s.relaxed = it == 1; s.saveSettings() }
-            Seg("Practice bot", listOf("Easy", "Normal", "Hard").mapIndexed { i, n -> n to (s.bot == i) }) { s.bot = it; s.saveSettings() }
-            Seg("Feedback", listOf("Sound ${if (s.sound) "on" else "off"}" to s.sound, "Vibration ${if (s.vibrate) "on" else "off"}" to s.vibrate)) { if (it == 0) s.sound = !s.sound else s.vibrate = !s.vibrate; s.saveSettings() }
-            Seg("Notifications", listOf("On" to s.notify, "Off" to !s.notify)) { s.notify = it == 0; s.saveSettings() }
-        }
         Btn("Match history", Modifier.fillMaxWidth(), icon = "history") { s.go(Route.History) }
-        Btn("Suggest a question", Modifier.fillMaxWidth(), sub = "Good ones join the game for everyone", icon = "pen") { s.go(Route.Suggest) }
-        if (prof.isAdmin) Btn("Review questions", Modifier.fillMaxWidth(), sub = "Admin", icon = "check") { s.go(Route.Admin) }
-        Btn("Sign out", Modifier.fillMaxWidth(), kind = "ghost", icon = "logout") { s.signOut() }
-        val ctx = LocalContext.current
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            Txt("Privacy policy", Modifier.press(label = "Privacy policy") { openUrl(ctx, PRIVACY_URL) }.padding(8.dp), 12.5.sp, color = p.muted)
-            Txt("·", Modifier.padding(vertical = 8.dp), 12.5.sp, color = p.muted)
-            Txt("Delete my account", Modifier.press(label = "Delete my account") { s.sheet = { DeleteAccountSheet() } }.padding(8.dp), 12.5.sp, color = p.bad)
-        }
-        Small("Questions include ones from Open Trivia DB (CC BY-SA 4.0) and The Trivia API (CC BY-NC 4.0).", Modifier.fillMaxWidth(), align = TextAlign.Center)
+        Btn("Settings", Modifier.fillMaxWidth(), sub = "Language, theme, notifications, account", icon = "gear") { s.go(Route.Settings) }
     }
 }
 
@@ -185,10 +157,14 @@ fun PlayerScreen(id: String) {
             } }
         }
         if (id != s.me) Btn("Add friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
-            s.launch { val r = s.game.friendRequest(c.username); s.toast(when (r) { "already" -> "Already friends"; "accepted" -> "You are friends now!"; else -> "Request sent" }) }
+            s.launch { val r = s.game.friendRequest(c.username); s.toast(when (r) { "already" -> "Already friends"; "accepted" -> "You are friends now!"; "blocked" -> BLOCKED_MSG; else -> "Request sent" }) }
         }
         SectionHead("Badges · ${badges.size}")
         BadgeGrid(BADGES.filter { it.id in badges }, badges)
+        if (id != s.me) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Btn("Report", Modifier.weight(1f), kind = "ghost", icon = "flagx") { s.sheet = { ReportSheet(c) } }
+            Btn("Block", Modifier.weight(1f), kind = "danger", icon = "block") { s.sheet = { BlockSheet(c) } }
+        }
     }
 }
 
@@ -245,6 +221,7 @@ private fun PickLine(who: String, pk: DetailPick?) {
 }
 
 
+const val BLOCKED_MSG = "You blocked this player. Unblock them in Settings first."
 const val PRIVACY_URL = "https://dante3750.github.io/two-minds/privacy/"
 
 fun openUrl(ctx: android.content.Context, url: String) {
@@ -252,7 +229,7 @@ fun openUrl(ctx: android.content.Context, url: String) {
 }
 
 @Composable
-private fun DeleteAccountSheet() {
+fun DeleteAccountSheet() {
     val s = LocalApp.current; val p = pal
     var typed by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }

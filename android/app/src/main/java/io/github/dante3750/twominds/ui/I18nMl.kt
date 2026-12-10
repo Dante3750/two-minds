@@ -1,7 +1,7 @@
 package io.github.dante3750.twominds.ui
 
 /** Malayalam for every line in [HI]; same keys (the English text). */
-val ML: Map<String, String> = mapOf(
+val ML: Map<String, String> = ML_MORE + mapOf(
     "Play" to "കളിക്കാം",
     "Topics" to "ടോപ്പിക്കുകൾ",
     "Friends" to "കൂട്ടുകാർ",
@@ -398,7 +398,7 @@ val ML: Map<String, String> = mapOf(
     "Someone wants to play with you on Two Minds" to "ആരോ നിങ്ങളോടൊപ്പം Two Minds കളിക്കാൻ ആഗ്രഹിക്കുന്നു",
 )
 
-val TEMPLATES_ML: List<Pair<String, String>> = listOf(
+val TEMPLATES_ML: List<Pair<String, String>> = TEMPLATES_ML_MORE + listOf(
     "We sent a 6-digit code to {0}. Type it here to finish creating your account." to "{0} എന്ന ഇമെയിലിലേക്ക് 6 അക്ക കോഡ് അയച്ചിട്ടുണ്ട്. അക്കൗണ്ട് ഉണ്ടാക്കൽ പൂർത്തിയാക്കാൻ അത് ഇവിടെ ടൈപ്പ് ചെയ്യുക.",
     "We sent a 6-digit code to {0}. Type it with your new password." to "{0} എന്ന ഇമെയിലിലേക്ക് 6 അക്ക കോഡ് അയച്ചിട്ടുണ്ട്. പുതിയ പാസ്‌വേഡിനൊപ്പം അത് ടൈപ്പ് ചെയ്യുക.",
     "Hi, {0}!" to "ഹായ്, {0}!",

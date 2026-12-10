@@ -45,7 +45,7 @@ fun FriendsScreen() {
         s.launch {
             try {
                 val r = s.game.friendRequest(who.trim())
-                s.toast(mapOf("sent" to "Request sent", "accepted" to "You are friends now!", "already" to "Already friends", "pending" to "Request already sent", "self" to "That's you!", "not_found" to "No player with that username or code")[r] ?: r)
+                s.toast(mapOf("sent" to "Request sent", "accepted" to "You are friends now!", "already" to "Already friends", "pending" to "Request already sent", "self" to "That's you!", "not_found" to "No player with that username or code", "blocked" to BLOCKED_MSG)[r] ?: r)
                 if (r == "sent" || r == "accepted") who = ""
                 tick++
             } finally { busy = false }

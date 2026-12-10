@@ -36,6 +36,8 @@ object Alerts {
     private const val CHANNEL = "play"
     const val COUPLE_LINK = "twominds://couple"
     @Volatile var foreground = false
+    /** notification types the person can switch off one by one (Settings) */
+    val TYPES = listOf("challenges", "results", "friends", "partner", "streak")
 
     fun schedule(ctx: Context) {
         Lang.init(ctx)
@@ -46,6 +48,13 @@ object Alerts {
     }
 
     fun enabled(ctx: Context) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("notify", true)
+    private fun wants(ctx: Context, type: String) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("n_$type", true)
+    /** quiet hours (11pm–8am) when switched on: nothing buzzes; whatever arrived shows up after 8 */
+    fun quietNow(ctx: Context): Boolean {
+        if (!ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("quiet", false)) return false
+        val h = java.time.LocalTime.now().hour
+        return h >= 23 || h < 8
+    }
 
     private fun channel(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -70,30 +79,45 @@ object Alerts {
         Lang.init(ctx)
         val p = seen(ctx)
         if (!p.contains("keys")) { markSeen(ctx, ib); return 0 }     // first run: don't replay old news
+        if (quietNow(ctx)) return 0                                  // keep it unseen: it's posted after quiet hours
         val old = p.getStringSet("keys", emptySet())!!
         var n = 0
         for (m in ib.challenges) {
-            if ("c:" + m.id in old) continue
+            if ("c:" + m.id in old || !wants(ctx, "challenges")) continue
             val host = m.players.firstOrNull { it.card.id != myId }?.card?.name ?: "A friend"
             post(ctx, ("c" + m.id).hashCode(), "$host challenged you", "${topicName(m.topic)}: can you beat their score?", challengeUrl(m.id)); n++
         }
         for (r in ib.results) {
-            if ("r:" + r.match in old) continue
+            if ("r:" + r.match in old || !wants(ctx, "results")) continue
             val verdict = when { r.score > r.myScore -> "beat you"; r.score < r.myScore -> "lost to you"; else -> "tied with you" }
             post(ctx, ("r" + r.match).hashCode(), "${r.player.name} $verdict", "${topicName(r.topic)}: ${r.score} vs your ${r.myScore}", null); n++
         }
         for (note in ib.notes) {
-            if ("n:" + note.id in old) continue
+            if ("n:" + note.id in old || !wants(ctx, "partner")) continue
             post(ctx, ("n" + note.id).hashCode(), "💌 ${note.from.name}", note.body, COUPLE_LINK); n++
         }
-        if (ib.partnerWaiting && "w:" + java.time.LocalDate.now() !in old) {
+        if (ib.partnerWaiting && "w:" + java.time.LocalDate.now() !in old && wants(ctx, "partner")) {
             post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK); n++
         }
-        if (ib.requests > p.getInt("requests", 0)) {
+        if (ib.requests > p.getInt("requests", 0) && wants(ctx, "friends")) {
             post(ctx, 7, "New friend request", "Someone wants to play with you on Two Minds", null); n++
         }
         markSeen(ctx, ib)
         return n
+    }
+
+    /** an evening nudge when a streak is about to end: once a day, 7–10pm, only if there's a streak to keep */
+    suspend fun streakReminder(ctx: Context, game: Game) {
+        if (!wants(ctx, "streak") || quietNow(ctx)) return
+        val h = java.time.LocalTime.now().hour
+        if (h < 19 || h > 21) return
+        val p = seen(ctx); val today = java.time.LocalDate.now().toString()
+        if (p.getString("streak_nudge", null) == today) return
+        val prof = game.me() ?: return
+        val utcToday = java.time.LocalDate.now(java.time.ZoneOffset.UTC); val utcYesterday = utcToday.minusDays(1)
+        if (prof.streakCur < 2 || prof.streakDay != utcYesterday.toString()) return     // played today already, or no streak
+        p.edit().putString("streak_nudge", today).apply()
+        post(ctx, 9, "Keep your ${prof.streakCur}-day streak 🔥", "One match today keeps it going", null)
     }
 
     private fun topicName(id: String) = when (id) { "mixed" -> "Mixed Bag"; "daily" -> "Daily Duel"; else -> id.replaceFirstChar { it.uppercase() } }
@@ -121,7 +145,10 @@ class InboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         val api = Api(ctx)
         if (!api.signedIn) return Result.success()
         return try {
-            Alerts.notifyNew(ctx, Game(api).inbox(), api.userId); Result.success()
+            val game = Game(api)
+            Alerts.notifyNew(ctx, game.inbox(), api.userId)
+            try { Alerts.streakReminder(ctx, game) } catch (_: Exception) { }
+            Result.success()
         } catch (_: Exception) { Result.retry() }
     }
 }

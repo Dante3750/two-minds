@@ -58,7 +58,7 @@ private fun compile(list: List<Pair<String, String>>): List<Triple<Regex, String
         Triple(Regex(parts.joinToString("(.+?)")), h, '·' in en)
     }
 
-val HI: Map<String, String> = mapOf(
+val HI: Map<String, String> = HI_MORE + mapOf(
     // tabs, common
     "Play" to "खेलें", "Topics" to "टॉपिक", "Friends" to "दोस्त", "Profile" to "प्रोफ़ाइल", "Home" to "होम",
     "Back" to "वापस", "Cancel" to "रद्द करें", "Done" to "हो गया", "Save" to "सेव करें", "Open" to "खोलें", "See" to "देखें",
@@ -233,7 +233,7 @@ val HI: Map<String, String> = mapOf(
 )
 
 /** Lines with names or numbers in them. More specific patterns go first; "{0} · {1}" last splits anything left. */
-val TEMPLATES: List<Pair<String, String>> = listOf(
+val TEMPLATES: List<Pair<String, String>> = TEMPLATES_MORE + listOf(
     "We sent a 6-digit code to {0}. Type it here to finish creating your account." to "हमने {0} पर 6 अंकों का कोड भेजा है। अकाउंट बनाना पूरा करने के लिए उसे यहाँ लिखें।",
     "We sent a 6-digit code to {0}. Type it with your new password." to "हमने {0} पर 6 अंकों का कोड भेजा है। उसे अपने नए पासवर्ड के साथ लिखें।",
     "Hi, {0}!" to "नमस्ते, {0}!", "Hi, {0}" to "नमस्ते, {0}",

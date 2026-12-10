@@ -44,20 +44,26 @@ fun App(s: AppState) {
     }
     LaunchedEffect(s.profile?.card?.id) { if (s.profile != null && s.pendingCouple) { s.pendingCouple = false; s.go(Route.Couple) } }
     LaunchedEffect(s.profile?.card?.id) { val id = s.pendingChallenge; if (s.profile != null && id != null) { s.pendingChallenge = null; s.go(Route.Challenge(id)) } }
-    CompositionLocalProvider(LocalApp provides s, LocalPalette provides s.palette) {
+    LaunchedEffect(s.showWhatsNew) { if (s.showWhatsNew) { s.showWhatsNew = false; s.sheet = { WhatsNewSheet() } } }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(LocalApp provides s, LocalPalette provides s.palette,
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale * s.fontScale), LocalReduceMotion provides s.reduceMotion) {
         val p = pal
         // Android back: walk back through the app; let Android close it from Home
         val activity = LocalContext.current as? android.app.Activity
         BackHandler(enabled = true) { if (!s.back()) activity?.finish() }
         Box(Modifier.fillMaxSize().background(p.bg).semantics { testTagsAsResourceId = true }) {
             when {
+                s.mustUpdate -> UpdateScreen()
                 !s.ready -> Splash()
                 !s.signedIn -> SignInScreen()
+                s.offline && s.profile == null -> OfflineScreen()
                 s.profile == null -> SetupScreen()
                 else -> {
                     val r = s.route
                     AnimatedContent(r, transitionSpec = {
-                        (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 24 }).togetherWith(fadeOut(tween(120)))
+                        if (s.reduceMotion) fadeIn(tween(0)).togetherWith(fadeOut(tween(0)))
+                        else (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 24 }).togetherWith(fadeOut(tween(120)))
                     }, label = "screen", contentKey = { it.toString() }) { route -> Screen(route) }
                     if (r.isTab) TabBar(s)
                     InvitePopup()
@@ -79,6 +85,9 @@ private fun Screen(r: Route) = when (r) {
     Route.Couple -> CoupleScreen()
     Route.Suggest -> SuggestScreen()
     Route.Admin -> AdminScreen()
+    Route.Settings -> SettingsScreen()
+    Route.Blocked -> BlockedScreen()
+    Route.AdminInbox -> AdminInboxScreen()
     is Route.TopicPage -> TopicScreen(r.id)
     is Route.Play -> PlayScreen(r.match)
     is Route.Results -> ResultsScreen(r.id)

@@ -147,4 +147,18 @@ class Game(val api: Api) {
     suspend fun reviewQueue(): List<Submission> = (api.rpc("review_queue") as? JSONArray).list { Submission(it.getLong("id"), it.optString("topic_id"), it.optString("q"), it.optString("a"), it.optJSONArray("w").strings(), card(it.getJSONObject("by"))) }
     suspend fun review(id: Long, approve: Boolean) { api.rpc("review_submission", args("p_id" to id, "p_approve" to approve)) }
     suspend fun report(match: String, round: Int, reason: String) { api.rpc("report_question", args("p_match" to match, "p_round" to round, "p_reason" to reason)) }
+
+    // ---------------------------------------------------------------- app health and safety
+    suspend fun config(): AppConfig = AppConfig.from(api.rpc("get_config") as? JSONObject)
+    suspend fun sendFeedback(kind: String, body: String) {
+        api.rpc("send_feedback", args("p_kind" to kind, "p_body" to body, "p_version" to "${AppInfo.versionName} (${AppInfo.versionCode})", "p_device" to "${AppInfo.device} · Android ${AppInfo.android}"))
+    }
+    suspend fun block(user: String) { api.rpc("block_player", args("p_user" to user)) }
+    suspend fun unblock(user: String) { api.rpc("unblock_player", args("p_user" to user)) }
+    suspend fun blocks(): List<Card> = (api.rpc("my_blocks") as? JSONArray).list { card(it) }
+    suspend fun reportPlayer(user: String, reason: String, note: String?, match: String?, alsoBlock: Boolean) {
+        api.rpc("report_player", args("p_user" to user, "p_reason" to reason, "p_note" to note, "p_match" to match, "p_block" to alsoBlock))
+    }
+    suspend fun adminInbox(): JSONObject = api.rpc("admin_inbox") as? JSONObject ?: JSONObject()
+    suspend fun adminClose(kind: String, id: Long) { api.rpc("admin_close", args("p_kind" to kind, "p_id" to id)) }
 }

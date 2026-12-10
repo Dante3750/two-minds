@@ -1,0 +1,64 @@
+name: Weekly database backup
+
+# Every Monday at 3:00 India time: dumps the game database (players, matches, questions, accounts),
+# encrypts it with BACKUP_PASSPHRASE and keeps it for 90 days under this run's Artifacts.
+# The repository is public, so the file is only ever stored encrypted.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL    Supabase > Connect > Session pooler connection string, with the database password filled in
+#   BACKUP_PASSPHRASE  any long random sentence; keep a copy somewhere safe, it's the only way to open a backup
+#
+# To restore:  gpg -d two-minds-backup.sql.gz.gpg | gunzip | psql "$SUPABASE_DB_URL"
+on:
+  schedule:
+    - cron: '30 21 * * 0'
+  workflow_dispatch:
+
+concurrency: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secrets are set
+        id: check
+        env: { DB: '${{ secrets.SUPABASE_DB_URL }}', PASS: '${{ secrets.BACKUP_PASSPHRASE }}' }
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::warning::Backups are off: add the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets (see the top of backup.yml)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pg_dump 17
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sudo apt-get install -y -qq postgresql-common >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+
+      - name: Dump and encrypt
+        if: steps.check.outputs.ready == 'true'
+        env: { DB: '${{ secrets.SUPABASE_DB_URL }}', PASS: '${{ secrets.BACKUP_PASSPHRASE }}' }
+        run: |
+          set -euo pipefail
+          PG=/usr/lib/postgresql/17/bin
+          {
+            echo "-- Two Minds backup $(date -u +%FT%TZ)"
+            # sign-in accounts first (data only: Supabase owns the auth tables' structure)
+            $PG/pg_dump "$DB" --data-only --no-owner --no-privileges -t auth.users -t auth.identities
+            # the game: tables, functions and data
+            $PG/pg_dump "$DB" --no-owner --no-privileges -n public -n game
+          } | gzip -9 > backup.sql.gz
+          echo "size: $(du -h backup.sql.gz | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o two-minds-backup.sql.gz.gpg backup.sql.gz
+          rm backup.sql.gz
+
+      - name: Keep for 90 days
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-minds-backup-${{ github.run_number }}
+          path: two-minds-backup.sql.gz.gpg
+          retention-days: 90

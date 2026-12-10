@@ -50,5 +50,5 @@ class MainActivity : ComponentActivity() {
 /** Keeps the app state across screen rotations / activity restarts. */
 class TwoMindsApp : android.app.Application() {
     val state by lazy { AppState(this) }
-    override fun onCreate() { super.onCreate(); Alerts.schedule(this) }
+    override fun onCreate() { super.onCreate(); io.github.dante3750.twominds.data.CrashLog.install(this); Alerts.schedule(this) }
 }

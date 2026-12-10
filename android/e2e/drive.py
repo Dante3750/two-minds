@@ -183,10 +183,17 @@ try:
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     check('back button returns to profile', wait('Edit name, colour and frame', 5, exact=False) is not None)
 
-    # the whole app in Hindi
-    tap('Profile'); time.sleep(1.5); tap_clear('हिन्दी'); time.sleep(1.5)
-    check('hindi: profile switches language', wait('सेटिंग्स', 8) is not None); shot('30_hi_profile')
-    adb('shell', 'input', 'swipe', '540', '600', '540', '2000', '200'); adb('shell', 'input', 'swipe', '540', '600', '540', '2000', '200'); time.sleep(1); shot('31_hi_profile_top')
+    # Settings: everything that used to crowd the profile
+    tap('Settings'); time.sleep(1.5)
+    check('settings: opens from the profile gear', wait('Answer time', 8) is not None); shot('26_settings')
+    scroll(); shot('27_settings_2'); scroll(); shot('28_settings_3'); scroll(); shot('29_settings_4')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+    check('settings: profile is clean now', find('Answer time') is None and wait('Edit name, colour and frame', 5, exact=False) is not None)
+
+    # the whole app in Hindi (language lives in Settings now)
+    tap('Settings'); time.sleep(1.5); tap_clear('हिन्दी'); time.sleep(1.5)
+    check('hindi: settings switch language', wait('जवाब का समय', 8) is not None); shot('30_hi_settings')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.2); shot('31_hi_profile')
     tap('खेलें'); time.sleep(2)
     check('hindi: home in Hindi', wait('विरोधी ढूँढें', 8) is not None); shot('32_hi_home'); scroll(); shot('33_hi_home_scrolled')
     tap('टॉपिक'); time.sleep(1.5); shot('34_hi_topics')
@@ -196,20 +203,71 @@ try:
     check('hindi: results in Hindi', wait('हर राउंड देखें', 30) is not None); time.sleep(2.5); shot('37_hi_results')
     tap_scroll('होम'); time.sleep(1)
     tap('दोस्त'); time.sleep(2); shot('38_hi_friends')
-    tap('प्रोफ़ाइल'); time.sleep(1.5)
+    tap('प्रोफ़ाइल'); time.sleep(1.5); tap('सेटिंग्स'); time.sleep(1.5)
     tap_clear('English'); time.sleep(1.5)
     check('hindi: back to English', wait('Answer time', 8) is not None)
 
     # and Malayalam
     tap_clear('മലയാളം'); time.sleep(1.5)
-    check('malayalam: profile switches language', wait('ഉത്തരം നൽകാനുള്ള സമയം', 8) is not None); shot('40_ml_profile')
+    check('malayalam: settings switch language', wait('ഉത്തരം നൽകാനുള്ള സമയം', 8) is not None); shot('40_ml_settings')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.2)
     tap('കളിക്കാം'); time.sleep(2)
     check('malayalam: home in Malayalam', wait('എതിരാളിയെ കണ്ടെത്തുക', 8) is not None); shot('41_ml_home')
     tap('ടോപ്പിക്കുകൾ'); time.sleep(1.5); shot('42_ml_topics')
     tap('കൂട്ടുകാർ'); time.sleep(2); shot('43_ml_friends')
-    tap('പ്രൊഫൈൽ'); time.sleep(1.5)
+    tap('പ്രൊഫൈൽ'); time.sleep(1.5); tap('സെറ്റിംഗ്സ്'); time.sleep(1.5)
     tap_clear('English'); time.sleep(1.5)
     check('malayalam: back to English', wait('Answer time', 8) is not None)
+
+    # bigger text, then back to normal
+    tap_clear('Larger'); time.sleep(1.2); shot('50_text_larger')
+    tap_clear('Normal'); time.sleep(1)
+
+    # feedback goes to the server
+    tap_clear('Report a problem'); time.sleep(1.2)
+    tap('feedback'); type_('Timer froze on round 3'); hide_keyboard(); shot('51_feedback')
+    tap('Send'); 
+    check('feedback: sent', wait('Thanks! We read every message.', 8) is not None)
+    time.sleep(1.5)
+
+    # what's new
+    tap_clear("What's new"); time.sleep(1.2)
+    check("what's new: lists the update", wait('Continue with Google', 5) is not None); shot('52_whats_new')
+    tap('Got it'); time.sleep(1)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+
+    # block Rohan from his profile, see him in Blocked players, unblock
+    tap('Friends'); time.sleep(2); tap('Rohan'); time.sleep(2)
+    tap_clear('Block'); time.sleep(1.2); shot('53_block_sheet')
+    tap('Yes, block'); time.sleep(1)
+    check('block: confirmed', wait('Rohan is blocked', 6) is not None)
+    blocked = [c['username'] for c in rpc(token('ananya@e2e.dev'), 'my_blocks')]
+    check('block: saved on the server', blocked == ['rival_rohan'])
+    check('block: Rohan cannot re-add her', rpc(token('rival@e2e.dev'), 'friend_request', p_who='@' + me_a['username']) == 'not_found')
+    tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5)
+    tap_clear('Blocked players'); time.sleep(2)
+    check('block: listed in Settings', wait('@rival_rohan', 6) is not None); shot('54_blocked')
+    tap('Unblock'); time.sleep(1)
+    check('block: unblocked', wait('Unblocked Rohan', 6) is not None and rpc(token('ananya@e2e.dev'), 'my_blocks') == [])
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+
+    # report (without blocking) from a profile
+    rpc(tb, 'friend_request', p_who='@' + me_a['username']); rpc(ta := token('ananya@e2e.dev'), 'friend_respond', p_other=rpc(tb, 'my_profile')['id'], p_accept=True)
+    tap('Friends'); time.sleep(2); tap('Rohan'); time.sleep(2)
+    tap_clear('Report'); time.sleep(1.2)
+    tap('Cheating'); tap('Also block Rohan'); shot('55_report_sheet')
+    tap('Send report'); time.sleep(1)
+    check('report: sent', wait("Thanks, we'll take a look", 6) is not None)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+
+    # no internet: the app shows a clear screen with Try again instead of a broken one
+    adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); time.sleep(3)
+    adb('shell', 'am', 'force-stop', PKG); time.sleep(1)
+    adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
+    check('offline: shows the no-internet screen', wait('No internet', 25) is not None); shot('56_offline')
+    adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(6)
+    tap('Try again')
+    check('offline: Try again brings the app back', wait('Find an opponent', 30) is not None)
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 

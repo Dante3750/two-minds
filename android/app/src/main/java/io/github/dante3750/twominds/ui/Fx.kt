@@ -20,8 +20,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+/** Settings > Reduce animations: entrances and confetti are skipped. */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
 /** Cards fade and slide up one after another when a screen opens. */
 fun Modifier.appear(index: Int = 0): Modifier = composed {
+    if (LocalReduceMotion.current) return@composed Modifier
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) { delay(40L * index.coerceAtMost(10)); a.animateTo(1f, tween(380, easing = FastOutSlowInEasing)) }
     graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 36f }
@@ -42,7 +46,7 @@ private class Bit(val x: Float, val vx: Float, val vy: Float, val spin: Float, v
 /** A burst of confetti that falls once over the whole screen. */
 @Composable
 fun Confetti(play: Boolean, colors: List<Color> = BRAND + Color.White) {
-    if (!play) return
+    if (!play || LocalReduceMotion.current) return
     val bits = remember {
         val rnd = Random(7)
         List(140) {

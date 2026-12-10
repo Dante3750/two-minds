@@ -49,12 +49,12 @@ fun SignInScreen() {
     }
 
     Page {
-        Spacer(Modifier.height(40.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { LangButton() }
+        Spacer(Modifier.height(8.dp))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Logo(big = true)
             Txt("Head-to-head trivia. Same question, ten seconds, the fastest right answer wins.", color = p.ink2, align = TextAlign.Center, lineHeight = 22.sp)
         }
-        CardBox { LangSeg() }
         if (!s.api.configured) CardBox { Small("This build isn't connected to the game server yet.") }
         when (step) {
             "confirm" -> CardBox {
@@ -87,7 +87,7 @@ fun SignInScreen() {
                 info?.let { Txt(it, size = 13.sp, color = p.good) }
             }
             else -> CardBox {
-                if (s.api.googleReady) {
+                if (s.api.googleReady && s.on("google")) {
                     val ctx = androidx.compose.ui.platform.LocalContext.current
                     GoogleButton(busy) { run { if (io.github.dante3750.twominds.data.googleSignIn(ctx, s.api)) s.onSignedIn() } }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

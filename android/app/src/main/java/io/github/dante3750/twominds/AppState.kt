@@ -14,6 +14,7 @@ import kotlinx.coroutines.*
 sealed class Route {
     data object Home : Route(); data object Topics : Route(); data object Friends : Route(); data object Me : Route()
     data object History : Route(); data object Couple : Route(); data object Suggest : Route(); data object Admin : Route()
+    data object Settings : Route(); data object Blocked : Route(); data object AdminInbox : Route()
     data class TopicPage(val id: String) : Route()
     data class Play(val match: Match) : Route()
     data class Results(val id: String) : Route()
@@ -44,10 +45,18 @@ class AppState(ctx: Context) {
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
     var vibrate by mutableStateOf(prefs.getBoolean("vibrate", true))
     var notify by mutableStateOf(prefs.getBoolean("notify", true))
+    var textSize by mutableStateOf(prefs.getInt("text_size", 0))          // 0 normal · 1 large · 2 larger
+    var reduceMotion by mutableStateOf(prefs.getBoolean("reduce_motion", false))
+    /** per-type notification switches and quiet hours (read by Alerts too) */
+    val notifyTypes = androidx.compose.runtime.mutableStateMapOf<String, Boolean>().apply { Alerts.TYPES.forEach { put(it, prefs.getBoolean("n_$it", true)) } }
+    var quiet by mutableStateOf(prefs.getBoolean("quiet", false))
+    val fontScale get() = when (textSize) { 1 -> 1.12f; 2 -> 1.25f; else -> 1f }
     val palette get() = THEMES.firstOrNull { it.id == theme } ?: THEMES[0]
     val timeMs get() = if (relaxed) 15000 else 10000
     fun saveSettings() {
-        prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify).apply()
+        prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify)
+            .putInt("text_size", textSize).putBoolean("reduce_motion", reduceMotion).putBoolean("quiet", quiet)
+            .apply { notifyTypes.forEach { (k, v) -> putBoolean("n_$k", v) } }.apply()
         Sfx.sound = sound; Sfx.vibrate = vibrate
     }
     init { Sfx.sound = sound; Sfx.vibrate = vibrate; io.github.dante3750.twominds.ui.Lang.init(ctx) }
@@ -60,6 +69,15 @@ class AppState(ctx: Context) {
     var counts by mutableStateOf<Map<String, Count>>(emptyMap())
     var inbox by mutableStateOf<Inbox?>(null)
     var invite by mutableStateOf<Match?>(null)
+    /** server-side switches: minimum version, notice banner, features turned off */
+    var config by mutableStateOf(AppConfig())
+    fun on(feature: String) = feature !in config.off
+    val mustUpdate get() = AppInfo.versionCode < config.minVersion
+    val canUpdate get() = AppInfo.versionCode < config.latestVersion
+    var updateDismissed by mutableStateOf(false)
+    /** couldn't reach the server while loading (shows the offline screen instead of a broken one) */
+    var offline by mutableStateOf(false)
+    var showWhatsNew by mutableStateOf(false)
     private val seenInvites = HashSet<String>()
     val me get() = api.userId
 
@@ -91,7 +109,10 @@ class AppState(ctx: Context) {
     /** run a server call; failures become a toast */
     fun launch(block: suspend CoroutineScope.() -> Unit) = scope.launch { try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { toast(e.message ?: "Something went wrong") } }
 
-    suspend fun refreshProfile(): Profile? = try { game.me().also { profile = it } } catch (e: ApiException) { if (!api.signedIn) signedIn = false; null }
+    suspend fun refreshProfile(): Profile? = try { game.me().also { profile = it; offline = false } } catch (e: ApiException) {
+        if (e.code == "network") { if (profile == null) offline = true } else if (!api.signedIn) signedIn = false
+        null
+    }
     suspend fun refreshTopics() { try { topics = game.topics(); counts = game.counts() } catch (_: Exception) { } }
     suspend fun refreshInbox() {
         try {
@@ -101,11 +122,23 @@ class AppState(ctx: Context) {
     }
 
     fun loadAll() = scope.launch {
+        launch { try { config = game.config() } catch (_: Exception) { } }
+        launch { CrashLog.sendPending(app, api) }
         if (!api.signedIn) { signedIn = false; ready = true; return@launch }
         coroutineScope { launch { refreshProfile() }; launch { refreshTopics() }; launch { refreshInbox() } }
         ready = true
+        checkWhatsNew()
     }
-    fun onSignedIn() { signedIn = true; ready = false; resetTo(Route.Home); loadAll() }
+    fun retry() { offline = false; ready = false; loadAll() }
+
+    /** after an update, people who already played see what changed (new players don't need a changelog) */
+    private fun checkWhatsNew() {
+        val prof = profile ?: return
+        if (prefs.getString("whats_new", null) == WHATS_NEW_ID) return
+        prefs.edit().putString("whats_new", WHATS_NEW_ID).apply()
+        if (prof.played > 0) showWhatsNew = true
+    }
+    fun onSignedIn() { signedIn = true; ready = false; resetTo(Route.Home); prefs.edit().putString("whats_new", WHATS_NEW_ID).apply(); loadAll() }
     fun signOut() { api.signOut(); profile = null; signedIn = false; resetTo(Route.Home) }
 
     // inbox while the app is open (friend requests, live invites, challenge results)

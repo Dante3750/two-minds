@@ -28,6 +28,8 @@ import io.github.dante3750.twominds.ui.*
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+const val RESTING = "Quick match is resting for a bit. Try a practice match!"
+
 @Composable
 fun HomeScreen() {
     val s = LocalApp.current; val p = pal; val prof = s.profile ?: return
@@ -46,6 +48,7 @@ fun HomeScreen() {
             Box(Modifier.weight(1f)) { Logo() }
             IconBtn("history", "Match history") { s.go(Route.History) }
         }
+        HomeBanners()
 
         CardBox(Modifier.appear(1).press(label = "Your profile") { s.go(Route.Me) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -74,14 +77,15 @@ fun HomeScreen() {
             if (ib.requests > 0) Banner(null, "useradd", p.p2, "${ib.requests} friend request${if (ib.requests > 1) "s" else ""}", "Tap to answer", "Open") { s.go(Route.Friends) }
         }
 
-        Box(Modifier.appear(2)) { Hero(onQuick = { s.sheet = { TopicPicker("Quick match on…") { s.startQuick(it) } } }, onAny = { s.startQuick("mixed") }) }
+        Box(Modifier.appear(2)) { Hero(onQuick = { if (s.on("quick")) s.sheet = { TopicPicker("Quick match on…") { s.startQuick(it) } } else s.toast(RESTING) },
+            onAny = { if (s.on("quick")) s.startQuick("mixed") else s.toast(RESTING) }) }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Way("zap", "Live", Color(0xFF3DDC97)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
+            if (s.on("live")) Way("zap", "Live", Color(0xFF3DDC97)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
             Way("send", "Challenge", Color(0xFF5CC8FF)) { s.sheet = { TopicPicker("Challenge on…") { s.startChallenge(it) } } }
-            Way("sun", "Daily", Color(0xFFFFC53D)) { s.startDaily() }
+            if (s.on("daily")) Way("sun", "Daily", Color(0xFFFFC53D)) { s.startDaily() }
             Way("bot", "Practice", Color(0xFFFF7A6B)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
-            Way("heart", "Couple", Color(0xFFFF7096)) { s.go(Route.Couple) }
+            if (s.on("couple")) Way("heart", "Couple", Color(0xFFFF7096)) { s.go(Route.Couple) }
         }
 
         // today: what's fresh
@@ -89,7 +93,7 @@ fun HomeScreen() {
             val news = s.counts["news"]
             TodayCard(Modifier.weight(1f), "news", Color(0xFFEF4444), "Current Affairs",
                 if ((news?.new ?: 0) > 0) "${news!!.new} new this week" else "From this week's news") { s.go(Route.TopicPage("news")) }
-            TodayCard(Modifier.weight(1f), "sun", Color(0xFFFFC53D), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
+            if (s.on("daily")) TodayCard(Modifier.weight(1f), "sun", Color(0xFFFFC53D), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
         }
 
         // couple nudges: an unread love note, or your partner already answered today's questions
