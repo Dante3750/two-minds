@@ -94,6 +94,14 @@ class Api(context: Context) {
         save(o); return true
     }
 
+    val googleReady get() = BuildConfig.GOOGLE_CLIENT_ID.isNotBlank()
+
+    /** Signs in (or creates the account) with a Google ID token from the phone's account picker. */
+    suspend fun signInWithGoogle(idToken: String, rawNonce: String) {
+        save(post("/auth/v1/token?grant_type=id_token",
+            JSONObject().put("provider", "google").put("id_token", idToken).put("nonce", rawNonce), auth = false) as JSONObject)
+    }
+
     /** Confirms a new account with the 6-digit code from the email, and signs in. */
     suspend fun confirmWithCode(address: String, code: String) {
         save(verify("signup", address, code))

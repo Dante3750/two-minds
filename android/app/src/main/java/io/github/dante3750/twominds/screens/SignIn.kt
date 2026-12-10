@@ -87,6 +87,15 @@ fun SignInScreen() {
                 info?.let { Txt(it, size = 13.sp, color = p.good) }
             }
             else -> CardBox {
+                if (s.api.googleReady) {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    GoogleButton(busy) { run { if (io.github.dante3750.twominds.data.googleSignIn(ctx, s.api)) s.onSignedIn() } }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f).height(1.dp).background(p.line))
+                        Txt("or with email", Modifier.padding(horizontal = 10.dp), 12.sp, color = p.muted)
+                        Box(Modifier.weight(1f).height(1.dp).background(p.line))
+                    }
+                }
                 Label("Your email")
                 Field(email, { email = it }, "you@example.com", keyboard = KeyboardType.Email, tag = "email")
                 Label("Password")
@@ -101,6 +110,25 @@ fun SignInScreen() {
             }
         }
         Small("Your account keeps your friends, levels and history on any phone.", Modifier.fillMaxWidth(), align = TextAlign.Center)
+    }
+}
+
+/** Google's look: white button, the four-colour G. */
+@Composable
+private fun GoogleButton(busy: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(52.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp)).background(Color.White)
+        .press(label = "Continue with Google") { if (!busy) onClick() }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(20.dp)) {
+            val w = size.width; val st = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.2f)
+            val r = androidx.compose.ui.geometry.Size(w * 0.8f, w * 0.8f); val tl = Offset(w * 0.1f, w * 0.1f)
+            drawArc(Color(0xFFEA4335), 200f, 110f, false, tl, r, style = st)
+            drawArc(Color(0xFFFBBC05), 130f, 70f, false, tl, r, style = st)
+            drawArc(Color(0xFF34A853), 40f, 90f, false, tl, r, style = st)
+            drawArc(Color(0xFF4285F4), -15f, 55f, false, tl, r, style = st)
+            drawRect(Color(0xFF4285F4), Offset(w * 0.5f, w * 0.42f), androidx.compose.ui.geometry.Size(w * 0.45f, w * 0.16f))
+        }
+        Spacer(Modifier.width(10.dp))
+        Txt("Continue with Google", size = 16.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color(0xFF1F1F1F))
     }
 }
 
