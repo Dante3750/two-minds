@@ -13,3 +13,4 @@ python3 tests/test_import.py
 python3 tests/test_couple.py
 python3 tests/test_news.py
 python3 tests/test_account.py
+python3 tests/test_replay.py

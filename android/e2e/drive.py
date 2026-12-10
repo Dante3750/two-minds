@@ -136,6 +136,14 @@ try:
     check('both phones agree on the score', find('You win!') is not None or find('Rohan wins') is not None or find("It's a draw!") is not None)
     tap_scroll('Home'); time.sleep(1)
 
+    # nobody online now: Quick match plays Rohan's recorded game instead of waiting
+    tap('Quick match'); time.sleep(1.2)
+    tap('Science'); time.sleep(2)
+    check('replay: plays a recorded game when nobody is online', wait('@rival_rohan', 25, exact=False) is not None); shot('13b_replay')
+    play_rounds(0, 'replay')
+    check('replay: results', wait('See every round', 40) is not None); time.sleep(2); shot('13c_replay_results')
+    tap_scroll('Home'); time.sleep(1)
+
     tap('Friends'); time.sleep(2); shot('14_friends')
     tap('Profile'); time.sleep(2); shot('15_profile'); scroll(); shot('16_profile_scrolled'); scroll(); shot('17_profile_bottom')
     tap('Play'); time.sleep(1); tap('Couple'); time.sleep(1.5)

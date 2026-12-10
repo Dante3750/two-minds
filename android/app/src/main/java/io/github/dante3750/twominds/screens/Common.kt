@@ -126,7 +126,7 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
     val col = when (r) { "w" -> p.good; "l" -> p.bad; "d" -> p.goldText; else -> p.muted }
     val word = when (r) { "w" -> "WON"; "l" -> "LOST"; "d" -> "DRAW"; else -> "PLAYED" }
     val who = opp?.card?.name ?: m.bot?.name ?: if (m.mode == "daily") "everyone" else "anyone"
-    val mode = mapOf("bot" to "Practice", "live" to "Live", "quick" to "Quick match", "challenge" to "Challenge", "daily" to "Daily")[m.mode]
+    val mode = mapOf("bot" to "Practice", "live" to "Live", "quick" to "Quick match", "replay" to "Quick match", "challenge" to "Challenge", "daily" to "Daily")[m.mode]
     val shape = RoundedCornerShape(16.dp)
     Row(Modifier.fillMaxWidth().press(label = "${t.name} $word", onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(12.dp).heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

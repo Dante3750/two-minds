@@ -81,7 +81,7 @@ fun ResultsScreen(id: String) {
     }
     val newBadges = if (after != null && before != null) after!!.badges.filter { it !in before.badges } else emptyList()
     val tl = after?.let { levelOf(it.topics[x.topic]?.xp ?: 0) }
-    val modeName = mapOf("bot" to "Practice", "live" to "Live", "quick" to "Quick match", "challenge" to "Challenge", "daily" to if (x.practice) "Daily practice" else "Daily Duel")[x.mode] ?: ""
+    val modeName = mapOf("bot" to "Practice", "live" to "Live", "quick" to "Quick match", "replay" to "Quick match", "challenge" to "Challenge", "daily" to if (x.practice) "Daily practice" else "Daily Duel")[x.mode] ?: ""
 
     Box(Modifier.fillMaxSize()) {
         Page {
@@ -140,7 +140,7 @@ fun ResultsScreen(id: String) {
             if (x.mode != "daily") Btn(when { x.mode == "live" -> "Rematch"; x.mode == "challenge" && !isHost -> "Challenge back"; else -> "Play again" }, Modifier.fillMaxWidth(), kind = "cta", icon = "repeat") {
                 when {
                     x.mode == "bot" -> s.startBot(x.topic)
-                    x.mode == "quick" -> s.startQuick(x.topic)
+                    x.mode == "quick" || x.mode == "replay" -> s.startQuick(x.topic)
                     x.mode == "live" && opp != null -> s.startLive(x.topic, opp.card.id)
                     x.mode == "challenge" && !isHost && opp != null -> s.startChallenge(x.topic, opp.card.id)
                     else -> s.startChallenge(x.topic)

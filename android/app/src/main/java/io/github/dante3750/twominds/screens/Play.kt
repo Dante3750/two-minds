@@ -44,6 +44,7 @@ fun PlayScreen(match: Match) {
     val live = match.mode == "live" || match.mode == "quick"
     val oppPlayer = match.players.firstOrNull { it.card.id != me && (match.mode != "challenge" || it.card.id == match.host) }
     val opp = when {
+        match.bot?.replay == true -> Opp(match.bot.name, match.bot.color ?: "#9aa3d1", match.bot.frame, overallLevel(match.bot.xp).lv, null, "replay")
         match.bot != null -> Opp(match.bot.name, "#9aa3d1", null, match.bot.lv, null, "bot")
         oppPlayer != null && (match.mode != "challenge" || match.host != me) -> Opp(oppPlayer.card.name, oppPlayer.card.color, oppPlayer.card.frame, overallLevel(oppPlayer.card.xp).lv, oppPlayer.card.id, if (match.mode == "challenge") "ghost" else "player")
         else -> Opp(if (match.mode == "daily") "Everyone" else "Anyone", "#8b92bf", null, 0, null, "none")
@@ -272,6 +273,7 @@ private fun VsIntro(match: Match, opp: Opp, rec: String, topicName: String, topi
     LaunchedEffect(Unit) { launch { a.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 300f)) }; delay(300); b.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f)) }
     val subOpp = when (opp.kind) {
         "bot" -> "Lv ${opp.lv} · ${listOf("Easy", "Normal", "Hard")[match.bot?.level ?: 1]} bot"
+        "replay" -> "Lv ${opp.lv} · @${match.bot?.username ?: ""}"
         "none" -> if (match.mode == "daily") "Same 7 questions for all" else "Whoever opens your link"
         "ghost" -> "Lv ${opp.lv} · their score to beat"
         else -> "Lv ${opp.lv} · live now"

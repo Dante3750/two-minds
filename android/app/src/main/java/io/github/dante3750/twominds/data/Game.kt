@@ -6,7 +6,9 @@ import org.json.JSONObject
 // ---------------------------------------------------------------- models (what the server sends)
 data class Card(val id: String, val username: String, val name: String, val color: String, val frame: String?, val xp: Int)
 data class Player(val card: Card, val seat: Int, val state: String, val score: Int, val result: String?, val xpGained: Int)
-data class BotInfo(val name: String, val level: Int, val lv: Int)
+/** A bot, or (replay = true) a real player's recorded game played back. */
+data class BotInfo(val name: String, val level: Int, val lv: Int, val replay: Boolean = false, val xp: Int = 0,
+                   val color: String? = null, val frame: String? = null, val username: String? = null)
 data class Match(
     val id: String, val mode: String, val topic: String, val timeMs: Int, val status: String, val host: String,
     val practice: Boolean, val createdAt: String, val bot: BotInfo?, val players: List<Player>,
@@ -48,7 +50,8 @@ fun card(o: JSONObject) = Card(o.getString("id"), o.optString("username"), o.opt
 fun match(o: JSONObject) = Match(
     o.getString("id"), o.getString("mode"), o.getString("topic"), o.optInt("time_ms", 10000), o.getString("status"), o.getString("host"),
     o.optBoolean("practice"), o.optString("created_at"),
-    o.optJSONObject("bot")?.let { BotInfo(it.getString("name"), it.optInt("level"), it.optInt("lv")) },
+    o.optJSONObject("bot")?.let { BotInfo(it.getString("name"), it.optInt("level"), it.optInt("lv"), it.optBoolean("replay"), it.optInt("xp"),
+        it.optString("color").ifBlank { null }, it.optString("frame").ifBlank { null }, it.optString("username").ifBlank { null }) },
     o.optJSONArray("players").list { Player(card(it), it.optInt("seat"), it.optString("state"), it.optInt("score"), it.str("result"), it.optInt("xp_gained")) },
 )
 private fun pick(o: JSONObject?) = o?.let { Pick(it.optInt("option", -1), it.optInt("ms"), it.optInt("points"), it.str("user")) }
@@ -98,6 +101,8 @@ class Game(val api: Api) {
     suspend fun finish(id: String, quit: Boolean = false) = match(api.rpc("finish_match", args("p_match" to id, "p_quit" to quit)) as JSONObject)
     suspend fun quick(topic: String, timeMs: Int): Match? = (api.rpc("quick_match", args("p_topic" to topic, "p_time_ms" to timeMs)) as? JSONObject)?.let { match(it) }
     suspend fun cancelQuick() { api.rpc("cancel_quick") }
+    /** A real player's recorded game on this topic, or null if there isn't one yet. */
+    suspend fun replay(topic: String, timeMs: Int): Match? = (api.rpc("replay_match", args("p_topic" to topic, "p_time_ms" to timeMs)) as? JSONObject)?.let { match(it) }
     suspend fun history(): List<Match> = (api.rpc("my_history", args("p_limit" to 40, "p_before" to null)) as? JSONArray).list { match(it) }
     suspend fun h2h(other: String): Triple<Int, Int, Int> { val o = api.rpc("head_to_head", args("p_other" to other)) as JSONObject; return Triple(o.optInt("w"), o.optInt("l"), o.optInt("d")) }
     suspend fun inbox(): Inbox {

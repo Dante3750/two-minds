@@ -43,10 +43,12 @@ fun SearchScreen(topic: String) {
         val start = System.currentTimeMillis()
         while (isActive && !found && !stopped) {
             try {
-                val m = s.game.quick(topic, s.timeMs); err = null
+                var m = s.game.quick(topic, s.timeMs); err = null
+                // nobody live after a few seconds: play against a real player's recorded game instead
+                if (m == null && secs >= 8) m = s.game.replay(topic, s.timeMs)
                 if (m != null) {
                     found = true; Sfx.play("vs"); Sfx.buzz("success")
-                    s.toast("Matched with ${m.players.firstOrNull { it.card.id != s.me }?.card?.name ?: "someone"}!")
+                    s.toast("Matched with ${m.players.firstOrNull { it.card.id != s.me }?.card?.name ?: m.bot?.name ?: "someone"}!")
                     s.replace(Route.Play(m)); break
                 }
             } catch (e: Exception) { err = e.message }
