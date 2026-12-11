@@ -69,3 +69,15 @@ Don't upload anything to Play until Google approves it (a new upload restarts th
 15. Automatic name filter for rude usernames (English, Hindi, Malayalam)
 16. Before every Play upload: check the admin inbox for new crashes
 17. Debug symbols uploaded with each Play bundle (the warning on 2.1)
+
+## Build order for 2.2 (agreed)
+1. Instant notifications  2. Rematch button  3. Name filter  4. WhatsApp share card
+5. Questions in every language  6. Lifeline + one-line facts  7. the rest
+
+## Draw & Guess (proposed, 2.2 or 2.3)
+- Turn-based first, like "Draw Something": pick 1 of 3 secret words (easy/medium/hard), draw it, send it.
+  Your friend watches the drawing replay stroke by stroke and guesses by tapping letters. Both score; keep a streak going.
+- Works without both being online, so it suits couples and friends in different time zones and uses the notifications we already have.
+- Word lists in English, Hindi and Malayalam (everyday things, Bollywood, cricket, food, Kerala).
+- Friends and partner only (no strangers), with Report on every drawing.
+- Later: live mode where the guess happens while you draw (needs real-time messaging).
