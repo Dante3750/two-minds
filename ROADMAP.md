@@ -43,3 +43,29 @@ Ships together in one Play update after Google approves 1.0.
 - "What's new" sheet after an update
 - Staged rollouts on Play (10% → 100%)
 - Watch free-tier limits (database size, emails per hour)
+
+---
+# Version 2.1 – sent to Google Play for review on 11 Dec 2026 (version code 59)
+Don't upload anything to Play until Google approves it (a new upload restarts the review).
+
+# Version 2.2 – picked (build on the `hindi` branch while 2.1 is in review)
+1. Instant notifications through Firebase Cloud Messaging (challenges, friend requests, accepts, notes)
+2. WhatsApp share card: an image of the result with a "beat me" link
+3. Play Store page in Hindi and Malayalam (title, description, screenshots)
+4. Questions in every language, one shared pool:
+   - each question stored once with Hindi and Malayalam text; both players get the same question in their own language
+   - "this language only" questions (wordplay, regional film songs) go only to players of that language
+   - start with ~200 questions in GK, India and cricket
+5. Rematch button on results, with a "Rohan wants a rematch!" notification
+6. Weekly friend league: the week's winner among friends gets a crown on their avatar
+7. Streak freeze: miss one day without losing the streak (earned by 7 days in a row)
+8. Invite reward: you and the friend who joins from your link both get a special frame
+9. Play as guest: one quick match before signing up
+10. Lifeline: one 50-50 per match
+11. A one-line fact after each answer
+12. Emoji reactions in live matches
+13. Couple corner: anniversary countdown and monthly "Us Wrapped"
+14. Dares: the loser buys coffee, with a "you owe them" list
+15. Automatic name filter for rude usernames (English, Hindi, Malayalam)
+16. Before every Play upload: check the admin inbox for new crashes
+17. Debug symbols uploaded with each Play bundle (the warning on 2.1)
