@@ -10,6 +10,7 @@ import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.Sfx
 import io.github.dante3750.twominds.ui.THEMES
 import io.github.dante3750.twominds.ui.themeFor
+import io.github.dante3750.twominds.ui.Lang
 import io.github.dante3750.twominds.screens.WHATS_NEW_ID
 import kotlinx.coroutines.*
 
@@ -52,6 +53,10 @@ class AppState(ctx: Context) {
     /** per-type notification switches and quiet hours (read by Alerts too) */
     val notifyTypes = androidx.compose.runtime.mutableStateMapOf<String, Boolean>().apply { Alerts.TYPES.forEach { put(it, prefs.getBoolean("n_$it", true)) } }
     var quiet by mutableStateOf(prefs.getBoolean("quiet", false))
+    /** questions in the app's language (Hindi / Malayalam) where we have them */
+    var qLang by mutableStateOf(prefs.getBoolean("q_lang", true))
+    /** tells the server which language this player wants questions in */
+    fun syncLang() { prefs.edit().putBoolean("q_lang", qLang).apply(); if (profile != null) launch { game.setLang(if (qLang) Lang.lang else "en") } }
     val fontScale get() = when (textSize) { 1 -> 1.12f; 2 -> 1.25f; else -> 1f }
     val palette get() = themeFor(theme)
     val timeMs get() = if (relaxed) 15000 else 10000
@@ -139,6 +144,7 @@ class AppState(ctx: Context) {
         ready = true
         checkWhatsNew()
         if (profile != null) {
+            syncLang()
             Push.register(app)
             Alerts.onPushInApp = { scope.launch { refreshInbox() } }
         }

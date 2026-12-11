@@ -56,6 +56,7 @@ jobs:
           psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f supabase/tests/stubs.sql
           for f in supabase/migrations/*.sql; do psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f "$f"; done
           psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f supabase/seed.sql
+          psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f supabase/migrations/0014_question_lang_data.sql   # translations match loaded questions
           psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f android/e2e/setup.sql
           curl -sSL -o /tmp/pgrst.tar.xz https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
           tar -xJf /tmp/pgrst.tar.xz -C /tmp

@@ -270,5 +270,5 @@ fun DeleteAccountSheet() {
 @Composable
 fun LangSeg() {
     val s = LocalApp.current
-    Seg("Language", listOf("English" to (Lang.lang == "en"), "हिन्दी" to Lang.hi, "മലയാളം" to Lang.ml)) { Lang.set(s.app, listOf("en", "hi", "ml")[it]) }
+    Seg("Language", listOf("English" to (Lang.lang == "en"), "हिन्दी" to Lang.hi, "മലയാളം" to Lang.ml)) { Lang.set(s.app, listOf("en", "hi", "ml")[it]); s.syncLang() }
 }

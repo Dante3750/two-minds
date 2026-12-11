@@ -52,7 +52,10 @@ fun SettingsScreen() {
             SetRow("logout", "Sign out", last = true) { s.signOut() }
         }
 
-        Group("Language") { Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { LangSeg() } } }
+        Group("Language") {
+            Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { LangSeg() } }
+            if (Lang.lang != "en") ToggleRow("book", "Questions in my language", "Where we have them; the rest stay in English", s.qLang, last = true) { s.qLang = it; s.syncLang() }
+        }
 
         Group("Look") {
             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -259,7 +262,7 @@ private fun LangSheet() {
     H2("Language")
     listOf("en" to "English", "hi" to "हिन्दी", "ml" to "മലയാളം").forEach { (code, name) ->
         val on = Lang.lang == code; val shape = RoundedCornerShape(16.dp)
-        Row(Modifier.fillMaxWidth().press(label = name) { Lang.set(s.app, code); s.sheet = null }.clip(shape).background(if (on) p.s3 else p.bg)
+        Row(Modifier.fillMaxWidth().press(label = name) { Lang.set(s.app, code); s.syncLang(); s.sheet = null }.clip(shape).background(if (on) p.s3 else p.bg)
             .border(if (on) 2.5.dp else OUTLINE, if (on) p.gold else p.outline, shape).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt(name, Modifier.weight(1f), 17.sp, FontWeight.Medium, raw = true)
             if (on) Icon("check", 20.dp, p.gold)

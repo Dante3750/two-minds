@@ -151,6 +151,7 @@ class Game(val api: Api) {
     suspend fun report(match: String, round: Int, reason: String) { api.rpc("report_question", args("p_match" to match, "p_round" to round, "p_reason" to reason)) }
 
     // ---------------------------------------------------------------- app health and safety
+    suspend fun setLang(lang: String) { api.rpc("set_lang", args("p_lang" to lang)) }
     suspend fun config(): AppConfig = AppConfig.from(api.rpc("get_config") as? JSONObject)
     suspend fun sendFeedback(kind: String, body: String) {
         api.rpc("send_feedback", args("p_kind" to kind, "p_body" to body, "p_version" to "${AppInfo.versionName} (${AppInfo.versionCode})", "p_device" to "${AppInfo.device} · Android ${AppInfo.android}"))
