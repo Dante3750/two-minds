@@ -123,10 +123,10 @@ fun BadgeGrid(list: List<Badge>, have: List<String>) {
 fun Seg(label: String, opts: List<Pair<String, Boolean>>, onPick: (Int) -> Unit) {
     val p = pal
     Small(label)
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.bg).border(1.dp, p.line, RoundedCornerShape(14.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.s1).border(OUTLINE, p.outline, RoundedCornerShape(14.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         opts.forEachIndexed { i, (n, on) ->
-            Box(Modifier.weight(1f).press(label = n) { onPick(i) }.heightIn(min = 40.dp).clip(RoundedCornerShape(10.dp)).background(if (on) p.s3 else Color.Transparent), contentAlignment = Alignment.Center) {
-                Txt(n, size = 13.sp, weight = FontWeight.Medium, color = if (on) p.ink else p.muted, lines = 1)
+            Box(Modifier.weight(1f).press(label = n) { onPick(i) }.heightIn(min = 40.dp).clip(RoundedCornerShape(10.dp)).background(if (on) p.ink else Color.Transparent), contentAlignment = Alignment.Center) {
+                Txt(n, size = 13.sp, weight = FontWeight.Medium, color = if (on) p.bg else p.ink2, lines = 1)
             }
         }
     }

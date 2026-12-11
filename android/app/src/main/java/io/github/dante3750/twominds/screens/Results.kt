@@ -89,9 +89,8 @@ fun ResultsScreen(id: String) {
                 Pill("${t.name} · $modeName", t.icon, tc)
                 val hs = remember { Animatable(0.6f) }
                 LaunchedEffect(res) { hs.snapTo(0.6f); hs.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 260f)) }
-                androidx.compose.material3.Text(tr(head), Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, textAlign = TextAlign.Center,
-                    style = androidx.compose.ui.text.TextStyle(brush = if (res == "w") brand(false) else androidx.compose.ui.graphics.SolidColor(p.ink),
-                        fontSize = 34.sp, fontFamily = Lexend, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp))
+                SerifTxt(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value; rotationZ = if (res == "w") -2f else 0f }, size = 38.sp, heavy = true,
+                    color = if (res == "w") p.goldText else p.ink, align = TextAlign.Center, lineHeight = 42.sp)
             }
             CardBox(pad = 18.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,10 +204,10 @@ private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.clipRectSafe
 private fun LevelUp(lv: Int, topic: String, color: Color, onClose: () -> Unit) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) { a.animateTo(1f, spring(dampingRatio = 0.45f)); delay(2000); onClose() }
-    Box(Modifier.fillMaxSize().background(brand()).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(pal.gold).paperDots(pal.goldInk.copy(alpha = 0.18f)).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.Center) {
         Column(Modifier.scale(a.value), horizontalAlignment = Alignment.CenterHorizontally) {
-            Txt("LEVEL UP", size = 13.sp, weight = FontWeight.Bold, color = TILE_INK, spacing = 3.sp)
-            Txt("$lv", size = 120.sp, color = TILE_INK, display = true)
+            HandTxt("level up!", size = 30.sp, color = TILE_INK)
+            SerifTxt("$lv", size = 130.sp, color = TILE_INK, heavy = true, raw = true)
             Txt(if (Lang.hi) "${tr(topic)} में ${tr(titleFor(lv, TOPIC_TITLES))}" else if (Lang.ml) "${tr(topic)}: ${tr(titleFor(lv, TOPIC_TITLES))}" else "${titleFor(lv, TOPIC_TITLES)} in $topic", size = 16.sp, weight = FontWeight.Bold, color = TILE_INK)
         }
     }

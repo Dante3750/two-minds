@@ -25,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.scale
@@ -89,10 +90,30 @@ fun Txt(
         maxLines = lines, overflow = TextOverflow.Ellipsis,
     )
 }
-@Composable fun H1(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Txt(text, modifier, 26.sp, FontWeight.Bold, align = align, spacing = (-0.5).sp, lines = 2)
-@Composable fun H2(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = Txt(text, modifier, 19.sp, FontWeight.Bold, align = align, lines = 2)
+/** Fraunces text (titles, questions, big numbers) */
+@Composable
+fun SerifTxt(text: String, modifier: Modifier = Modifier, size: TextUnit = 20.sp, color: Color = pal.ink, align: TextAlign? = null, lines: Int = Int.MAX_VALUE,
+             lineHeight: TextUnit = TextUnit.Unspecified, raw: Boolean = false, heavy: Boolean = false) {
+    androidx.compose.foundation.text.BasicText(if (raw) text else tr(text), modifier,
+        style = TextStyle(fontFamily = if (heavy) Display else Serif, fontSize = size, color = color, textAlign = align ?: TextAlign.Unspecified, lineHeight = lineHeight),
+        maxLines = lines, overflow = TextOverflow.Ellipsis)
+}
+/** Handwriting in the margin */
+@Composable
+fun HandTxt(text: String, modifier: Modifier = Modifier, size: TextUnit = 19.sp, color: Color = pal.ink2, align: TextAlign? = null, raw: Boolean = false) {
+    androidx.compose.foundation.text.BasicText(if (raw) text else tr(text), modifier,
+        style = TextStyle(fontFamily = Hand, fontSize = size, color = color, textAlign = align ?: TextAlign.Unspecified), maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+@Composable fun H1(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = SerifTxt(text, modifier, 30.sp, align = align, lines = 2, heavy = true, lineHeight = 34.sp)
+@Composable fun H2(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = SerifTxt(text, modifier, 21.sp, align = align, lines = 2, lineHeight = 26.sp)
 @Composable fun Small(text: String, modifier: Modifier = Modifier, align: TextAlign? = null, color: Color = pal.muted, lines: Int = Int.MAX_VALUE) = Txt(text, modifier, 13.sp, color = color, align = align, lineHeight = 19.sp, lines = lines)
-@Composable fun Label(text: String, modifier: Modifier = Modifier) = Txt(tr(text).uppercase(), modifier, 11.5.sp, FontWeight.Medium, pal.muted, spacing = 1.2.sp)
+/** Section labels are handwritten notes, like headings scribbled in a notebook margin */
+@Composable fun Label(text: String, modifier: Modifier = Modifier) = HandTxt(text, modifier, 20.sp, pal.ink2)
+
+/** Thin ink outline used by cards, fields and avatars */
+val OUTLINE = 1.5.dp
+/** Depth of the "lip" under pressable things (buttons, answers) */
+val LIP = 4.dp
 
 // ---------------------------------------------------------------- press feedback
 @Composable
@@ -105,6 +126,10 @@ fun Modifier.press(enabled: Boolean = true, sound: Boolean = true, label: String
 }
 
 // ---------------------------------------------------------------- building blocks
+/**
+ * A chunky notebook button: ink outline with a solid "lip" underneath; pressing pushes it down onto the lip.
+ * kinds: cta (tomato), plain (paper), ghost (no outline), danger (red text), green (WhatsApp)
+ */
 @Composable
 fun Btn(
     title: String, modifier: Modifier = Modifier, sub: String? = null, kind: String = "plain", icon: String? = null, color: Color? = null,
@@ -112,31 +137,50 @@ fun Btn(
 ) {
     val p = pal
     val bg = when (kind) { "cta" -> color ?: p.gold; "green" -> Color(0xFF25D366); "ghost" -> Color.Transparent; else -> color ?: p.s1 }
-    val fg = when (kind) { "cta" -> TILE_INK; "green" -> Color(0xFF04260F); "danger" -> p.bad; else -> p.ink }
-    val shape = RoundedCornerShape(if (kind == "cta") 18.dp else 16.dp)
-    Row(
-        modifier.alpha(if (enabled) 1f else 0.5f).press(enabled && !busy, label = title, onClick = onClick)
-            .heightIn(min = if (height > 0.dp) height else if (kind == "cta") 56.dp else 50.dp).clip(shape)
-            .then(if (kind == "cta" && color == null) Modifier.background(brand()) else Modifier.background(bg))
-            .then(if (kind == "cta" || kind == "green") Modifier else Modifier.border(1.dp, p.line2, shape)).padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = fg, strokeWidth = 2.5.dp)
-        else {
-            if (icon != null) { Icon(icon, 18.dp, fg, 2.2f); Spacer(Modifier.width(10.dp)) }
-            Column(horizontalAlignment = if (sub != null) Alignment.Start else Alignment.CenterHorizontally) {
-                Txt(title, size = if (kind == "cta") 16.sp else 14.5.sp, weight = FontWeight.Bold, color = fg, lines = 1)
-                if (sub != null) Txt(sub, size = 12.sp, color = fg.copy(alpha = 0.7f), lines = 1)
+    val fg = when (kind) { "cta" -> if (color == null) p.goldInk else TILE_INK; "green" -> Color(0xFF04260F); "danger" -> p.bad; else -> p.ink }
+    val shape = RoundedCornerShape(16.dp)
+    val lip = if (kind == "ghost") 0.dp else LIP
+    PressBox(modifier.alpha(if (enabled) 1f else 0.5f), title, enabled && !busy, lip, shape, if (kind == "ghost") Color.Transparent else p.outline, onClick) {
+        Row(
+            Modifier.heightIn(min = if (height > 0.dp) height else if (kind == "cta") 54.dp else 48.dp).clip(shape).background(bg)
+                .then(if (kind == "ghost") Modifier else Modifier.border(2.dp, p.outline, shape)).padding(horizontal = 18.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = fg, strokeWidth = 2.5.dp)
+            else {
+                if (icon != null) { Icon(icon, 19.dp, fg, 2.2f); Spacer(Modifier.width(10.dp)) }
+                Column(horizontalAlignment = if (sub != null) Alignment.Start else Alignment.CenterHorizontally) {
+                    Txt(title, size = if (kind == "cta") 16.5.sp else 15.sp, weight = FontWeight.Bold, color = fg, lines = 1)
+                    if (sub != null) Txt(sub, size = 12.sp, color = fg.copy(alpha = 0.72f), lines = 1)
+                }
             }
         }
     }
 }
 
+/**
+ * The pressable shell behind buttons and answer tiles: a solid lip under the content, and the content sinks onto it while pressed.
+ * The content takes the box's width when the box is given one (fillMaxWidth / weight), otherwise it wraps.
+ */
+@Composable
+fun PressBox(modifier: Modifier, label: String?, enabled: Boolean, lip: Dp, shape: androidx.compose.ui.graphics.Shape, lipColor: Color,
+             onClick: () -> Unit, content: @Composable () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val down by src.collectIsPressedAsState()
+    val reduce = LocalReduceMotion.current
+    val dy by androidx.compose.animation.core.animateDpAsState(if (down && enabled) lip else 0.dp, if (reduce) tween(0) else tween(70), label = "lip")
+    Box(modifier.then(if (label != null) Modifier.semantics { contentDescription = tr(label) } else Modifier)
+        .clickable(src, indication = null, enabled = enabled) { Sfx.play("tap"); onClick() }.padding(bottom = lip),
+        propagateMinConstraints = true) {
+        if (lip > 0.dp) Box(Modifier.matchParentSize().offset(y = lip).clip(shape).background(lipColor))
+        Box(Modifier.offset(y = dy), propagateMinConstraints = true) { content() }
+    }
+}
 
 @Composable
 fun CardBox(modifier: Modifier = Modifier, border: Color? = null, pad: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
-    val p = pal; val shape = RoundedCornerShape(22.dp)
-    Column(modifier.fillMaxWidth().clip(shape).background(p.s1).border(1.dp, border ?: p.line, shape).padding(pad), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    val p = pal; val shape = RoundedCornerShape(20.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(p.s1).border(OUTLINE, border ?: p.outline, shape).padding(pad), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
 }
 
 private val FRAMES = mapOf(
@@ -151,9 +195,10 @@ fun Avatar(name: String, color: String, size: Dp = 44.dp, frame: String? = null,
         if (fr != null) Canvas(Modifier.matchParentSize()) {
             drawCircle(Brush.linearGradient(fr.map { Color(it) }), radius = (this.size.minDimension - pad.toPx()) / 2, style = Stroke(pad.toPx()))
         }
-        Box(Modifier.size(size).clip(CircleShape).background(c).then(if (ring && fr == null) Modifier.border(maxOf(2.dp, size * 0.05f), c.copy(alpha = 0.45f), CircleShape) else Modifier),
+        val lightBg = (c.red * 0.299f + c.green * 0.587f + c.blue * 0.114f) > 0.62f
+        Box(Modifier.size(size).clip(CircleShape).background(c).border(if (size < 40.dp) OUTLINE else 2.dp, pal.outline, CircleShape),
             contentAlignment = Alignment.Center) {
-            Txt(initial(name), size = (size.value * 0.42f).sp, color = if (pal.dark) Color(0xFF140D1F) else Color.White, display = true)
+            Txt(initial(name), size = (size.value * 0.44f).sp, color = if (lightBg) PAPER_INK else Color.White, display = true)
         }
     }
 }
@@ -170,10 +215,9 @@ fun LevelAvatar(name: String, color: String, xp: Int, size: Dp = 56.dp, frame: S
             drawArc(p.gold, -90f, 360f * prog, false, Offset(inset, inset), Size(this.size.width - inset * 2, this.size.height - inset * 2), style = Stroke(w, cap = StrokeCap.Round))
         }
         Avatar(name, color, size, frame, ring = false)
-        Box(Modifier.align(Alignment.BottomEnd).heightIn(min = 24.dp).widthIn(min = 24.dp).clip(RoundedCornerShape(12.dp)).background(p.s1).padding(3.dp)) {
-            Box(Modifier.clip(RoundedCornerShape(10.dp)).background(p.gold).padding(horizontal = 6.dp, vertical = 1.dp), contentAlignment = Alignment.Center) {
-                Txt("${L.lv}", size = 11.sp, color = p.goldInk, display = true)
-            }
+        Box(Modifier.align(Alignment.BottomEnd).heightIn(min = 24.dp).widthIn(min = 24.dp).clip(RoundedCornerShape(12.dp)).background(p.gold)
+            .border(OUTLINE, p.outline, RoundedCornerShape(12.dp)).padding(horizontal = 7.dp, vertical = 1.dp), contentAlignment = Alignment.Center) {
+            Txt("${L.lv}", size = 12.sp, color = p.goldInk, display = true)
         }
     }
 }
@@ -181,8 +225,9 @@ fun LevelAvatar(name: String, color: String, xp: Int, size: Dp = 56.dp, frame: S
 @Composable
 fun Bar(pct: Float, color: Color? = null, height: Dp = 8.dp, track: Color = pal.line2) {
     val v by animateFloatAsState(pct.coerceIn(0f, 1f), tween(900), label = "bar")
-    Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(height)).background(track)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(v).clip(RoundedCornerShape(height)).then(if (color == null) Modifier.background(brand(false)) else Modifier.background(color)))
+    val p = pal
+    Box(Modifier.fillMaxWidth().height(height + 2.dp).clip(RoundedCornerShape(height)).background(p.s2).border(1.dp, p.outline, RoundedCornerShape(height))) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(v).clip(RoundedCornerShape(height)).background(color ?: p.gold))
     }
 }
 
@@ -190,9 +235,9 @@ fun Bar(pct: Float, color: Color? = null, height: Dp = 8.dp, track: Color = pal.
 fun Chip(label: String, icon: String? = null, iconColor: Color? = null, active: Boolean = false, onClick: (() -> Unit)? = null) {
     val p = pal; val shape = RoundedCornerShape(999.dp)
     Row(Modifier.then(if (onClick != null) Modifier.press(label = label, onClick = onClick) else Modifier).heightIn(min = 34.dp).clip(shape)
-        .background(if (active) p.ink else p.bg).border(1.dp, if (active) p.ink else p.line, shape).padding(horizontal = 12.dp),
+        .background(if (active) p.ink else p.s1).border(OUTLINE, p.outline, shape).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (icon != null) Icon(icon, 15.dp, p.muted, 2.2f)
+        if (icon != null) Icon(icon, 15.dp, if (active) p.bg else p.ink2, 2.2f)
         Txt(label, size = 12.5.sp, weight = FontWeight.Medium, color = if (active) p.bg else p.ink2, lines = 1)
     }
 }
@@ -200,8 +245,8 @@ fun Chip(label: String, icon: String? = null, iconColor: Color? = null, active: 
 @Composable
 fun Empty(icon: String, title: String, text: String) {
     val p = pal; val shape = RoundedCornerShape(22.dp)
-    Column(Modifier.fillMaxWidth().border(1.dp, p.line2, shape).padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(icon, 30.dp, p.muted); Txt(title, size = 16.sp, weight = FontWeight.Bold); Small(text, align = TextAlign.Center)
+    Column(Modifier.fillMaxWidth().dashedBorder(p.line2, 22.dp).padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, 30.dp, p.muted); SerifTxt(title, size = 18.sp, align = TextAlign.Center); Small(text, align = TextAlign.Center)
     }
 }
 
@@ -209,7 +254,7 @@ fun Empty(icon: String, title: String, text: String) {
 fun SectionHead(title: String, action: String? = null, onAction: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Label(title, Modifier.weight(1f))
-        if (action != null) Txt(action, Modifier.press(label = action, onClick = onAction).padding(vertical = 6.dp), 13.sp, FontWeight.Medium, pal.goldText)
+        if (action != null) HandTxt(action, Modifier.press(label = action, onClick = onAction).padding(vertical = 4.dp), 19.sp, pal.goldText)
     }
 }
 
@@ -220,7 +265,7 @@ fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifi
     val fm = LocalFocusManager.current
     val done = { fm.clearFocus(); onDone?.invoke(); Unit }
     BasicTextField(value, onChange,
-        modifier.fillMaxWidth().clip(shape).background(p.bg).border(1.dp, if (focus) p.gold else p.line2, shape).padding(horizontal = 14.dp, vertical = 13.dp)
+        modifier.fillMaxWidth().clip(shape).background(p.s1).border(if (focus) 2.dp else OUTLINE, if (focus) p.gold else p.outline, shape).padding(horizontal = 14.dp, vertical = 13.dp)
             .onFocusChanged { focus = it.isFocused }.then(if (tag != null) Modifier.semantics { contentDescription = tag } else Modifier),
         singleLine = !multi, minLines = if (multi) 4 else 1, maxLines = if (multi) 8 else 1, cursorBrush = SolidColor(p.gold),
         visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
@@ -236,8 +281,8 @@ fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifi
 @Composable
 fun IconBtn(icon: String, label: String, badge: Boolean = false, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(14.dp)
-    Box(Modifier.size(44.dp).press(label = label, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape), contentAlignment = Alignment.Center) {
-        Icon(icon, color = p.ink2)
+    Box(Modifier.size(44.dp).press(label = label, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape), contentAlignment = Alignment.Center) {
+        Icon(icon, color = p.ink)
         if (badge) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(9.dp).clip(CircleShape).background(p.bad))
     }
 }
@@ -245,7 +290,7 @@ fun IconBtn(icon: String, label: String, badge: Boolean = false, onClick: () -> 
 @Composable
 fun Pill(text: String, icon: String? = null, color: Color, onDark: Boolean = false) {
     val shape = RoundedCornerShape(999.dp)
-    Row(Modifier.clip(shape).background(color.copy(alpha = 0.22f)).border(1.dp, color.copy(alpha = 0.5f), shape).padding(horizontal = 12.dp, vertical = 6.dp),
+    Row(Modifier.clip(shape).background(if (onDark) color else color.copy(alpha = 0.18f)).border(OUTLINE, if (onDark) PAPER_INK else color, shape).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (icon != null) Icon(icon, 15.dp, if (onDark) Color.White else color)
         Txt(text, size = 12.5.sp, weight = FontWeight.Medium, color = if (onDark) Color.White else pal.ink, lines = 1)
@@ -256,7 +301,7 @@ fun Pill(text: String, icon: String? = null, color: Color, onDark: Boolean = fal
 @Composable
 fun Page(tabs: Boolean = false, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = pal
-    Box(Modifier.fillMaxSize().background(p.bg)) {
+    Box(Modifier.fillMaxSize().background(p.bg).paperDots(p.line)) {
         Column(
             Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))
@@ -267,3 +312,17 @@ fun Page(tabs: Boolean = false, scroll: Boolean = true, content: @Composable Col
     }
 }
 val ZeroBorder = BorderStroke(0.dp, Color.Transparent)
+
+/** A faint dot grid, like notebook paper */
+fun Modifier.paperDots(color: Color): Modifier = this.drawBehind {
+    val step = 22.dp.toPx(); val r = 1.1.dp.toPx(); val c = color.copy(alpha = color.alpha * 0.9f)
+    var y = step / 2
+    while (y < size.height) { var x = step / 2; while (x < size.width) { drawCircle(c, r, Offset(x, y)); x += step }; y += step }
+}
+
+/** A dashed outline for empty states ("nothing here yet" boxes) */
+fun Modifier.dashedBorder(color: Color, radius: Dp): Modifier = this.drawBehind {
+    val w = 1.5.dp.toPx(); val r = radius.toPx()
+    drawRoundRect(color, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), androidx.compose.ui.geometry.CornerRadius(r, r),
+        style = Stroke(w, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 7.dp.toPx()))))
+}

@@ -102,7 +102,7 @@ fun HomeScreen() {
         if (note != null || ib?.partnerWaiting == true) {
             val shape = RoundedCornerShape(20.dp); val pink = p.p1
             Row(Modifier.fillMaxWidth().press(label = "Open couple corner") { s.go(Route.Couple) }.clip(shape).background(p.s1)
-                .border(1.dp, p.line, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                .border(OUTLINE, p.outline, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(if (note != null) "heart" else "sun", 26.dp, pink)
                 Column(Modifier.weight(1f)) {
                     if (note != null) { Txt("Note from ${note.from.name}", weight = FontWeight.Bold); Small(note.body, lines = 2) }
@@ -128,7 +128,7 @@ fun HomeScreen() {
 private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: String, sub: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Column(modifier.press(label = title, onClick = onClick).clip(shape)
-        .background(p.s1).border(1.dp, p.line, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        .background(p.s1).border(OUTLINE, p.outline, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         androidx.compose.material3.Text(if (icon == "news") "📰" else "☀️", fontSize = 26.sp)
         Column {
             Txt(title, size = 15.sp, weight = FontWeight.Bold, lines = 1)
@@ -140,12 +140,12 @@ private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: Str
 @Composable
 private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: String, action: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(10.dp),
+    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (who != null) Avatar(who.name, who.color, 34.dp, who.frame)
         else Box(Modifier.size(34.dp).clip(CircleShape).background(p.s3), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, p.ink) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
-        Box(Modifier.clip(RoundedCornerShape(999.dp)).background(brand()).padding(horizontal = 14.dp, vertical = 9.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = Color.White) }
+        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.gold).border(OUTLINE, p.outline, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.goldInk) }
     }
 }
 
@@ -153,8 +153,10 @@ private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: 
 private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(18.dp)
     Column(Modifier.width(62.dp).press(label = label, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(56.dp).clip(CircleShape).background(brand()).padding(2.dp).clip(CircleShape).background(p.bg).padding(2.dp).clip(CircleShape).background(p.s1), contentAlignment = Alignment.Center) {
-            Icon(icon, color = p.ink)
+        Box(Modifier.size(56.dp, 59.dp)) {
+            Box(Modifier.align(Alignment.BottomCenter).size(56.dp).clip(CircleShape).background(p.outline))
+            Box(Modifier.align(Alignment.TopCenter).size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.28f)).background(p.s1.copy(alpha = 0.55f))
+                .border(2.dp, p.outline, CircleShape), contentAlignment = Alignment.Center) { Icon(icon, color = p.ink, stroke = 2.1f) }
         }
         Txt(label, size = 11.5.sp, weight = FontWeight.Medium, color = p.ink2, lines = 1)
     }
@@ -162,28 +164,25 @@ private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) 
 
 @Composable
 private fun Hero(onQuick: () -> Unit, onAny: () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
-    val inf = rememberInfiniteTransition(label = "hero")
-    val wave by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "wave")
-    Box(Modifier.fillMaxWidth().clip(shape).background(brand())) {
-        Canvas(Modifier.matchParentSize()) {
-            for (k in 0..2) {
-                val v = (wave + k / 3f) % 1f
-                drawCircle(Color.White.copy(alpha = 0.16f * (1 - v)), radius = 110.dp.toPx() * (0.3f + v), center = Offset(size.width - 26.dp.toPx(), 26.dp.toPx()), style = Stroke(2.dp.toPx()))
+    // a paper card "stuck" on the page: ink outline, a solid offset edge, and two overlapping circles (two minds)
+    val p = pal; val shape = RoundedCornerShape(24.dp)
+    Box(Modifier.fillMaxWidth().padding(end = 5.dp, bottom = 5.dp)) {
+        Box(Modifier.matchParentSize().offset(5.dp, 5.dp).clip(shape).background(p.outline))
+        Box(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(2.dp, p.outline, shape)) {
+            Canvas(Modifier.align(Alignment.TopEnd).padding(14.dp).size(70.dp, 48.dp)) {
+                val r = size.height / 2; val w = 2.dp.toPx()
+                drawCircle(p.p1.copy(alpha = 0.85f), r, Offset(r, r)); drawCircle(p.p2.copy(alpha = 0.85f), r, Offset(size.width - r, r))
+                drawCircle(p.outline, r, Offset(r, r), style = Stroke(w)); drawCircle(p.outline, r, Offset(size.width - r, r), style = Stroke(w))
             }
-        }
-        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(Modifier.press(label = "Quick match", onClick = onQuick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Txt("⚡ QUICK MATCH", size = 11.5.sp, weight = FontWeight.Bold, color = Color.White.copy(alpha = 0.85f), spacing = 1.4.sp)
-                Txt("Find an opponent", size = 28.sp, weight = FontWeight.Bold, color = Color.White, spacing = (-0.8).sp)
-                Txt("Pick a topic. Anyone playing it right now gets matched with you.", size = 13.5.sp, color = Color.White.copy(alpha = 0.85f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.press(label = "Pick a topic", onClick = onQuick).clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically) { Txt("Pick a topic", size = 14.sp, weight = FontWeight.Bold, color = Color(0xFF16121F)) }
-                Row(Modifier.press(label = "Any topic", onClick = onAny).clip(RoundedCornerShape(999.dp)).background(Color.White.copy(alpha = 0.18f)).padding(horizontal = 18.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon("shuffle", 16.dp, Color.White, 2.2f); Txt("Any topic", size = 14.sp, weight = FontWeight.Bold, color = Color.White)
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.press(label = "Quick match", onClick = onQuick).padding(end = 70.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    HandTxt("quick match", size = 21.sp, color = p.goldText)
+                    SerifTxt("Find an opponent", size = 30.sp, heavy = true, lineHeight = 33.sp)
+                    Small("Pick a topic. Anyone playing it right now gets matched with you.")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Btn("Pick a topic", Modifier.weight(1f), kind = "cta", onClick = onQuick)
+                    Btn("Any topic", Modifier.weight(1f), icon = "shuffle", onClick = onAny)
                 }
             }
         }

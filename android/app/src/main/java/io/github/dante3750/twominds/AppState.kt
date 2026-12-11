@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.Sfx
 import io.github.dante3750.twominds.ui.THEMES
+import io.github.dante3750.twominds.ui.themeFor
 import io.github.dante3750.twominds.screens.WHATS_NEW_ID
 import kotlinx.coroutines.*
 
@@ -40,7 +41,7 @@ class AppState(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     // settings
-    var theme by mutableStateOf(prefs.getString("theme", "night") ?: "night")
+    var theme by mutableStateOf(themeFor(prefs.getString("theme", "paper") ?: "paper").id)
     var relaxed by mutableStateOf(prefs.getBoolean("relaxed", false))
     var bot by mutableStateOf(prefs.getInt("bot", 1))
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
@@ -52,7 +53,7 @@ class AppState(ctx: Context) {
     val notifyTypes = androidx.compose.runtime.mutableStateMapOf<String, Boolean>().apply { Alerts.TYPES.forEach { put(it, prefs.getBoolean("n_$it", true)) } }
     var quiet by mutableStateOf(prefs.getBoolean("quiet", false))
     val fontScale get() = when (textSize) { 1 -> 1.12f; 2 -> 1.25f; else -> 1f }
-    val palette get() = THEMES.firstOrNull { it.id == theme } ?: THEMES[0]
+    val palette get() = themeFor(theme)
     val timeMs get() = if (relaxed) 15000 else 10000
     fun saveSettings() {
         prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify)

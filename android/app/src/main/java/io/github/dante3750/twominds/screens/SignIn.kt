@@ -116,8 +116,9 @@ fun SignInScreen() {
 /** Google's look: white button, the four-colour G. */
 @Composable
 private fun GoogleButton(busy: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(52.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp)).background(Color.White)
-        .press(label = "Continue with Google") { if (!busy) onClick() }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    Row(Modifier.fillMaxWidth().height(52.dp).press(label = "Continue with Google") { if (!busy) onClick() }.clip(sh).background(Color.White).border(2.dp, pal.outline, sh),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(20.dp)) {
             val w = size.width; val st = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.2f)
             val r = androidx.compose.ui.geometry.Size(w * 0.8f, w * 0.8f); val tl = Offset(w * 0.1f, w * 0.1f)

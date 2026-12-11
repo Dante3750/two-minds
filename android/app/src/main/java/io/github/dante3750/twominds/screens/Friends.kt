@@ -61,7 +61,7 @@ fun FriendsScreen() {
                 Avatar(prof.card.name, prof.card.color, 60.dp, prof.card.frame)
                 Column(Modifier.weight(1f)) {
                     H2(prof.card.name); Small("@${prof.card.username}")
-                    Row(Modifier.padding(top = 6.dp).press(label = "Copy friend code") { copy(ctx, prof.code); s.toast("Friend code copied") }.clip(RoundedCornerShape(12.dp)).background(p.bg).border(1.dp, p.line2, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                    Row(Modifier.padding(top = 6.dp).press(label = "Copy friend code") { copy(ctx, prof.code); s.toast("Friend code copied") }.clip(RoundedCornerShape(12.dp)).background(p.bg).border(OUTLINE, p.outline, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Txt(code, size = 18.sp, color = p.goldText, display = true, spacing = 2.sp); Icon("copy", 16.dp, p.muted)
                     }

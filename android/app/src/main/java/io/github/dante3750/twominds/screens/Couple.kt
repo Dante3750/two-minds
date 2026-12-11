@@ -232,7 +232,7 @@ private fun Notes(c: Couple, partner: Card, set: (Couple) -> Unit) {
 @Composable
 private fun CoupleRow(icon: String, color: Color, title: String, sub: String, best: String, enabled: Boolean, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(22.dp)
-    Row(Modifier.fillMaxWidth().press(enabled, label = title, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(16.dp),
+    Row(Modifier.fillMaxWidth().press(enabled, label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(color), contentAlignment = Alignment.Center) { Icon(icon, color = TILE_INK) }
         Column(Modifier.weight(1f)) { Txt(title, size = 15.5.sp, weight = FontWeight.Bold); Small(sub) }
@@ -275,46 +275,48 @@ fun CoupleGameScreen(kind: String, partner: String) {
         GameBackground(color)
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(20.dp).widthIn(max = 560.dp).align(Alignment.TopCenter),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row { Spacer(Modifier.weight(1f)); Txt("Quit", Modifier.press(label = "Quit") { s.back() }.padding(8.dp), 12.5.sp, color = Color.White.copy(alpha = 0.8f)) }
+            Row { Spacer(Modifier.weight(1f)); Txt("Quit", Modifier.press(label = "Quit") { s.back() }.padding(8.dp), 12.5.sp, color = pal.ink2) }
             when (stage) {
                 "cover1", "cover2" -> {
                     val who = if (stage == "cover1") firstName else secondName; val other = if (stage == "cover1") secondName else firstName
                     Spacer(Modifier.weight(1f))
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Avatar(who, if (who == me) myColor else theirColor, 90.dp)
-                        Txt("$who's turn", size = 30.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
+                        Txt("$who's turn", size = 30.sp, weight = FontWeight.Bold, color = pal.ink, align = TextAlign.Center)
                         Txt(when {
                             kind == "know" && stage == "cover1" -> "Answer about yourself, in secret. $other, look away!"
                             kind == "know" -> "Guess how $answerer answered."
                             else -> "Vote in secret. $other, look away!"
-                        }, color = Color.White.copy(alpha = 0.85f), align = TextAlign.Center)
+                        }, color = pal.ink2, align = TextAlign.Center)
                         Btn("I'm ready", Modifier.fillMaxWidth(), kind = "cta") { stage = if (stage == "cover1") "play1" else "play2"; i = 0 }
                     }
                     Spacer(Modifier.weight(1f))
                 }
                 "play1", "play2" -> {
                     val who = if (stage == "play1") firstName else secondName
-                    Txt("${who.uppercase()} · ${i + 1} OF $n", size = 11.5.sp, weight = FontWeight.Bold, color = Color.White, spacing = 1.6.sp)
+                    Txt("${who.uppercase()} · ${i + 1} OF $n", size = 11.5.sp, weight = FontWeight.Bold, color = pal.ink, spacing = 1.6.sp)
                     if (kind == "know") {
                         val o = items[i] as JSONObject; val opts = o.getJSONArray("o")
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Txt(if (stage == "play1") "Your ${o.getString("q")}?" else "$answerer's ${o.getString("q")}?", size = 28.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
+                            Txt(if (stage == "play1") "Your ${o.getString("q")}?" else "$answerer's ${o.getString("q")}?", size = 28.sp, weight = FontWeight.Bold, color = pal.ink, align = TextAlign.Center)
                         }
                         (0 until opts.length()).forEach { k ->
-                            Box(Modifier.fillMaxWidth().press(label = opts.getString(k)) { choose(k) }.heightIn(min = 58.dp).clip(RoundedCornerShape(16.dp)).background(PAPER).padding(12.dp), contentAlignment = Alignment.Center) {
-                                Txt(opts.getString(k), size = 16.sp, weight = FontWeight.Medium, color = PAPER_INK, align = TextAlign.Center)
+                            PressBox(Modifier.fillMaxWidth(), opts.getString(k), true, LIP, RoundedCornerShape(16.dp), pal.outline, { choose(k) }) {
+                                Box(Modifier.heightIn(min = 58.dp).clip(RoundedCornerShape(16.dp)).background(pal.s1).border(2.dp, pal.outline, RoundedCornerShape(16.dp)).padding(12.dp), contentAlignment = Alignment.Center) {
+                                    Txt(opts.getString(k), size = 16.sp, weight = FontWeight.Medium, color = pal.ink, align = TextAlign.Center)
+                                }
                             }
                         }
                     } else {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Txt("Who's more likely to ${items[i] as String}?", size = 28.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
+                            Txt("Who's more likely to ${items[i] as String}?", size = 28.sp, weight = FontWeight.Bold, color = pal.ink, align = TextAlign.Center)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             listOf(me, partner).forEachIndexed { k, nm ->
-                                Column(Modifier.weight(1f).press(label = nm) { choose(k) }.clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = 0.12f))
-                                    .border(2.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(22.dp)).padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.weight(1f).press(label = nm) { choose(k) }.clip(RoundedCornerShape(22.dp)).background(pal.s1)
+                                    .border(2.dp, pal.outline, RoundedCornerShape(22.dp)).padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Avatar(nm, if (k == 0) myColor else theirColor, 70.dp)
-                                    Txt(nm, weight = FontWeight.Bold, color = Color.White, lines = 1)
+                                    Txt(nm, weight = FontWeight.Bold, color = pal.ink, lines = 1)
                                 }
                             }
                         }
@@ -324,9 +326,9 @@ fun CoupleGameScreen(kind: String, partner: String) {
                     val pct = (0 until n).count { first[it] == second[it] } * 100 / n
                     Spacer(Modifier.weight(1f))
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Txt("$pct%", size = 76.sp, color = Color.White, display = true)
+                        SerifTxt("$pct%", size = 80.sp, heavy = true, color = pal.goldText, raw = true)
                         Txt(if (kind == "know") (if (pct >= 80) "$guesser really knows $answerer!" else if (pct >= 40) "Not bad. Keep learning each other!" else "Time for a long chat…")
-                            else (if (pct >= 75) "You two think alike" else "You see things differently"), size = 20.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
+                            else (if (pct >= 75) "You two think alike" else "You see things differently"), size = 20.sp, weight = FontWeight.Bold, color = pal.ink, align = TextAlign.Center)
                         Btn("Play again", Modifier.fillMaxWidth(), kind = "cta") { s.replace(Route.CoupleGame(kind, partner)) }
                         Btn("Done", Modifier.fillMaxWidth(), kind = "ghost") { s.back() }
                     }

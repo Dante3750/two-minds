@@ -43,6 +43,8 @@ val HI_MORE: Map<String, String> = mapOf(
     "Reported and blocked" to "रिपोर्ट और ब्लॉक कर दिया", "Thanks, we'll take a look" to "धन्यवाद, हम देखेंगे",
     "They won't be able to add you, challenge you or be matched with you, and you'll stop being friends. They aren't told. You can unblock them in Settings." to
         "वे आपको न जोड़ पाएँगे, न चैलेंज कर पाएँगे, न आपके साथ मैच होंगे, और आपकी दोस्ती खत्म हो जाएगी। उन्हें बताया नहीं जाता। आप सेटिंग्स में उन्हें अनब्लॉक कर सकते हैं।",
+    "quick match" to "क्विक मैच", "level up!" to "लेवल अप!", "new this week!" to "इस हफ़्ते नया!", "new!" to "नया!", "Bonus round · ×2" to "बोनस राउंड · ×2",
+    "Paper" to "काग़ज़", "Ink" to "स्याही",
     "Friends" to "दोस्त", "Request sent" to "रिक्वेस्ट भेजी गई", "Accept request" to "रिक्वेस्ट स्वीकार करें", "You're friends" to "आप दोस्त हैं", "Waiting for them to accept" to "उनके स्वीकार करने का इंतज़ार है",
     "Block" to "ब्लॉक करें", "Yes, block" to "हाँ, ब्लॉक करें", "You blocked this player. Unblock them in Settings first." to "आपने इस खिलाड़ी को ब्लॉक किया है। पहले सेटिंग्स में अनब्लॉक करें।",
     // offline / update
@@ -103,6 +105,8 @@ val ML_MORE: Map<String, String> = mapOf(
     "Reported and blocked" to "റിപ്പോർട്ട് ചെയ്തു, ബ്ലോക്ക് ചെയ്തു", "Thanks, we'll take a look" to "നന്ദി, ഞങ്ങൾ പരിശോധിക്കാം",
     "They won't be able to add you, challenge you or be matched with you, and you'll stop being friends. They aren't told. You can unblock them in Settings." to
         "അവർക്ക് നിങ്ങളെ ചേർക്കാനോ ചലഞ്ച് ചെയ്യാനോ നിങ്ങളോടൊപ്പം മാച്ച് ആകാനോ കഴിയില്ല, നിങ്ങളുടെ സൗഹൃദവും അവസാനിക്കും. അവരെ അറിയിക്കില്ല. സെറ്റിംഗ്സിൽ നിന്ന് അൺബ്ലോക്ക് ചെയ്യാം.",
+    "quick match" to "ക്വിക്ക് മാച്ച്", "level up!" to "ലെവൽ അപ്പ്!", "new this week!" to "ഈ ആഴ്ച പുതിയത്!", "new!" to "പുതിയത്!", "Bonus round · ×2" to "ബോണസ് റൗണ്ട് · ×2",
+    "Paper" to "കടലാസ്", "Ink" to "മഷി",
     "Friends" to "കൂട്ടുകാർ", "Request sent" to "റിക്വസ്റ്റ് അയച്ചു", "Accept request" to "റിക്വസ്റ്റ് സ്വീകരിക്കുക", "You're friends" to "നിങ്ങൾ കൂട്ടുകാരാണ്", "Waiting for them to accept" to "അവർ സ്വീകരിക്കാൻ കാത്തിരിക്കുന്നു",
     "Block" to "ബ്ലോക്ക് ചെയ്യുക", "Yes, block" to "അതെ, ബ്ലോക്ക് ചെയ്യുക", "You blocked this player. Unblock them in Settings first." to "നിങ്ങൾ ഈ കളിക്കാരനെ ബ്ലോക്ക് ചെയ്തിട്ടുണ്ട്. ആദ്യം സെറ്റിംഗ്സിൽ അൺബ്ലോക്ക് ചെയ്യുക.",
     "No internet" to "ഇന്റർനെറ്റ് ഇല്ല", "Two Minds needs the internet to play. Check your Wi-Fi or mobile data, then try again." to "Two Minds കളിക്കാൻ ഇന്റർനെറ്റ് വേണം. Wi-Fi അല്ലെങ്കിൽ മൊബൈൽ ഡാറ്റ നോക്കിയിട്ട് വീണ്ടും ശ്രമിക്കുക.",

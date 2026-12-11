@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -51,11 +52,14 @@ fun TopBar(title: String? = null, sub: String? = null, right: @Composable (() ->
 }
 
 @Composable
-fun TopicBadge(t: Topic, size: Dp = 36.dp, bg: Color = pal.p1.copy(alpha = 0.12f)) {
-    val e = TOPIC_EMOJI[t.id]
-    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(pal.s3), contentAlignment = Alignment.Center) {
-        if (e != null) androidx.compose.material3.Text(e, fontSize = (size.value * 0.52f).sp) else Icon(t.icon, size * 0.55f, pal.p1, 2.1f)
-    }
+fun TopicBadge(t: Topic, size: Dp = 36.dp, bg: Color = pal.p1.copy(alpha = 0.12f)) = TopicSticker(t, size)
+
+/** A topic's sticker: its line icon on a round patch of the topic colour, outlined in ink */
+@Composable
+fun TopicSticker(t: Topic, size: Dp = 44.dp) {
+    val p = pal; val c = hex(t.color)
+    Box(Modifier.size(size).clip(CircleShape).background(p.s1).background(c.copy(alpha = if (p.dark) 0.38f else 0.30f)).border(if (size < 40.dp) OUTLINE else 2.dp, p.outline, CircleShape),
+        contentAlignment = Alignment.Center) { Icon(t.icon, size * 0.5f, p.ink, 2.1f) }
 }
 
 @Composable
@@ -63,17 +67,15 @@ fun TopicTile(t: Topic, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = LocalApp.current; val p = pal; val st = s.profile?.topics?.get(t.id); val c = s.counts[t.id]
     val sub = when { st != null -> "Level ${levelOf(st.xp).lv}"; c != null && c.new > 0 -> "${c.new} new"; else -> "" }
     val shape = RoundedCornerShape(22.dp)
-    Box(modifier.heightIn(min = 122.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape)) {
+    Box(modifier.heightIn(min = 122.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape)) {
         Column(Modifier.padding(12.dp).heightIn(min = 98.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            androidx.compose.material3.Text(TOPIC_EMOJI[t.id] ?: "✨", fontSize = 34.sp)
+            TopicSticker(t, 42.dp)
             Column {
                 Txt(t.name, size = 13.sp, weight = FontWeight.Bold, color = p.ink, lines = 2)
                 if (sub.isNotEmpty()) Txt(sub, size = 11.sp, weight = FontWeight.Medium, color = if (c != null && c.new > 0 && st == null) p.goldText else p.muted)
             }
         }
-        if (c != null && c.new > 0 && st != null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(9.dp)).background(brand()).padding(horizontal = 7.dp, vertical = 2.dp)) {
-            Txt("NEW", size = 10.sp, weight = FontWeight.Bold, color = Color.White)
-        }
+        if (c != null && c.new > 0 && st != null) HandTxt("new!", Modifier.align(Alignment.TopEnd).padding(10.dp).graphicsLayer { rotationZ = 8f }, 18.sp, p.goldText)
     }
 }
 
@@ -108,7 +110,7 @@ fun FriendPicker(title: String, onPick: (Card) -> Unit) {
         fr == null -> Small("Loading…")
         fr.isEmpty() -> { Small("Add a friend first: share your code from the Friends tab."); Btn("Go to Friends", Modifier.fillMaxWidth(), icon = "users") { s.sheet = null; s.go(Route.Friends) } }
         else -> fr.forEach { f ->
-            Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(1.dp, p.line, RoundedCornerShape(16.dp)).padding(12.dp),
+            Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(OUTLINE, p.outline, RoundedCornerShape(16.dp)).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
                 Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("@${f.card.username}") }
@@ -128,7 +130,7 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
     val who = opp?.card?.name ?: m.bot?.name ?: if (m.mode == "daily") "everyone" else "anyone"
     val mode = mapOf("bot" to "Practice", "live" to "Live", "quick" to "Quick match", "replay" to "Quick match", "challenge" to "Challenge", "daily" to "Daily")[m.mode]
     val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.fillMaxWidth().press(label = "${t.name} $word", onClick = onClick).clip(shape).background(p.s1).border(1.dp, p.line, shape).padding(12.dp).heightIn(min = 40.dp),
+    Row(Modifier.fillMaxWidth().press(label = "${t.name} $word", onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(12.dp).heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TopicBadge(t, 36.dp)
         Column(Modifier.weight(1f)) {
@@ -142,12 +144,11 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
     }
 }
 
-/** deep topic-coloured background for match screens */
+/** match screens sit on the same dotted paper as the rest of the app */
 @Composable
 fun GameBackground(color: Color) {
-    Canvas(Modifier.fillMaxSize()) {
-        drawRect(DEEP)
-    }
+    val p = pal
+    Box(Modifier.fillMaxSize().background(p.bg).paperDots(p.line))
 }
 
 // ---------------------------------------------------------------- starting matches
@@ -163,7 +164,7 @@ fun AppState.startQuick(topic: String) = go(Route.Search(topic))
 
 @Composable
 fun Dot(name: String, color: String) {
-    Box(Modifier.size(26.dp).clip(CircleShape).background(hex(color)).border(2.5.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(26.dp).clip(CircleShape).background(hex(color)).border(2.dp, pal.outline, CircleShape), contentAlignment = Alignment.Center) {
         Txt(initial(name), size = 11.sp, color = TILE_INK, display = true)
     }
 }

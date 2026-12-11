@@ -106,8 +106,15 @@ private fun Splash() {
 
 @Composable
 fun Logo(big: Boolean = false) {
-    val p = pal; val sz = if (big) 46.sp else 28.sp
-    androidx.compose.material3.Text("Two Minds", style = androidx.compose.ui.text.TextStyle(brush = brand(false), fontSize = sz, fontFamily = Display, letterSpacing = (-0.8).sp))
+    // "Two Minds" in heavy Fraunces with two dots: one tomato (you), one ultramarine (them)
+    val p = pal; val sz = if (big) 48.sp else 30.sp; val dot = if (big) 13.dp else 9.dp
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(if (big) 8.dp else 5.dp)) {
+        SerifTxt("Two Minds", size = sz, heavy = true, raw = true, lines = 1)
+        Row(Modifier.padding(bottom = if (big) 12.dp else 8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Box(Modifier.size(dot).clip(CircleShape).background(p.p1).border(1.dp, p.outline, CircleShape))
+            Box(Modifier.size(dot).clip(CircleShape).background(p.p2).border(1.dp, p.outline, CircleShape))
+        }
+    }
 }
 
 @Composable
@@ -117,17 +124,17 @@ private fun TabBar(s: AppState) {
     val note = s.inbox?.let { it.requests > 0 || it.challenges.isNotEmpty() } == true
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), contentAlignment = Alignment.BottomCenter) {
         val shape = RoundedCornerShape(24.dp)
-        Row(Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().clip(shape).background(p.s1).border(1.dp, p.line2, shape).padding(6.dp),
+        Row(Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().clip(shape).background(p.s1).border(2.dp, p.outline, shape).padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             items.forEach { (route, icon, label) ->
                 val on = s.route == route
-                Box(Modifier.weight(1f).press(label = label) { s.go(route) }.clip(RoundedCornerShape(18.dp)).background(if (on) p.ink.copy(alpha = 0.08f) else Color.Transparent).heightIn(min = 54.dp),
+                Box(Modifier.weight(1f).press(label = label) { s.go(route) }.clip(RoundedCornerShape(18.dp)).background(if (on) p.ink else Color.Transparent).heightIn(min = 54.dp),
                     contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(icon, color = if (on) p.ink else p.muted)
-                        Txt(label, size = 11.sp, weight = FontWeight.Medium, color = if (on) p.ink else p.muted)
+                        Icon(icon, color = if (on) p.bg else p.ink2)
+                        Txt(label, size = 11.sp, weight = FontWeight.Medium, color = if (on) p.bg else p.ink2)
                     }
-                    if (route == Route.Friends && note) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 18.dp).size(8.dp).clip(CircleShape).background(p.bad))
+                    if (route == Route.Friends && note) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 18.dp).size(10.dp).clip(CircleShape).background(p.gold).border(1.dp, p.outline, CircleShape))
                 }
             }
         }
@@ -139,7 +146,7 @@ private fun ToastHost(s: AppState) {
     val p = pal; val text = s.toastText; val top = s.signedIn && s.profile != null && !s.route.isTab
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), contentAlignment = if (top) Alignment.TopCenter else Alignment.BottomCenter) {
         AnimatedVisibility(text != null, enter = fadeIn() + slideInVertically { if (top) -it else it }, exit = fadeOut()) {
-            Box(Modifier.padding(horizontal = 24.dp, vertical = if (top) 12.dp else 98.dp).clip(RoundedCornerShape(999.dp)).background(p.ink).padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Box(Modifier.padding(horizontal = 24.dp, vertical = if (top) 12.dp else 98.dp).clip(RoundedCornerShape(16.dp)).background(p.ink).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Txt(text ?: "", size = 13.5.sp, weight = FontWeight.Medium, color = p.bg, align = TextAlign.Center)
             }
         }
@@ -155,10 +162,10 @@ private fun SheetHost(s: AppState) {
     AnimatedVisibility(content != null, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime)), contentAlignment = Alignment.BottomCenter) {
             val shape = RoundedCornerShape(28.dp)
-            Column(Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).clip(shape).background(p.s1).border(1.dp, p.line2, shape)
+            Column(Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).clip(shape).background(p.bg).border(2.dp, p.outline, shape)
                 .clickable(remember { MutableInteractionSource() }, null) {}.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(p.line2))
+                Box(Modifier.align(Alignment.CenterHorizontally).size(44.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(p.outline))
                 (content ?: remember { { } })()
             }
         }
