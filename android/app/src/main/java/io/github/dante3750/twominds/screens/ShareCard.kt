@@ -21,8 +21,8 @@ import java.io.File
  */
 object ShareCard {
     private const val W = 1080; private const val H = 1350
-    private val PAPER = 0xFFF4EEE1.toInt(); private val INK = 0xFF1D1B16.toInt(); private val CARD = 0xFFFFFCF5.toInt()
-    private val TOMATO = 0xFFE4572E.toInt(); private val ULTRA = 0xFF2F4BC9.toInt(); private val MUTED = 0xFF6B6457.toInt()
+    private val PAPER = 0xFFFFFFFF.toInt(); private val INK = 0xFF0F1419.toInt(); private val CARD = 0xFFF7F9F9.toInt()
+    private val TOMATO = 0xFFF4212E.toInt(); private val ULTRA = 0xFF7856FF.toInt(); private val MUTED = 0xFF536471.toInt(); private val BLUE = 0xFF1D9BF0.toInt()
 
     data class Side(val name: String, val color: String, val score: Int)
 
@@ -50,74 +50,57 @@ object ShareCard {
     private fun col(hex: String, fallback: Int) = try { android.graphics.Color.parseColor(hex) } catch (_: Exception) { fallback }
 
     fun draw(ctx: Context, me: Side, them: Side, topic: String, topicColor: String, verdict: String, link: String): Bitmap {
-        val serif = ResourcesCompat.getFont(ctx, R.font.fraunces_black) ?: Typeface.SERIF
-        val semi = ResourcesCompat.getFont(ctx, R.font.fraunces_semibold) ?: Typeface.SERIF
-        val hand = ResourcesCompat.getFont(ctx, R.font.caveat_bold) ?: Typeface.DEFAULT_BOLD
-        val sans = ResourcesCompat.getFont(ctx, R.font.lexend_medium) ?: Typeface.DEFAULT
+        val heavy = ResourcesCompat.getFont(ctx, R.font.inter_extrabold) ?: Typeface.DEFAULT_BOLD
+        val bold = ResourcesCompat.getFont(ctx, R.font.inter_bold) ?: Typeface.DEFAULT_BOLD
+        val sans = ResourcesCompat.getFont(ctx, R.font.inter_medium) ?: Typeface.DEFAULT
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         fun text(s: String, x: Float, y: Float, size: Float, tf: Typeface, color: Int, align: Paint.Align = Paint.Align.CENTER) {
-            p.reset(); p.isAntiAlias = true; p.typeface = tf; p.textSize = size; p.color = color; p.textAlign = align; c.drawText(s, x, y, p)
+            p.reset(); p.isAntiAlias = true; p.typeface = tf; p.textSize = size; p.color = color; p.textAlign = align; p.letterSpacing = -0.02f; c.drawText(s, x, y, p)
         }
         fun fit(s: String, max: Float, size: Float, tf: Typeface): Float { p.typeface = tf; var sz = size; p.textSize = sz; while (p.measureText(s) > max && sz > 24f) { sz -= 2f; p.textSize = sz }; return sz }
 
-        // dotted paper
         c.drawColor(PAPER)
-        p.color = 0x241D1B16; var y = 27f
-        while (y < H) { var x = 27f; while (x < W) { c.drawCircle(x, y, 3f, p); x += 54f }; y += 54f }
 
-        // logo: Two Minds + two dots
-        text("Two Minds", W / 2f - 22f, 140f, 84f, serif, INK)
-        p.reset(); p.isAntiAlias = true
-        p.typeface = serif; p.textSize = 84f; val lw = p.measureText("Two Minds")
-        val dx = W / 2f - 22f + lw / 2 + 26f
-        p.style = Paint.Style.FILL; p.color = TOMATO; c.drawCircle(dx, 124f, 13f, p); p.color = ULTRA; c.drawCircle(dx + 32f, 124f, 13f, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.color = INK; c.drawCircle(dx, 124f, 13f, p); c.drawCircle(dx + 32f, 124f, 13f, p)
+        // logo: the two-circles mark and the name
+        p.reset(); p.isAntiAlias = true; p.typeface = heavy; p.textSize = 64f; p.letterSpacing = -0.02f
+        val lw = p.measureText("Two Minds"); val markW = 74f; val gap = 22f
+        val x0 = W / 2f - (markW + gap + lw) / 2
+        p.color = TOMATO; c.drawCircle(x0 + 23f, 128f, 23f, p); p.color = ULTRA; p.alpha = 230; c.drawCircle(x0 + markW - 23f, 128f, 23f, p)
+        text("Two Minds", x0 + markW + gap, 150f, 64f, heavy, INK, Paint.Align.LEFT)
 
         // topic pill
-        val tName = tr(topic); val tc = col(topicColor, TOMATO)
-        p.reset(); p.isAntiAlias = true; p.typeface = sans; p.textSize = 40f
-        val pw = p.measureText(tName) + 70f; val pill = RectF(W / 2f - pw / 2, 190f, W / 2f + pw / 2, 258f)
-        p.color = (tc and 0x00FFFFFF) or 0x40000000; c.drawRoundRect(pill, 34f, 34f, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 4f; p.color = INK; c.drawRoundRect(pill, 34f, 34f, p)
-        text(tName, W / 2f, 238f, 40f, sans, INK)
+        val tName = tr(topic)
+        p.reset(); p.isAntiAlias = true; p.typeface = sans; p.textSize = 36f
+        val pw = p.measureText(tName) + 64f; val pill = RectF(W / 2f - pw / 2, 200f, W / 2f + pw / 2, 262f)
+        p.color = CARD; c.drawRoundRect(pill, 31f, 31f, p)
+        text(tName, W / 2f, 243f, 36f, sans, INK)
 
-        // the verdict, handwritten and a little tilted
+        // the verdict
         val head = tr(when (verdict) { "w" -> "I won!"; "l" -> "So close…"; else -> "A draw!" })
-        c.save(); c.rotate(-4f, W / 2f, 370f)
-        text(head, W / 2f, 400f, fit(head, 900f, 150f, hand), hand, if (verdict == "w") TOMATO else INK)
-        c.restore()
+        text(head, W / 2f, 410f, fit(head, 900f, 120f, heavy), heavy, INK)
 
-        // the score card: ink outline with a solid edge underneath, like a sticker on the page
+        // the score card
         val card = RectF(90f, 480f, W - 90f, 1010f)
-        p.reset(); p.isAntiAlias = true; p.color = INK; c.drawRoundRect(RectF(card.left + 14f, card.top + 14f, card.right + 14f, card.bottom + 14f), 52f, 52f, p)
-        p.color = CARD; c.drawRoundRect(card, 52f, 52f, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 7f; p.color = INK; c.drawRoundRect(card, 52f, 52f, p)
+        p.reset(); p.isAntiAlias = true; p.color = CARD; c.drawRoundRect(card, 48f, 48f, p)
 
         fun side(cx: Float, s: Side, lead: Boolean, accent: Int) {
-            val cy = 640f; val r = 92f
+            val cy = 640f; val r = 88f
             p.reset(); p.isAntiAlias = true; p.color = col(s.color, accent); c.drawCircle(cx, cy, r, p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = 7f; p.color = INK; c.drawCircle(cx, cy, r, p)
-            text(initial(s.name), cx, cy + 34f, 96f, serif, 0xFFFFFFFF.toInt())
-            text(s.name, cx, cy + 170f, fit(s.name, 360f, 46f, sans), sans, INK)
-            text("${s.score}", cx, cy + 320f, 150f, serif, if (lead) accent else INK)
+            text(initial(s.name), cx, cy + 32f, 88f, bold, 0xFFFFFFFF.toInt())
+            text(s.name, cx, cy + 165f, fit(s.name, 360f, 44f, sans), sans, MUTED)
+            text("${s.score}", cx, cy + 315f, 140f, heavy, if (lead) INK else MUTED)
         }
         side(W * 0.30f, me, me.score > them.score, TOMATO)
         side(W * 0.70f, them, them.score > me.score, ULTRA)
-        // "vs" stamp between them
-        c.save(); c.rotate(-8f, W / 2f, 650f)
-        val vs = RectF(W / 2f - 62f, 600f, W / 2f + 62f, 690f)
-        p.reset(); p.isAntiAlias = true; p.color = TOMATO; c.drawRoundRect(vs, 22f, 22f, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 6f; p.color = INK; c.drawRoundRect(vs, 22f, 22f, p)
-        text("vs", W / 2f, 668f, 66f, serif, 0xFFFFFFFF.toInt())
-        c.restore()
+        text("vs", W / 2f, 660f, 44f, bold, MUTED)
 
         // the dare and the link
         val dare = tr(when (verdict) { "w" -> "Can you beat me?"; "l" -> "Think you can do better?"; else -> "Your turn!" })
-        text(dare, W / 2f, 1130f, fit(dare, 920f, 64f, semi), semi, INK)
+        text(dare, W / 2f, 1130f, fit(dare, 920f, 60f, bold), bold, INK)
         val l = link.removePrefix("https://")
-        text(l, W / 2f, 1210f, fit(l, 940f, 36f, sans), sans, MUTED)
-        text(tr("Free on Google Play · English · हिन्दी · മലയാളം"), W / 2f, 1290f, fit(tr("Free on Google Play · English · हिन्दी · മലയാളം"), 940f, 32f, sans), sans, MUTED)
+        text(l, W / 2f, 1205f, fit(l, 940f, 34f, sans), sans, BLUE)
+        text(tr("Free on Google Play · English · हिन्दी · മലയാളം"), W / 2f, 1285f, fit(tr("Free on Google Play · English · हिन्दी · മലയാളം"), 940f, 30f, sans), sans, MUTED)
         return bmp
     }
 

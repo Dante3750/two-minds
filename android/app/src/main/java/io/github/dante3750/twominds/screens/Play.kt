@@ -182,9 +182,9 @@ fun PlayScreen(match: Match) {
             }
             Column(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (round == ROUNDS - 1) HandTxt("Bonus round · ×2", size = 21.sp, color = p.goldText)
+                    if (round == ROUNDS - 1) Txt("BONUS ROUND · ×2", size = 11.5.sp, weight = FontWeight.Bold, color = p.goldText, spacing = 1.2.sp)
                     else Txt("ROUND ${round + 1} OF $ROUNDS", size = 11.5.sp, weight = FontWeight.Bold, color = p.muted, spacing = 1.6.sp)
-                    if (inRow >= 2) Row(Modifier.clip(RoundedCornerShape(999.dp)).background(p.gold).border(1.dp, p.outline, RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                    if (inRow >= 2) Row(Modifier.clip(RoundedCornerShape(999.dp)).background(p.gold).padding(horizontal = 8.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon("flame", 12.dp, p.goldInk, 2.4f); Txt("$inRow in a row", size = 11.sp, weight = FontWeight.Bold, color = p.goldInk)
                     }
@@ -197,7 +197,7 @@ fun PlayScreen(match: Match) {
                             l.second == null -> if (l.first > 0) p.good else p.bad
                             l.first > l.second!! -> p.good; l.first < l.second!! -> p.bad; else -> p.muted
                         }
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(c).border(1.dp, p.outline, CircleShape))
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(if (c == Color.Transparent) p.line2 else c))
                     }
                 }
             }
@@ -206,13 +206,10 @@ fun PlayScreen(match: Match) {
                 val long = (q?.q?.length ?: 0) > 110
                 val qs by animateFloatAsState(if (q != null && phase == "question") 1f else 0.96f, spring(dampingRatio = 0.6f), label = "qs")
                 Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = qs; scaleY = qs }) {
-                    Box(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(22.dp)).background(p.s1)
-                        .border(2.dp, p.outline, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 28.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().padding(top = 10.dp).padding(horizontal = 4.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
                         SerifTxt(q?.q ?: "", raw = true, size = if (long) 21.sp else 25.sp, align = TextAlign.Center, lineHeight = if (long) 28.sp else 33.sp)
                     }
-                    // a strip of coloured tape holding the card to the page
-                    Box(Modifier.align(Alignment.TopCenter).graphicsLayer { rotationZ = -3f }.size(86.dp, 22.dp).background(color.copy(alpha = 0.55f)))
-                    if (q?.isNew == true) HandTxt("new this week!", Modifier.align(Alignment.TopEnd).padding(end = 6.dp).graphicsLayer { rotationZ = 4f }, 18.sp, p.goldText)
+                    if (q?.isNew == true) HandTxt("new this week!", Modifier.align(Alignment.TopCenter), 18.sp, p.goldText)
                 }
                 // the 50-50: once a match, while the clock runs
                 if (!fiftyUsed && phase == "question" && showOptions && pick == null) {
@@ -220,15 +217,14 @@ fun PlayScreen(match: Match) {
                     Row(Modifier.padding(top = 12.dp).press(label = "50-50") {
                         fiftyUsed = true; val r = round
                         scope.launch { try { val h = s.game.fifty(match.id, r); if (round == r) { hidden = h.toSet(); Sfx.play("tap") } } catch (e: Exception) { s.toast(e.message ?: "") } }
-                    }.clip(sh).background(p.s1).border(2.dp, p.outline, sh).padding(horizontal = 14.dp, vertical = 6.dp),
+                    }.clip(sh).border(OUTLINE, p.line2, sh).padding(horizontal = 14.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SerifTxt("50:50", size = 16.sp, heavy = true, raw = true); HandTxt("once a match", size = 16.sp, color = p.muted)
+                        Txt("50:50", size = 14.sp, weight = FontWeight.Bold, raw = true); Txt("once a match", size = 13.sp, color = p.muted)
                     }
                 }
                 // did you know: after answering
                 val fa by animateFloatAsState(if (fact != null && phase == "reveal") 1f else 0f, tween(250), label = "fact")
-                if (fact != null && phase == "reveal") Row(Modifier.padding(top = 12.dp).alpha(fa).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.gold.copy(alpha = 0.12f))
-                    .border(OUTLINE, p.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (fact != null && phase == "reveal") Row(Modifier.padding(top = 12.dp).alpha(fa).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.gold.copy(alpha = 0.10f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon("bulb", 18.dp, p.goldText, 2.2f)
                     Column { HandTxt("did you know?", size = 17.sp, color = p.goldText); Txt(fact ?: "", size = 13.5.sp, color = p.ink, raw = true, lineHeight = 19.sp) }
                 }
@@ -238,14 +234,14 @@ fun PlayScreen(match: Match) {
                 (q?.options ?: emptyList()).forEachIndexed { i, o ->
                     val a = ans; val isRight = a != null && a.right == i; val isMine = pick == i; val wrongMine = a != null && isMine && !isRight
                     val oppHere = a?.opp?.option == i
-                    val bg = when { isRight -> p.goodBg; wrongMine -> p.badBg; isMine -> p.s3; else -> p.s1 }
+                    val bg = when { isRight -> p.goodBg; wrongMine -> p.badBg; isMine -> p.s3; else -> p.s2 }
                     val dim = (a != null && !isRight && !isMine && !oppHere) || (a == null && i in hidden)
                     val shake by animateFloatAsState(if (wrongMine) 1f else 0f, keyframes { durationMillis = 400; 0f at 0; 1f at 80; -1f at 160; 1f at 240; -1f at 320; 0f at 400 }, label = "shake")
                     val pop by animateFloatAsState(if (isRight) 1f else 0f, spring(dampingRatio = 0.35f), label = "pop")
                     val shape = RoundedCornerShape(16.dp)
                     PressBox(Modifier.testTag("opt$i").fillMaxWidth().graphicsLayer { translationX = shake * 10f; scaleX = 1f + pop * 0.03f; scaleY = 1f + pop * 0.03f }.alpha(if (dim) 0.45f else 1f),
                         o, phase == "question" && pick == null && showOptions && i !in hidden, LIP, shape, p.outline, { submit(i) }) {
-                        Box(Modifier.heightIn(min = 58.dp).clip(shape).background(bg).border(2.dp, p.outline, shape).padding(horizontal = 44.dp, vertical = 10.dp),
+                        Box(Modifier.heightIn(min = 56.dp).clip(shape).background(bg).border(if (isRight) 1.5.dp else 0.dp, if (isRight) p.good else Color.Transparent, shape).padding(horizontal = 44.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center) {
                             Txt(o, raw = true, size = 16.5.sp, weight = FontWeight.Medium, color = p.ink, align = TextAlign.Center)
                             if (isRight) Box(Modifier.align(Alignment.CenterEnd).offset(x = if (oppHere) 0.dp else 30.dp)) { Icon("check", 22.dp, p.good, 3f) }
@@ -273,8 +269,8 @@ private fun Side(name: String, color: String, frame: String?, lv: Int, score: In
     Row(modifier, horizontalArrangement = if (right) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
         @Composable fun av() = Box(contentAlignment = Alignment.BottomCenter) {
             Avatar(name, color, 48.dp, frame, ring = false)
-            if (lv > 0) Box(Modifier.offset(y = 6.dp).clip(RoundedCornerShape(9.dp)).background(p.s1).border(1.dp, p.outline, RoundedCornerShape(9.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                Txt("$lv", size = 10.sp, color = p.ink, display = true)
+            if (lv > 0) Box(Modifier.offset(y = 6.dp).clip(RoundedCornerShape(9.dp)).background(p.ink).border(1.5.dp, p.bg, RoundedCornerShape(9.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                Txt("$lv", size = 10.sp, color = p.bg, weight = FontWeight.Bold)
             }
         }
         @Composable fun txt() = Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = if (right) Alignment.End else Alignment.Start) {
@@ -291,14 +287,14 @@ private fun TimerRing(left: Int, total: Int, running: Boolean) {
     val p = pal
     val pct = if (running) left.toFloat() / total else if (left >= total) 1f else left.toFloat() / total
     val hurry = running && left <= 3000
-    Box(Modifier.size(66.dp).clip(CircleShape).background(p.s1).border(2.dp, p.outline, CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
-            val w = 6.dp.toPx(); val inset = w / 2 + 5.dp.toPx()
+            val w = 4.dp.toPx(); val inset = w / 2 + 2.dp.toPx()
             val sz = Size(size.width - inset * 2, size.height - inset * 2)
-            drawArc(p.line, 0f, 360f, false, Offset(inset, inset), sz, style = Stroke(w))
+            drawArc(p.s3, 0f, 360f, false, Offset(inset, inset), sz, style = Stroke(w))
             drawArc(if (hurry) p.bad else p.gold, -90f, 360f * pct, false, Offset(inset, inset), sz, style = Stroke(w, cap = StrokeCap.Round))
         }
-        Txt("${(left + 999) / 1000}", size = 22.sp, color = if (hurry) p.bad else p.ink, display = true)
+        Txt("${(left + 999) / 1000}", size = 22.sp, color = if (hurry) p.bad else p.ink, weight = FontWeight.Bold)
     }
 }
 
@@ -323,8 +319,8 @@ private fun VsIntro(match: Match, opp: Opp, rec: String, topicName: String, topi
                 }
             side(opp.name, opp.color, opp.frame, subOpp, true, Modifier.weight(1f))
             Column(Modifier.fillMaxWidth().scale(b.value), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.graphicsLayer { rotationZ = -6f }.clip(RoundedCornerShape(14.dp)).background(pal.gold).border(2.dp, pal.outline, RoundedCornerShape(14.dp)).padding(horizontal = 18.dp, vertical = 2.dp)) {
-                    SerifTxt("vs", size = 44.sp, heavy = true, color = pal.goldInk, raw = true)
+                Box(Modifier.size(56.dp).clip(CircleShape).background(pal.ink), contentAlignment = Alignment.Center) {
+                    SerifTxt("VS", size = 22.sp, heavy = true, color = pal.bg, raw = true)
                 }
                 Pill(topicName, topicIcon, color)
                 if (rec.isNotEmpty()) HandTxt(rec, size = 19.sp, color = pal.ink2)
@@ -342,6 +338,6 @@ private fun PointsPop(points: Int) {
     if (a.value >= 1f) return
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(start = 64.dp, top = 96.dp)) {
         HandTxt("+$points", Modifier.graphicsLayer { translationY = -90f * a.value; alpha = if (a.value < 0.7f) 1f else (1f - a.value) / 0.3f; scaleX = 0.8f + a.value * 0.5f; scaleY = 0.8f + a.value * 0.5f },
-            size = 40.sp, color = pal.goldText, raw = true)
+            size = 44.sp, color = pal.good, raw = true)
     }
 }

@@ -232,7 +232,7 @@ private fun Notes(c: Couple, partner: Card, set: (Couple) -> Unit) {
 @Composable
 private fun CoupleRow(icon: String, color: Color, title: String, sub: String, best: String, enabled: Boolean, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(22.dp)
-    Row(Modifier.fillMaxWidth().press(enabled, label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(16.dp),
+    Row(Modifier.fillMaxWidth().press(enabled, label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(color), contentAlignment = Alignment.Center) { Icon(icon, color = TILE_INK) }
         Column(Modifier.weight(1f)) { Txt(title, size = 15.5.sp, weight = FontWeight.Bold); Small(sub) }
@@ -302,7 +302,7 @@ fun CoupleGameScreen(kind: String, partner: String) {
                         }
                         (0 until opts.length()).forEach { k ->
                             PressBox(Modifier.fillMaxWidth(), opts.getString(k), true, LIP, RoundedCornerShape(16.dp), pal.outline, { choose(k) }) {
-                                Box(Modifier.heightIn(min = 58.dp).clip(RoundedCornerShape(16.dp)).background(pal.s1).border(2.dp, pal.outline, RoundedCornerShape(16.dp)).padding(12.dp), contentAlignment = Alignment.Center) {
+                                Box(Modifier.heightIn(min = 58.dp).clip(RoundedCornerShape(16.dp)).background(pal.s1).border(OUTLINE, pal.line2, RoundedCornerShape(16.dp)).padding(12.dp), contentAlignment = Alignment.Center) {
                                     Txt(opts.getString(k), size = 16.sp, weight = FontWeight.Medium, color = pal.ink, align = TextAlign.Center)
                                 }
                             }
@@ -314,7 +314,7 @@ fun CoupleGameScreen(kind: String, partner: String) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             listOf(me, partner).forEachIndexed { k, nm ->
                                 Column(Modifier.weight(1f).press(label = nm) { choose(k) }.clip(RoundedCornerShape(22.dp)).background(pal.s1)
-                                    .border(2.dp, pal.outline, RoundedCornerShape(22.dp)).padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    .border(OUTLINE, pal.line2, RoundedCornerShape(22.dp)).padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Avatar(nm, if (k == 0) myColor else theirColor, 70.dp)
                                     Txt(nm, weight = FontWeight.Bold, color = pal.ink, lines = 1)
                                 }

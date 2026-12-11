@@ -108,14 +108,14 @@ private fun Splash() {
 
 @Composable
 fun Logo(big: Boolean = false) {
-    // "Two Minds" in heavy Fraunces with two dots: one tomato (you), one ultramarine (them)
-    val p = pal; val sz = if (big) 48.sp else 30.sp; val dot = if (big) 13.dp else 9.dp
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(if (big) 8.dp else 5.dp)) {
-        SerifTxt("Two Minds", size = sz, heavy = true, raw = true, lines = 1)
-        Row(Modifier.padding(bottom = if (big) 12.dp else 8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Box(Modifier.size(dot).clip(CircleShape).background(p.p1).border(1.dp, p.outline, CircleShape))
-            Box(Modifier.size(dot).clip(CircleShape).background(p.p2).border(1.dp, p.outline, CircleShape))
+    // the two-circles mark (you and them) and the name in Inter
+    val p = pal; val sz = if (big) 40.sp else 24.sp; val dot = if (big) 26.dp else 17.dp
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (big) 12.dp else 8.dp)) {
+        Box(Modifier.size(dot * 1.6f, dot)) {
+            Box(Modifier.size(dot).clip(CircleShape).background(p.p1))
+            Box(Modifier.align(Alignment.CenterEnd).size(dot).clip(CircleShape).background(p.p2.copy(alpha = 0.9f)))
         }
+        SerifTxt("Two Minds", size = sz, heavy = true, raw = true, lines = 1)
     }
 }
 
@@ -124,19 +124,20 @@ private fun TabBar(s: AppState) {
     val p = pal
     val items = listOf(Triple(Route.Home, "home", "Play"), Triple(Route.Topics, "grid", "Topics"), Triple(Route.Friends, "users", "Friends"), Triple(Route.Me, "user", "Profile"))
     val note = s.inbox?.let { it.requests > 0 || it.challenges.isNotEmpty() } == true
-    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), contentAlignment = Alignment.BottomCenter) {
-        val shape = RoundedCornerShape(24.dp)
-        Row(Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().clip(shape).background(p.s1).border(2.dp, p.outline, shape).padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            items.forEach { (route, icon, label) ->
-                val on = s.route == route
-                Box(Modifier.weight(1f).press(label = label) { s.go(route) }.clip(RoundedCornerShape(18.dp)).background(if (on) p.ink else Color.Transparent).heightIn(min = 54.dp),
-                    contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(icon, color = if (on) p.bg else p.ink2)
-                        Txt(label, size = 11.sp, weight = FontWeight.Medium, color = if (on) p.bg else p.ink2)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        // a flat bar across the bottom with a hairline on top, like X / Instagram
+        Column(Modifier.fillMaxWidth().background(p.bg).windowInsetsPadding(WindowInsets.navigationBars)) {
+            Box(Modifier.fillMaxWidth().height(OUTLINE).background(p.line))
+            Row(Modifier.widthIn(max = 560.dp).fillMaxWidth().align(Alignment.CenterHorizontally).padding(horizontal = 6.dp, vertical = 4.dp)) {
+                items.forEach { (route, icon, label) ->
+                    val on = s.route == route
+                    Box(Modifier.weight(1f).press(label = label) { s.go(route) }.heightIn(min = 54.dp), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Icon(icon, 25.dp, if (on) p.ink else p.muted, if (on) 2.6f else 1.8f)
+                            Txt(label, size = 10.5.sp, weight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) p.ink else p.muted)
+                        }
+                        if (route == Route.Friends && note) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 22.dp).size(9.dp).clip(CircleShape).background(p.gold))
                     }
-                    if (route == Route.Friends && note) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 18.dp).size(10.dp).clip(CircleShape).background(p.gold).border(1.dp, p.outline, CircleShape))
                 }
             }
         }
@@ -148,8 +149,8 @@ private fun ToastHost(s: AppState) {
     val p = pal; val text = s.toastText; val top = s.signedIn && s.profile != null && !s.route.isTab
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), contentAlignment = if (top) Alignment.TopCenter else Alignment.BottomCenter) {
         AnimatedVisibility(text != null, enter = fadeIn() + slideInVertically { if (top) -it else it }, exit = fadeOut()) {
-            Box(Modifier.padding(horizontal = 24.dp, vertical = if (top) 12.dp else 98.dp).clip(RoundedCornerShape(16.dp)).background(p.ink).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                Txt(text ?: "", size = 13.5.sp, weight = FontWeight.Medium, color = p.bg, align = TextAlign.Center)
+            Box(Modifier.padding(horizontal = 24.dp, vertical = if (top) 12.dp else 84.dp).clip(RoundedCornerShape(12.dp)).background(p.gold).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                Txt(text ?: "", size = 14.sp, weight = FontWeight.Medium, color = Color.White, align = TextAlign.Center)
             }
         }
     }
@@ -163,11 +164,11 @@ private fun SheetHost(s: AppState) {
     }
     AnimatedVisibility(content != null, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime)), contentAlignment = Alignment.BottomCenter) {
-            val shape = RoundedCornerShape(28.dp)
-            Column(Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).clip(shape).background(p.bg).border(2.dp, p.outline, shape)
+            val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 660.dp).clip(shape).background(if (p.dark) p.s2 else p.bg)
                 .clickable(remember { MutableInteractionSource() }, null) {}.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(44.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(p.outline))
+                Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(p.line2))
                 (content ?: remember { { } })()
             }
         }

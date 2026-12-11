@@ -127,7 +127,7 @@ private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     val p = pal; val shape = RoundedCornerShape(22.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(title, Modifier.padding(start = 6.dp))
-        Column(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(6.dp), content = content)
+        Column(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(6.dp), content = content)
     }
 }
 
@@ -159,8 +159,8 @@ fun ToggleRow(icon: String?, title: String, sub: String?, on: Boolean, last: Boo
 @Composable
 fun Switch(on: Boolean) {
     val p = pal
-    Box(Modifier.size(48.dp, 28.dp).clip(CircleShape).background(if (on) p.good else p.s3).border(OUTLINE, p.outline, CircleShape).padding(3.dp)) {
-        Box(Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).size(22.dp).clip(CircleShape).background(p.s1).border(OUTLINE, p.outline, CircleShape))
+    Box(Modifier.size(48.dp, 28.dp).clip(CircleShape).background(if (on) p.good else p.s3).border(OUTLINE, p.line2, CircleShape).padding(3.dp)) {
+        Box(Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).size(22.dp).clip(CircleShape).background(p.s1).border(OUTLINE, p.line2, CircleShape))
     }
 }
 
@@ -173,7 +173,7 @@ fun ThemePicker() {
             val on = s.theme == th.id; val shape = RoundedCornerShape(16.dp)
             Column(Modifier.weight(1f).press(label = th.name) { s.theme = th.id; s.saveSettings() }.clip(shape).background(p.s1).border(if (on) 2.5.dp else OUTLINE, if (on) p.gold else p.outline, shape).padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(th.bg).border(OUTLINE, p.outline, RoundedCornerShape(12.dp))) {
+                Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(th.bg).border(OUTLINE, p.line2, RoundedCornerShape(12.dp))) {
                     Box(Modifier.align(Alignment.BottomStart).padding(5.dp).size(15.dp).clip(CircleShape).background(th.p1))
                     Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(15.dp).clip(CircleShape).background(th.p2))
                 }
@@ -250,7 +250,7 @@ fun WhatsNewSheet() {
 fun LangButton() {
     val s = LocalApp.current; val p = pal; val shape = RoundedCornerShape(999.dp)
     val name = when { Lang.hi -> "हिन्दी"; Lang.ml -> "മലയാളം"; else -> "English" }
-    Row(Modifier.press(label = "Language") { s.sheet = { LangSheet() } }.clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(horizontal = 14.dp, vertical = 9.dp),
+    Row(Modifier.press(label = "Language") { s.sheet = { LangSheet() } }.clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon("globe", 18.dp, p.ink2); Txt(name, size = 13.5.sp, weight = FontWeight.Medium, raw = true)
     }
@@ -341,7 +341,7 @@ fun OfflineScreen() {
     val s = LocalApp.current; val p = pal
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(84.dp).clip(CircleShape).background(p.s1).border(OUTLINE, p.outline, CircleShape), contentAlignment = Alignment.Center) { Icon("wifi", 38.dp, p.muted) }
+            Box(Modifier.size(84.dp).clip(CircleShape).background(p.s1).border(OUTLINE, p.line2, CircleShape), contentAlignment = Alignment.Center) { Icon("wifi", 38.dp, p.muted) }
             H1("No internet", align = TextAlign.Center)
             Small("Two Minds needs the internet to play. Check your Wi-Fi or mobile data, then try again.", align = TextAlign.Center)
             Btn("Try again", Modifier.widthIn(min = 200.dp), kind = "cta", icon = "repeat") { s.retry() }
@@ -376,7 +376,7 @@ fun HomeBanners() {
     }
     if (s.canUpdate && !s.updateDismissed) {
         val shape = RoundedCornerShape(18.dp)
-        Row(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        Row(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.weight(1f).press(label = "Update available") { openUpdate(ctx) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {

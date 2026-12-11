@@ -81,11 +81,11 @@ fun HomeScreen() {
             onAny = { if (s.on("quick")) s.startQuick("mixed") else s.toast(RESTING) }) }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            if (s.on("live")) Way("zap", "Live", Color(0xFF3DDC97)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
-            Way("send", "Challenge", Color(0xFF5CC8FF)) { s.sheet = { TopicPicker("Challenge on…") { s.startChallenge(it) } } }
-            if (s.on("daily")) Way("sun", "Daily", Color(0xFFFFC53D)) { s.startDaily() }
-            Way("bot", "Practice", Color(0xFFFF7A6B)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
-            if (s.on("couple")) Way("heart", "Couple", Color(0xFFFF7096)) { s.go(Route.Couple) }
+            if (s.on("live")) Way("zap", "Live", Color(0xFF00BA7C)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
+            Way("send", "Challenge", Color(0xFF1D9BF0)) { s.sheet = { TopicPicker("Challenge on…") { s.startChallenge(it) } } }
+            if (s.on("daily")) Way("sun", "Daily", Color(0xFFE8A200)) { s.startDaily() }
+            Way("bot", "Practice", Color(0xFF7856FF)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
+            if (s.on("couple")) Way("heart", "Couple", Color(0xFFF91880)) { s.go(Route.Couple) }
         }
         if (s.on("draw")) DrawBanner { s.go(Route.Draw) }
 
@@ -103,7 +103,7 @@ fun HomeScreen() {
         if (note != null || ib?.partnerWaiting == true) {
             val shape = RoundedCornerShape(20.dp); val pink = p.p1
             Row(Modifier.fillMaxWidth().press(label = "Open couple corner") { s.go(Route.Couple) }.clip(shape).background(p.s1)
-                .border(OUTLINE, p.outline, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                .border(OUTLINE, p.line2, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(if (note != null) "heart" else "sun", 26.dp, pink)
                 Column(Modifier.weight(1f)) {
                     if (note != null) { Txt("Note from ${note.from.name}", weight = FontWeight.Bold); Small(note.body, lines = 2) }
@@ -129,8 +129,8 @@ fun HomeScreen() {
 private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: String, sub: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Column(modifier.press(label = title, onClick = onClick).clip(shape)
-        .background(p.s1).border(OUTLINE, p.outline, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(p.s1).background(color.copy(alpha = 0.3f)).border(2.dp, p.outline, CircleShape),
+        .background(p.s1).border(OUTLINE, p.line2, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(p.s1).background(color.copy(alpha = 0.3f)).border(OUTLINE, p.line2, CircleShape),
             contentAlignment = Alignment.Center) { Icon(icon, 20.dp, p.ink, 2.1f) }
         Column {
             Txt(title, size = 15.sp, weight = FontWeight.Bold, lines = 1)
@@ -142,12 +142,12 @@ private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: Str
 @Composable
 private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: String, action: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(10.dp),
+    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (who != null) Avatar(who.name, who.color, 34.dp, who.frame)
         else Box(Modifier.size(34.dp).clip(CircleShape).background(p.s3), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, p.ink) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
-        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.gold).border(OUTLINE, p.outline, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.goldInk) }
+        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.gold).border(OUTLINE, p.line2, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.goldInk) }
     }
 }
 
@@ -158,10 +158,10 @@ private fun DrawBanner(onClick: () -> Unit) {
     var waiting by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { waiting = try { s.game.drawList().count { it.myTurn } } catch (_: Exception) { 0 } }
     PressBox(Modifier.fillMaxWidth(), "Draw & Guess", true, LIP, shape, p.outline, onClick) {
-        Row(Modifier.clip(shape).background(p.s1).border(2.dp, p.outline, shape).padding(horizontal = 14.dp, vertical = 10.dp),
+        Row(Modifier.clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFE86FA8).copy(alpha = if (p.dark) 0.35f else 0.26f)).border(2.dp, p.outline, CircleShape),
-                contentAlignment = Alignment.Center) { Icon("pen", 20.dp, p.ink, 2.1f) }
+            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFF91880).copy(alpha = if (p.dark) 0.18f else 0.12f)),
+                contentAlignment = Alignment.Center) { Icon("pen", 20.dp, Color(0xFFF91880), 2f) }
             Column(Modifier.weight(1f)) {
                 SerifTxt("Draw & Guess", size = 18.sp, heavy = true)
                 Small(if (waiting > 0) tr("{0} waiting for you").replace("{0}", "$waiting") else tr("Draw and guess with friends"), lines = 1, color = if (waiting > 0) p.goldText else p.muted)
@@ -177,31 +177,27 @@ private fun DrawBanner(onClick: () -> Unit) {
 private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(18.dp)
     Column(Modifier.width(62.dp).press(label = label, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(56.dp, 59.dp)) {
-            Box(Modifier.align(Alignment.BottomCenter).size(56.dp).clip(CircleShape).background(p.outline))
-            Box(Modifier.align(Alignment.TopCenter).size(56.dp).clip(CircleShape).background(p.s1).background(color.copy(alpha = if (p.dark) 0.35f else 0.26f))
-                .border(2.dp, p.outline, CircleShape), contentAlignment = Alignment.Center) { Icon(icon, color = p.ink, stroke = 2.1f) }
+        Box(Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = if (p.dark) 0.18f else 0.12f)), contentAlignment = Alignment.Center) {
+            Icon(icon, 24.dp, color, 2f)
         }
-        Txt(label, size = 11.5.sp, weight = FontWeight.Medium, color = p.ink2, lines = 1)
+        Txt(label, size = 12.sp, weight = FontWeight.Medium, color = p.ink, lines = 1)
     }
 }
 
 @Composable
 private fun Hero(onQuick: () -> Unit, onAny: () -> Unit) {
-    // a paper card "stuck" on the page: ink outline, a solid offset edge, and two overlapping circles (two minds)
-    val p = pal; val shape = RoundedCornerShape(24.dp)
-    Box(Modifier.fillMaxWidth().padding(end = 5.dp, bottom = 5.dp)) {
-        Box(Modifier.matchParentSize().offset(5.dp, 5.dp).clip(shape).background(p.outline))
-        Box(Modifier.fillMaxWidth().clip(shape).background(p.s1).border(2.dp, p.outline, shape)) {
-            Canvas(Modifier.align(Alignment.TopEnd).padding(14.dp).size(70.dp, 48.dp)) {
-                val r = size.height / 2; val w = 2.dp.toPx()
-                drawCircle(p.p1.copy(alpha = 0.85f), r, Offset(r, r)); drawCircle(p.p2.copy(alpha = 0.85f), r, Offset(size.width - r, r))
-                drawCircle(p.outline, r, Offset(r, r), style = Stroke(w)); drawCircle(p.outline, r, Offset(size.width - r, r), style = Stroke(w))
+    // a plain card with the two-circles mark (two minds) in the corner
+    val p = pal; val shape = RoundedCornerShape(20.dp)
+    Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().clip(shape).background(p.s2)) {
+            Canvas(Modifier.align(Alignment.TopEnd).padding(18.dp).size(52.dp, 34.dp)) {
+                val r = size.height / 2
+                drawCircle(p.p1, r, Offset(r, r)); drawCircle(p.p2.copy(alpha = 0.9f), r, Offset(size.width - r, r))
             }
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.press(label = "Quick match", onClick = onQuick).padding(end = 70.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    HandTxt("quick match", size = 21.sp, color = p.goldText)
-                    SerifTxt("Find an opponent", size = 30.sp, heavy = true, lineHeight = 33.sp)
+                    HandTxt("quick match", size = 19.sp, color = p.goldText)
+                    SerifTxt("Find an opponent", size = 28.sp, heavy = true, lineHeight = 32.sp)
                     Small("Pick a topic. Anyone playing it right now gets matched with you.")
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

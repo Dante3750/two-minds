@@ -58,8 +58,8 @@ fun TopicBadge(t: Topic, size: Dp = 36.dp, bg: Color = pal.p1.copy(alpha = 0.12f
 @Composable
 fun TopicSticker(t: Topic, size: Dp = 44.dp) {
     val p = pal; val c = hex(t.color)
-    Box(Modifier.size(size).clip(CircleShape).background(p.s1).background(c.copy(alpha = if (p.dark) 0.38f else 0.30f)).border(if (size < 40.dp) OUTLINE else 2.dp, p.outline, CircleShape),
-        contentAlignment = Alignment.Center) { Icon(t.icon, size * 0.5f, p.ink, 2.1f) }
+    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(c.copy(alpha = if (p.dark) 0.2f else 0.14f)),
+        contentAlignment = Alignment.Center) { Icon(t.icon, size * 0.5f, if (p.dark) c else mix(c, Color.Black, 0.25f), 2f) }
 }
 
 @Composable
@@ -67,7 +67,7 @@ fun TopicTile(t: Topic, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = LocalApp.current; val p = pal; val st = s.profile?.topics?.get(t.id); val c = s.counts[t.id]
     val sub = when { st != null -> "Level ${levelOf(st.xp).lv}"; c != null && c.new > 0 -> "${c.new} new"; else -> "" }
     val shape = RoundedCornerShape(22.dp)
-    Box(modifier.heightIn(min = 122.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape)) {
+    Box(modifier.heightIn(min = 122.dp).press(label = t.name, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape)) {
         Column(Modifier.padding(12.dp).heightIn(min = 98.dp), verticalArrangement = Arrangement.SpaceBetween) {
             TopicSticker(t, 42.dp)
             Column {
@@ -75,7 +75,7 @@ fun TopicTile(t: Topic, modifier: Modifier = Modifier, onClick: () -> Unit) {
                 if (sub.isNotEmpty()) Txt(sub, size = 11.sp, weight = FontWeight.Medium, color = if (c != null && c.new > 0 && st == null) p.goldText else p.muted)
             }
         }
-        if (c != null && c.new > 0 && st != null) HandTxt("new!", Modifier.align(Alignment.TopEnd).padding(10.dp).graphicsLayer { rotationZ = 8f }, 18.sp, p.goldText)
+        if (c != null && c.new > 0 && st != null) HandTxt("new!", Modifier.align(Alignment.TopEnd).padding(10.dp).graphicsLayer { }, 18.sp, p.goldText)
     }
 }
 
@@ -110,7 +110,7 @@ fun FriendPicker(title: String, onPick: (Card) -> Unit) {
         fr == null -> Small("Loading…")
         fr.isEmpty() -> { Small("Add a friend first: share your code from the Friends tab."); Btn("Go to Friends", Modifier.fillMaxWidth(), icon = "users") { s.sheet = null; s.go(Route.Friends) } }
         else -> fr.forEach { f ->
-            Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(OUTLINE, p.outline, RoundedCornerShape(16.dp)).padding(12.dp),
+            Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(OUTLINE, p.line2, RoundedCornerShape(16.dp)).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
                 Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("@${f.card.username}") }
@@ -130,7 +130,7 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
     val who = opp?.card?.name ?: m.bot?.name ?: if (m.mode == "daily") "everyone" else "anyone"
     val mode = mapOf("bot" to "Practice", "live" to "Live", "quick" to "Quick match", "replay" to "Quick match", "challenge" to "Challenge", "daily" to "Daily")[m.mode]
     val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.fillMaxWidth().press(label = "${t.name} $word", onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(12.dp).heightIn(min = 40.dp),
+    Row(Modifier.fillMaxWidth().press(label = "${t.name} $word", onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp).heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TopicBadge(t, 36.dp)
         Column(Modifier.weight(1f)) {
@@ -148,7 +148,7 @@ fun MatchRow(m: Match, onClick: () -> Unit) {
 @Composable
 fun GameBackground(color: Color) {
     val p = pal
-    Box(Modifier.fillMaxSize().background(p.bg).paperDots(p.line))
+    Box(Modifier.fillMaxSize().background(p.bg))
 }
 
 // ---------------------------------------------------------------- starting matches
@@ -164,7 +164,7 @@ fun AppState.startQuick(topic: String) = go(Route.Search(topic))
 
 @Composable
 fun Dot(name: String, color: String) {
-    Box(Modifier.size(26.dp).clip(CircleShape).background(hex(color)).border(2.dp, pal.outline, CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(26.dp).clip(CircleShape).background(hex(color)).border(OUTLINE, pal.line2, CircleShape), contentAlignment = Alignment.Center) {
         Txt(initial(name), size = 11.sp, color = TILE_INK, display = true)
     }
 }

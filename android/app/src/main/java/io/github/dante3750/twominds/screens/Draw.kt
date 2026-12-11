@@ -41,7 +41,7 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** the board is always paper-white, so a drawing looks the same on both phones whatever their theme */
-private val BOARD = Color(0xFFFFFDF7)
+private val BOARD = Color(0xFFFFFFFF)
 private val INKS = listOf("#1F1B16", "#E4572E", "#2F4BC9", "#2E9E5B", "#F2B705", "#8B5A2B", "#E86FA8", "#FFFDF7")
 private val WIDTHS = listOf(7, 16, 34)
 
@@ -212,7 +212,7 @@ private fun DrawTurnView(c: DrawCard, done: (DrawCard) -> Unit) {
     Page(scroll = false) {
         TopBar(tr("Draw: {0}").replace("{0}", w.word), tr("for {0}").replace("{0}", c.friend.name))
         val shape = RoundedCornerShape(18.dp)
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(BOARD).border(2.dp, p.outline, shape).testTag("board")) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(BOARD).border(OUTLINE, p.line2, shape).testTag("board")) {
             Canvas(Modifier.fillMaxSize()
                 .pointerInput(Unit) {
                     detectTapGestures { o -> val x = (o.x / size.width * 1000).roundToInt(); val y = (o.y / size.height * 1000).roundToInt()
@@ -308,7 +308,7 @@ private fun GuessView(c: DrawCard, done: (DrawCard) -> Unit) {
     Page {
         TopBar("Guess the drawing", tr("by {0}").replace("{0}", t.from.name), right = { IconBtn("flag", "Report drawing") { s.sheet = { ReportSheet(c, done) } } })
         val shape = RoundedCornerShape(18.dp)
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(BOARD).border(2.dp, p.outline, shape)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(BOARD).border(OUTLINE, p.line2, shape)) {
             Canvas(Modifier.fillMaxSize()) { paint(t.strokes, progress.value.toInt()) }
             Row(Modifier.align(Alignment.BottomEnd).padding(8.dp)) { IconBtn("repeat", "Watch again") { replays++ } }
         }
@@ -327,7 +327,7 @@ private fun GuessView(c: DrawCard, done: (DrawCard) -> Unit) {
             repeat(t.size) { i ->
                 val tile = picked.getOrNull(i); val sh = RoundedCornerShape(10.dp)
                 Box(Modifier.widthIn(min = 34.dp).height(44.dp).press(enabled = tile != null && !busy, label = "Slot ${i + 1}") { picked = picked.filterIndexed { j, _ -> j != i } }
-                    .clip(sh).background(if (tile != null) p.s1 else p.bg).then(if (tile != null) Modifier.border(2.dp, p.outline, sh) else Modifier.dashedBorder(p.muted, 10.dp))
+                    .clip(sh).background(if (tile != null) p.s1 else p.bg).then(if (tile != null) Modifier.border(OUTLINE, p.line2, sh) else Modifier.dashedBorder(p.muted, 10.dp))
                     .padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     if (tile != null) SerifTxt(t.tiles[tile], size = 20.sp, raw = true, heavy = true)
                 }

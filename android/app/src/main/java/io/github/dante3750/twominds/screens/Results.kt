@@ -89,13 +89,13 @@ fun ResultsScreen(id: String) {
                 Pill("${t.name} · $modeName", t.icon, tc)
                 val hs = remember { Animatable(0.6f) }
                 LaunchedEffect(res) { hs.snapTo(0.6f); hs.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 260f)) }
-                SerifTxt(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value; rotationZ = if (res == "w") -2f else 0f }, size = 38.sp, heavy = true,
-                    color = if (res == "w") p.goldText else p.ink, align = TextAlign.Center, lineHeight = 42.sp)
+                SerifTxt(head, Modifier.graphicsLayer { scaleX = hs.value; scaleY = hs.value }, size = 36.sp, heavy = true,
+                    color = p.ink, align = TextAlign.Center, lineHeight = 40.sp)
             }
             CardBox(pad = 18.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ScoreCol(s.profile?.card?.name ?: "You", s.profile?.card?.color ?: "#ff6b5a", s.profile?.card?.frame, mine.score, res == "w", Modifier.weight(1f))
-                    Label("VS")
+                    Txt("vs", size = 14.sp, weight = FontWeight.SemiBold, color = p.muted)
                     ScoreCol(oppName, oppColor, opp?.card?.frame, oppScore, res == "l", Modifier.weight(1f))
                 }
                 val rs = rounds
@@ -215,7 +215,7 @@ private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.clipRectSafe
 private fun LevelUp(lv: Int, topic: String, color: Color, onClose: () -> Unit) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) { a.animateTo(1f, spring(dampingRatio = 0.45f)); delay(2000); onClose() }
-    Box(Modifier.fillMaxSize().background(pal.gold).paperDots(pal.goldInk.copy(alpha = 0.18f)).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(pal.gold).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.Center) {
         Column(Modifier.scale(a.value), horizontalAlignment = Alignment.CenterHorizontally) {
             HandTxt("level up!", size = 30.sp, color = TILE_INK)
             SerifTxt("$lv", size = 130.sp, color = TILE_INK, heavy = true, raw = true)

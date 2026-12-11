@@ -53,7 +53,7 @@ fun TopicScreen(id: String) {
 
     Page {
         TopBar(sub = "Topic")
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.s1).border(OUTLINE, p.outline, RoundedCornerShape(26.dp))) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.s1).border(OUTLINE, p.line2, RoundedCornerShape(26.dp))) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TopicBadge(t, 60.dp)
@@ -95,7 +95,7 @@ fun TopicScreen(id: String) {
 @Composable
 fun WayTile(icon: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(16.dp)
-    Row(modifier.press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.outline, shape).padding(12.dp).heightIn(min = 40.dp),
+    Row(modifier.press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp).heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(p.s2), contentAlignment = Alignment.Center) { Icon(icon, 20.dp, p.ink2) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }

@@ -117,7 +117,7 @@ fun SignInScreen() {
 @Composable
 private fun GoogleButton(busy: Boolean, onClick: () -> Unit) {
     val sh = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-    Row(Modifier.fillMaxWidth().height(52.dp).press(label = "Continue with Google") { if (!busy) onClick() }.clip(sh).background(Color.White).border(2.dp, pal.outline, sh),
+    Row(Modifier.fillMaxWidth().height(52.dp).press(label = "Continue with Google") { if (!busy) onClick() }.clip(sh).background(Color.White).border(OUTLINE, pal.line2, sh),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(20.dp)) {
             val w = size.width; val st = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.2f)
