@@ -243,7 +243,7 @@ try:
 
     # block Rohan from his profile, see him in Blocked players, unblock
     tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
-    tap_clear('Block'); time.sleep(1.2); shot('53_block_sheet')
+    tap('Block'); time.sleep(1.2); shot('53_block_sheet')
     tap('Yes, block'); time.sleep(1)
     check('block: confirmed', wait('Rohan is blocked', 6) is not None)
     blocked = [c['username'] for c in rpc(token('ananya@e2e.dev'), 'my_blocks')]
@@ -259,7 +259,7 @@ try:
     # report (without blocking) from a profile
     rpc(tb, 'friend_request', p_who='@' + me_a['username']); rpc(ta := token('ananya@e2e.dev'), 'friend_respond', p_other=rpc(tb, 'my_profile')['id'], p_accept=True)
     tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
-    tap_clear('Report'); time.sleep(1.2)
+    tap('Report'); time.sleep(1.2)
     tap('Cheating'); tap('Also block Rohan'); shot('55_report_sheet')
     tap('Send report'); time.sleep(1)
     check('report: sent', wait("Thanks, we'll take a look", 6) is not None)
