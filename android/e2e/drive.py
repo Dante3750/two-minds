@@ -22,24 +22,28 @@ def nodes():
     return []
 def center(n):
     a = list(map(int, re.findall(r'\d+', n.get('bounds')))); return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
-def find(label, exact=True):
-    for n in nodes():
+def find(label, exact=True, ns=None):
+    for n in (nodes() if ns is None else ns):
         for k in ('text', 'content-desc', 'resource-id'):
             v = n.get(k) or ''
             if (v == label) if exact else (label.lower() in v.lower()): return n
     return None
-def dismiss_anr():
+def dismiss_anr(ns=None):
     """the emulator sometimes shows "X isn't responding" over the app: tap Wait"""
-    if find("isn't responding", exact=False) is not None:
-        w = find('Wait')
+    ns = nodes() if ns is None else ns
+    if find("isn't responding", exact=False, ns=ns) is not None:
+        w = find('Wait', ns=ns)
         if w is not None: x, y = center(w); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(1)
+        return True
+    return False
 def wait(label, t=25, exact=True):
     end = time.time() + t
     while time.time() < end:
-        dismiss_anr()
-        n = find(label, exact)
+        ns = nodes()                       # one screen dump per try, so short screens (the VS intro) aren't missed
+        n = find(label, exact, ns)
         if n is not None: return n
-        time.sleep(0.8)
+        dismiss_anr(ns)
+        time.sleep(0.3)
     return None
 def tap(label, t=25, exact=True):
     n = wait(label, t, exact)
