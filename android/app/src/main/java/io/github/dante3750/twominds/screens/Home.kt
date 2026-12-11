@@ -87,6 +87,7 @@ fun HomeScreen() {
             Way("bot", "Practice", Color(0xFFFF7A6B)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
             if (s.on("couple")) Way("heart", "Couple", Color(0xFFFF7096)) { s.go(Route.Couple) }
         }
+        if (s.on("draw")) DrawBanner { s.go(Route.Draw) }
 
         // today: what's fresh
         Row(Modifier.fillMaxWidth().appear(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -147,6 +148,28 @@ private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: 
         else Box(Modifier.size(34.dp).clip(CircleShape).background(p.s3), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, p.ink) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
         Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.gold).border(OUTLINE, p.outline, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.goldInk) }
+    }
+}
+
+/** Draw & Guess: a strip under the ways to play, with how many drawings wait on me */
+@Composable
+private fun DrawBanner(onClick: () -> Unit) {
+    val s = LocalApp.current; val p = pal; val shape = RoundedCornerShape(18.dp)
+    var waiting by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { waiting = try { s.game.drawList().count { it.myTurn } } catch (_: Exception) { 0 } }
+    PressBox(Modifier.fillMaxWidth(), "Draw & Guess", true, LIP, shape, p.outline, onClick) {
+        Row(Modifier.clip(shape).background(p.s1).border(2.dp, p.outline, shape).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFE86FA8).copy(alpha = if (p.dark) 0.35f else 0.26f)).border(2.dp, p.outline, CircleShape),
+                contentAlignment = Alignment.Center) { Icon("pen", 20.dp, p.ink, 2.1f) }
+            Column(Modifier.weight(1f)) {
+                SerifTxt("Draw & Guess", size = 18.sp, heavy = true)
+                Small(if (waiting > 0) tr("{0} waiting for you").replace("{0}", "$waiting") else tr("Draw and guess with friends"), lines = 1, color = if (waiting > 0) p.goldText else p.muted)
+            }
+            if (waiting == 0) HandTxt("new!", size = 18.sp, color = p.bad) else Box(Modifier.size(24.dp).clip(CircleShape).background(p.bad), contentAlignment = Alignment.Center) {
+                Txt("$waiting", size = 12.sp, weight = FontWeight.Bold, color = Color.White, raw = true) }
+            Icon("next", 18.dp, p.muted)
+        }
     }
 }
 

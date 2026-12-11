@@ -203,6 +203,33 @@ try:
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     check('back button returns to profile', wait('Edit name, colour and frame', 5, exact=False) is not None)
 
+    # Draw & Guess: Rohan draws for her; she guesses from the tiles, then draws one back
+    try:
+        gb = rpc(tb, 'draw_open', p_friend=me_a['id']); ob = rpc(tb, 'draw_offer', p_game=gb['id'])
+        circle = [v for k in range(0, 361, 15) for v in (500 + int(300 * __import__('math').cos(k / 57.3)), 500 + int(300 * __import__('math').sin(k / 57.3)))]
+        rpc(tb, 'draw_send', p_game=gb['id'], p_word=ob[0]['id'], p_strokes=[{'c': '#E4572E', 'w': 16, 'p': circle}, {'c': '#1F1B16', 'w': 7, 'p': [380, 420, 380, 430]}])
+        tap('Home'); time.sleep(1.5)
+        tap_clear('Draw & Guess'); time.sleep(2)
+        check('draw: the drawing waits for her', wait("Guess Rohan's drawing", 10) is not None); shot('57_draw_list')
+        tap_clear('Rohan'); time.sleep(4); shot('58_draw_guess')
+        turn = rpc(ta, 'draw_turn', p_game=gb['id']); left = list(range(len(turn['tiles'])))
+        for ch in ob[0]['word'].upper().replace(' ', ''):
+            i = next(j for j in left if turn['tiles'][j] == ch); left.remove(i); tap(f'tile{i}', 5); time.sleep(0.2)
+        check('draw: right guess', wait('you got it!', 10) is not None); shot('59_draw_right')
+        tap('Your turn to draw'); time.sleep(2)
+        check('draw: three words to pick from', wait('Pick a word', 8) is not None); shot('60_draw_pick')
+        tap('word2'); time.sleep(1.5)
+        bd = find('board'); bx = list(map(int, re.findall(r'\d+', bd.get('bounds'))))
+        for (x1, y1, x2, y2) in ((0.2, 0.3, 0.8, 0.3), (0.5, 0.3, 0.5, 0.85), (0.25, 0.85, 0.75, 0.85)):
+            adb('shell', 'input', 'swipe', *[str(int(bx[0] + (bx[2] - bx[0]) * a_)) if k % 2 == 0 else str(int(bx[1] + (bx[3] - bx[1]) * a_)) for k, a_ in enumerate((x1, y1, x2, y2))], '350'); time.sleep(0.4)
+        shot('61_draw_board')
+        tap('Send to Rohan'); time.sleep(2)
+        check('draw: sent, waits on Rohan', wait('Waiting for Rohan to guess', 10) is not None); shot('62_draw_sent')
+        check('draw: Rohan gets her drawing', len(rpc(tb, 'draw_turn', p_game=gb['id'])['strokes']) == 3)
+    except Exception as e:
+        check(f'draw: flow ({e})', False); shot('zz_draw_error')
+    tap('Profile'); time.sleep(1.5)
+
     # Settings: everything that used to crowd the profile
     tap('Settings'); time.sleep(1.5)
     check('settings: opens from the profile gear', wait('Answer time', 8) is not None); shot('26_settings')

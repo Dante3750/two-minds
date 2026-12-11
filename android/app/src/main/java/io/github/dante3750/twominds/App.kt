@@ -97,6 +97,8 @@ private fun Screen(r: Route) = when (r) {
     is Route.Player -> PlayerScreen(r.id)
     is Route.Challenge -> ChallengeScreen(r.id)
     is Route.CoupleGame -> CoupleGameScreen(r.kind, r.partner)
+    Route.Draw -> DrawHomeScreen()
+    is Route.DrawGame -> DrawGameScreen(r.id)
 }
 
 @Composable

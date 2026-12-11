@@ -41,6 +41,20 @@ data class Couple(val partner: Card?, val picked: Card?, val pickedMe: List<Card
 data class BoardRow(val card: Card, val points: Int, val games: Int, val best: Int, val me: Boolean)
 data class DetailPick(val choice: Int, val text: String?, val points: Int)
 data class DetailRound(val round: Int, val q: String, val a: String, val picks: Map<String, DetailPick>, val bot: DetailPick?)
+// Draw & Guess
+data class DrawLast(val result: String, val byMe: Boolean, val word: String, val tries: Int)
+data class DrawCard(val id: String, val friend: Card, val state: String, val streak: Int, val best: Int, val turns: Int, val myTurn: Boolean, val iDraw: Boolean, val last: DrawLast?)
+data class DrawWord(val id: Int, val level: Int, val word: String)
+/** one pen stroke on a 1000 x 1000 board: colour, width, and x,y pairs */
+data class Stroke(val color: String, val width: Int, val pts: List<Int>)
+data class DrawTurn(val id: Long, val strokes: List<Stroke>, val tiles: List<String>, val size: Int, val level: Int, val tries: Int, val from: Card, val game: DrawCard)
+data class DrawGuess(val right: Boolean, val tries: Int, val word: String?, val xp: Int, val game: DrawCard?)
+fun drawCard(o: JSONObject) = DrawCard(o.getString("id"), card(o.getJSONObject("friend")), o.optString("state"), o.optInt("streak"), o.optInt("best"), o.optInt("turns"),
+    o.optBoolean("my_turn"), o.optBoolean("i_draw"),
+    o.optJSONObject("last")?.let { DrawLast(it.optString("result"), it.optBoolean("by_me"), it.optString("word"), it.optInt("tries")) })
+fun strokesToJson(list: List<Stroke>) = JSONArray().apply { list.forEach { st -> put(JSONObject().put("c", st.color).put("w", st.width).put("p", JSONArray(st.pts))) } }
+private fun strokesOf(a: JSONArray?) = a.list { o -> val p = o.optJSONArray("p"); Stroke(o.optString("c", "#1F1B16"), o.optInt("w", 10), if (p == null) emptyList() else (0 until p.length()).map { p.optInt(it) }) }
+
 data class Submission(val id: Long, val topic: String, val q: String, val a: String, val w: List<String>, val by: Card)
 
 private fun JSONObject.str(k: String): String? = if (isNull(k)) null else optString(k)
@@ -151,6 +165,23 @@ class Game(val api: Api) {
     suspend fun report(match: String, round: Int, reason: String) { api.rpc("report_question", args("p_match" to match, "p_round" to round, "p_reason" to reason)) }
 
     // ---------------------------------------------------------------- app health and safety
+    suspend fun drawList(): List<DrawCard> = (api.rpc("draw_list") as? JSONArray).list { drawCard(it) }
+    suspend fun drawOpen(friend: String): DrawCard = drawCard(api.rpc("draw_open", args("p_friend" to friend)) as JSONObject)
+    suspend fun drawOffer(game: String): List<DrawWord> = (api.rpc("draw_offer", args("p_game" to game)) as? JSONArray).list { DrawWord(it.getInt("id"), it.optInt("level"), it.optString("word")) }
+    suspend fun drawSend(game: String, word: Int, strokes: List<Stroke>): DrawCard =
+        drawCard(api.rpc("draw_send", args("p_game" to game, "p_word" to word, "p_strokes" to strokesToJson(strokes))) as JSONObject)
+    suspend fun drawTurn(game: String): DrawTurn {
+        val o = api.rpc("draw_turn", args("p_game" to game)) as JSONObject
+        return DrawTurn(o.optLong("turn"), strokesOf(o.optJSONArray("strokes")), o.optJSONArray("tiles").strings(), o.optInt("size"), o.optInt("level"), o.optInt("tries"),
+            card(o.getJSONObject("from")), drawCard(o.getJSONObject("game")))
+    }
+    suspend fun drawGuess(game: String, guess: String): DrawGuess {
+        val o = api.rpc("draw_guess", args("p_game" to game, "p_guess" to guess)) as JSONObject
+        return DrawGuess(o.optBoolean("right"), o.optInt("tries"), o.str("word"), o.optInt("xp"), o.optJSONObject("game")?.let { drawCard(it) })
+    }
+    suspend fun drawPass(game: String): Pair<String, DrawCard> { val o = api.rpc("draw_pass", args("p_game" to game)) as JSONObject; return o.optString("word") to drawCard(o.getJSONObject("game")) }
+    suspend fun drawReport(game: String, block: Boolean): DrawCard = drawCard(api.rpc("draw_report", args("p_game" to game, "p_block" to block)) as JSONObject)
+
     /** the 50-50: positions (0..3) of the two wrong answers to hide */
     suspend fun fifty(match: String, round: Int): List<Int> {
         val o = api.rpc("use_fifty", args("p_match" to match, "p_round" to round)) as JSONObject

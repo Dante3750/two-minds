@@ -24,3 +24,4 @@ python3 tests/test_rematch.py
 python3 tests/test_names.py
 python3 tests/test_lang.py
 python3 tests/test_lifeline.py
+python3 tests/test_draw.py

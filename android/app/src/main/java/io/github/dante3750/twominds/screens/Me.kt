@@ -166,7 +166,10 @@ fun PlayerScreen(id: String) {
             } }
         }
         if (id != s.me) when (rel) {
-            "friends" -> Btn("Friends", Modifier.fillMaxWidth(), kind = "ghost", icon = "check") { s.toast("You're friends") }
+            "friends" -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("Friends", Modifier.weight(1f), kind = "ghost", icon = "check") { s.toast("You're friends") }
+                Btn("Draw", Modifier.weight(1f), icon = "pen") { s.launch { val g = s.game.drawOpen(id); s.go(Route.DrawGame(g.id)) } }
+            }
             "sent" -> Btn("Request sent", Modifier.fillMaxWidth(), kind = "ghost", icon = "hourglass") { s.toast("Waiting for them to accept") }
             else -> Btn(if (rel == "incoming") "Accept request" else "Add friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
                 s.launch {

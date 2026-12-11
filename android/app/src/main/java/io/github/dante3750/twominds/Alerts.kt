@@ -37,6 +37,7 @@ object Alerts {
     private const val CHANNEL = "play"
     const val COUPLE_LINK = "twominds://couple"
     const val FRIENDS_LINK = "twominds://friends"
+    const val DRAW_LINK = "twominds://draw"
     @Volatile var foreground = false
     /** notification types the person can switch off one by one (Settings) */
     val TYPES = listOf("challenges", "results", "friends", "partner", "streak")
@@ -133,7 +134,7 @@ object Alerts {
         Lang.init(ctx)
         val kind = d["kind"] ?: return
         val key = d["key"]
-        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite" -> "challenges"; "result" -> "results"; else -> "partner" }
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed" -> "challenges"; "result" -> "results"; else -> "partner" }
         val p = seen(ctx)
         if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
         if (foreground) { onPushInApp?.invoke(); return }
@@ -150,6 +151,8 @@ object Alerts {
                 post(ctx, ("r" + key).hashCode(), "$name $verdict", "$topic: $sc vs your $mine", null)
             }
             "note" -> post(ctx, ("n" + key).hashCode(), "💌 $name", d["body"] ?: "", COUPLE_LINK)
+            "drawing" -> post(ctx, ("d" + key).hashCode(), "$name drew something for you ✏️", "Can you guess it?", DRAW_LINK)
+            "guessed" -> post(ctx, ("g" + key).hashCode(), "$name guessed your drawing!", "Now they draw one for you", DRAW_LINK)
             "partner_answered" -> post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK)
             else -> return
         }
