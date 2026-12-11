@@ -117,7 +117,7 @@ jobs:
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 2.0.${{ github.run_number }}
+          VERSION_NAME: 2.1.${{ github.run_number }}
         run: |
           set -o pipefail
           gradle --no-daemon --console=plain assembleRelease bundleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
