@@ -230,6 +230,34 @@ try:
     except Exception as e:
         check(f'draw: flow ({e})', False); shot('zz_draw_error')
     for _ in range(2): adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+
+    # live Draw & Guess: Rohan invites her; she guesses by chat while he draws, then she draws and he guesses
+    try:
+        rm = rpc(tb, 'room_invite', p_friend=me_a['id'])
+        check('live draw: invite pops up', wait('Join', 20) is not None); shot('63_live_invite')
+        tap('Join'); time.sleep(2)
+        ol = rpc(tb, 'room_offer', p_room=rm['id']); rpc(tb, 'room_pick', p_room=rm['id'], p_word=ol[0]['id'])
+        import math
+        circ = [v for k in range(0, 361, 20) for v in (500 + int(250 * math.cos(k / 57.3)), 500 + int(250 * math.sin(k / 57.3)))]
+        rpc(tb, 'room_strokes', p_room=rm['id'], p_strokes=[{'c': '#1D9BF0', 'w': 16, 'p': circ}])
+        check('live draw: she is guessing', wait('Guess it!', 10) is not None); time.sleep(2)
+        tap('guess'); type_('zebra'); tap('Send guess'); time.sleep(1.5)
+        check('live draw: a wrong guess shows in the chat', wait('zebra', 6) is not None); shot('64_live_chat')
+        type_(ol[0]['word'].replace(' ', '')); tap('Send guess'); time.sleep(1.5)
+        check('live draw: right guess ends the round', wait('Next: your turn to draw', 8) is not None); hide_keyboard(); shot('65_live_reveal')
+        tap('Next: your turn to draw'); time.sleep(2)
+        tap('word2', 8); time.sleep(1.5)
+        bd = find('board'); bx = list(map(int, re.findall(r'\d+', bd.get('bounds'))))
+        adb('shell', 'input', 'swipe', str(int(bx[0] + (bx[2] - bx[0]) * 0.2)), str(int(bx[1] + (bx[3] - bx[1]) * 0.5)), str(int(bx[0] + (bx[2] - bx[0]) * 0.8)), str(int(bx[1] + (bx[3] - bx[1]) * 0.5)), '400')
+        time.sleep(2.5); shot('66_live_drawing')
+        st = rpc(tb, 'room_state', p_room=rm['id'])
+        check('live draw: her lines reach Rohan', st['state'] == 'drawing' and len(st.get('strokes') or []) >= 1)
+        wd = db_word = None
+        rpc(tb, 'room_guess', p_room=rm['id'], p_text='house')
+        check('live draw: she sees his guess', wait('house', 6) is not None); shot('67_live_his_guess')
+    except Exception as e:
+        check(f'live draw: flow ({e})', False); shot('zz_live_error')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     tap('Profile'); time.sleep(1.5)
 
     # Settings: everything that used to crowd the profile

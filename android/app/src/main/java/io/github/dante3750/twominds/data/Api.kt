@@ -153,6 +153,11 @@ class Api(context: Context) {
         save(o)
     }
 
+    /** for the live (websocket) channel */
+    val anonKey get() = key
+    suspend fun bearer(): String? = token()
+    fun webSocket(req: Request, l: okhttp3.WebSocketListener): okhttp3.WebSocket = http.newBuilder().pingInterval(20, TimeUnit.SECONDS).build().newWebSocket(req, l)
+
     private suspend fun token(): String? {
         if (refresh == null) return null
         if (access != null && System.currentTimeMillis() / 1000 < expiresAt) return access

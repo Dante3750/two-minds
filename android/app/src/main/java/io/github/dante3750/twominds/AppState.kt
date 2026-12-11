@@ -29,6 +29,7 @@ sealed class Route {
     data class CoupleGame(val kind: String, val partner: String) : Route()
     data object Draw : Route()
     data class DrawGame(val id: String) : Route()
+    data class LiveDraw(val id: String) : Route()
     val isTab get() = this is Home || this is Topics || this is Friends || this is Me
 }
 
@@ -78,6 +79,9 @@ class AppState(ctx: Context) {
     var counts by mutableStateOf<Map<String, Count>>(emptyMap())
     var inbox by mutableStateOf<Inbox?>(null)
     var invite by mutableStateOf<Match?>(null)
+    /** a friend asking to draw live together */
+    var roomInvite by mutableStateOf<io.github.dante3750.twominds.data.RoomInvite?>(null)
+    private val seenRooms = mutableSetOf<String>()
     /** server-side switches: minimum version, notice banner, features turned off */
     var config by mutableStateOf(AppConfig())
     fun on(feature: String) = feature !in config.off
@@ -135,6 +139,7 @@ class AppState(ctx: Context) {
             if (asked.isNotEmpty() || accepted.isNotEmpty()) friendsVersion++
             Alerts.markSeen(app, ib)
             ib.invites.firstOrNull { it.id !in seenInvites }?.let { seenInvites.add(it.id); invite = it }
+            if (on("draw")) try { game.roomInvites().firstOrNull { it.id !in seenRooms }?.let { seenRooms.add(it.id); roomInvite = it } } catch (_: Exception) { }
         } catch (_: Exception) { }
     }
 

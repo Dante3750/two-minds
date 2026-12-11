@@ -41,14 +41,14 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** the board is always paper-white, so a drawing looks the same on both phones whatever their theme */
-private val BOARD = Color(0xFFFFFFFF)
-private val INKS = listOf("#1F1B16", "#E4572E", "#2F4BC9", "#2E9E5B", "#F2B705", "#8B5A2B", "#E86FA8", "#FFFDF7")
-private val WIDTHS = listOf(7, 16, 34)
+internal val BOARD = Color(0xFFFFFFFF)
+internal val INKS = listOf("#0F1419", "#F4212E", "#1D9BF0", "#00BA7C", "#FFD400", "#8B5A2B", "#F91880", "#FFFFFF")
+internal val WIDTHS = listOf(7, 16, 34)
 
-private fun col(h: String) = Color(android.graphics.Color.parseColor(h))
+internal fun col(h: String) = Color(android.graphics.Color.parseColor(h))
 
 /** draws strokes, the last one cut at `upTo` points in total (for the replay) */
-private fun DrawScope.paint(strokes: List<Stroke>, upTo: Int = Int.MAX_VALUE) {
+internal fun DrawScope.paint(strokes: List<Stroke>, upTo: Int = Int.MAX_VALUE) {
     val k = size.width / 1000f
     var left = upTo
     for (st in strokes) {
@@ -83,8 +83,19 @@ fun DrawHomeScreen() {
             delay(6000)
         }
     }
+    var invites by remember { mutableStateOf<List<RoomInvite>>(emptyList()) }
+    LaunchedEffect(Unit) { while (isActive) { invites = try { s.game.roomInvites() } catch (_: Exception) { invites }; delay(4000) } }
     Page {
         TopBar("Draw & Guess", "Draw it, they guess it, each in your own language")
+        invites.forEach { inv ->
+            CardBox(pad = 12.dp, border = p.gold) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Avatar(inv.from.name, inv.from.color, 40.dp, inv.from.frame)
+                    Column(Modifier.weight(1f)) { Txt(inv.from.name, weight = FontWeight.Bold, lines = 1); Small("wants to draw live now", color = p.goldText) }
+                    Btn("Join", kind = "cta", height = 40.dp) { s.roomInvite = null; s.launch { val r = s.game.roomJoin(inv.id); s.go(Route.LiveDraw(r.id)) } }
+                }
+            }
+        }
         val list = games
         when {
             list == null -> Small("Loading…")
@@ -100,6 +111,7 @@ fun DrawHomeScreen() {
                         if (c.streak > 0) Row(verticalAlignment = Alignment.CenterVertically) { Icon("flame", 16.dp, p.bad); Txt("${c.streak}", weight = FontWeight.Bold, raw = true) }
                         Icon("next", 18.dp, p.muted)
                     }
+                    Btn("Draw live now", Modifier.fillMaxWidth(), icon = "zap", height = 40.dp) { s.launch { val r = s.game.roomInvite(c.friend.id); s.go(Route.LiveDraw(r.id)) } }
                 }
             }
         }
@@ -112,6 +124,7 @@ fun DrawHomeScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
                         Txt(f.card.name, Modifier.weight(1f), weight = FontWeight.Bold, lines = 1)
+                        Btn("Live", icon = "zap", height = 40.dp) { s.launch { val r = s.game.roomInvite(f.card.id); s.go(Route.LiveDraw(r.id)) } }
                         Btn("Draw", kind = "cta", icon = "pen", height = 40.dp) { s.launch { val c = s.game.drawOpen(f.card.id); s.go(Route.DrawGame(c.id)) } }
                     }
                 }

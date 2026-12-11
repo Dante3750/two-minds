@@ -67,6 +67,7 @@ fun App(s: AppState) {
                     }, label = "screen", contentKey = { it.toString() }) { route -> Screen(route) }
                     if (r.isTab) TabBar(s)
                     InvitePopup()
+                    RoomInvitePopup()
                 }
             }
             SheetHost(s)
@@ -99,6 +100,7 @@ private fun Screen(r: Route) = when (r) {
     is Route.CoupleGame -> CoupleGameScreen(r.kind, r.partner)
     Route.Draw -> DrawHomeScreen()
     is Route.DrawGame -> DrawGameScreen(r.id)
+    is Route.LiveDraw -> LiveDrawScreen(r.id)
 }
 
 @Composable
@@ -170,6 +172,26 @@ private fun SheetHost(s: AppState) {
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(p.line2))
                 (content ?: remember { { } })()
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoomInvitePopup() {
+    val s = LocalApp.current; val p = pal; val inv = s.roomInvite ?: return
+    if (s.route is Route.Play || s.route is Route.LiveDraw) return
+    Box(Modifier.fillMaxSize().background(p.scrim).windowInsetsPadding(WindowInsets.systemBars).padding(12.dp), contentAlignment = Alignment.BottomCenter) {
+        CardBox(Modifier.widthIn(max = 560.dp), pad = 22.dp) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Avatar(inv.from.name, inv.from.color, 72.dp, inv.from.frame)
+                H2(tr("{0} wants to draw live with you").replace("{0}", inv.from.name), align = TextAlign.Center)
+                Small("One draws, the other guesses as fast as they can. Then you swap.", align = TextAlign.Center)
+                Btn("Join", Modifier.fillMaxWidth(), kind = "cta", icon = "pen") {
+                    s.roomInvite = null
+                    s.launch { val r = s.game.roomJoin(inv.id); s.go(Route.LiveDraw(r.id)) }
+                }
+                Btn("Not now", Modifier.fillMaxWidth()) { s.roomInvite = null }
             }
         }
     }

@@ -53,7 +53,18 @@ fun drawCard(o: JSONObject) = DrawCard(o.getString("id"), card(o.getJSONObject("
     o.optBoolean("my_turn"), o.optBoolean("i_draw"),
     o.optJSONObject("last")?.let { DrawLast(it.optString("result"), it.optBoolean("by_me"), it.optString("word"), it.optInt("tries")) })
 fun strokesToJson(list: List<Stroke>) = JSONArray().apply { list.forEach { st -> put(JSONObject().put("c", st.color).put("w", st.width).put("p", JSONArray(st.pts))) } }
-private fun strokesOf(a: JSONArray?) = a.list { o -> val p = o.optJSONArray("p"); Stroke(o.optString("c", "#1F1B16"), o.optInt("w", 10), if (p == null) emptyList() else (0 until p.length()).map { p.optInt(it) }) }
+fun strokesOf(a: JSONArray?) = a.list { o -> val p = o.optJSONArray("p"); Stroke(o.optString("c", "#1F1B16"), o.optInt("w", 10), if (p == null) emptyList() else (0 until p.length()).map { p.optInt(it) }) }
+
+// live Draw & Guess
+data class RoomChat(val id: Long, val mine: Boolean, val body: String?, val right: Boolean)
+data class Room(val id: String, val state: String, val round: Int, val iDraw: Boolean, val friend: Card, val mePts: Int, val friendPts: Int, val leftMs: Int?,
+                val word: String?, val size: Int, val level: Int, val solvedMs: Int?, val friendHere: Boolean, val chat: List<RoomChat>, val strokes: List<Stroke>?)
+data class RoomInvite(val id: String, val from: Card)
+fun room(o: JSONObject) = Room(o.getString("id"), o.optString("state"), o.optInt("round"), o.optBoolean("i_draw"), card(o.getJSONObject("friend")),
+    o.optInt("me_pts"), o.optInt("friend_pts"), if (o.isNull("left_ms")) null else o.optInt("left_ms"), o.str("word"), o.optInt("size"), o.optInt("level"),
+    if (o.isNull("solved_ms")) null else o.optInt("solved_ms"), o.optBoolean("friend_here"),
+    o.optJSONArray("chat").list { RoomChat(it.optLong("id"), it.optBoolean("mine"), it.str("body"), it.optBoolean("right")) },
+    if (o.has("strokes")) strokesOf(o.optJSONArray("strokes")) else null)
 
 data class Submission(val id: Long, val topic: String, val q: String, val a: String, val w: List<String>, val by: Card)
 
@@ -181,6 +192,17 @@ class Game(val api: Api) {
     }
     suspend fun drawPass(game: String): Pair<String, DrawCard> { val o = api.rpc("draw_pass", args("p_game" to game)) as JSONObject; return o.optString("word") to drawCard(o.getJSONObject("game")) }
     suspend fun drawReport(game: String, block: Boolean): DrawCard = drawCard(api.rpc("draw_report", args("p_game" to game, "p_block" to block)) as JSONObject)
+
+    suspend fun roomInvite(friend: String) = room(api.rpc("room_invite", args("p_friend" to friend)) as JSONObject)
+    suspend fun roomInvites(): List<RoomInvite> = (api.rpc("room_invites") as? JSONArray).list { RoomInvite(it.getString("id"), card(it.getJSONObject("from"))) }
+    suspend fun roomJoin(id: String) = room(api.rpc("room_join", args("p_room" to id)) as JSONObject)
+    suspend fun roomState(id: String) = room(api.rpc("room_state", args("p_room" to id)) as JSONObject)
+    suspend fun roomOffer(id: String): List<DrawWord> = (api.rpc("room_offer", args("p_room" to id)) as? JSONArray).list { DrawWord(it.getInt("id"), it.optInt("level"), it.optString("word")) }
+    suspend fun roomPick(id: String, word: Int) = room(api.rpc("room_pick", args("p_room" to id, "p_word" to word)) as JSONObject)
+    suspend fun roomStrokes(id: String, strokes: List<Stroke>) { api.rpc("room_strokes", args("p_room" to id, "p_strokes" to strokesToJson(strokes))) }
+    suspend fun roomGuess(id: String, text: String) = room(api.rpc("room_guess", args("p_room" to id, "p_text" to text)) as JSONObject)
+    suspend fun roomNext(id: String) = room(api.rpc("room_next", args("p_room" to id)) as JSONObject)
+    suspend fun roomLeave(id: String) { api.rpc("room_leave", args("p_room" to id)) }
 
     /** the 50-50: positions (0..3) of the two wrong answers to hide */
     suspend fun fifty(match: String, round: Int): List<Int> {

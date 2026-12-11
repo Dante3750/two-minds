@@ -264,10 +264,10 @@ fun SectionHead(title: String, action: String? = null, onAction: () -> Unit = {}
 
 @Composable
 fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, keyboard: KeyboardType = KeyboardType.Text,
-          big: Boolean = false, onDone: (() -> Unit)? = null, tag: String? = null, password: Boolean = false, multi: Boolean = false) {
+          big: Boolean = false, onDone: (() -> Unit)? = null, tag: String? = null, password: Boolean = false, multi: Boolean = false, keepFocus: Boolean = false) {
     val p = pal; var focus by remember { mutableStateOf(false) }; val shape = RoundedCornerShape(14.dp)
     val fm = LocalFocusManager.current
-    val done = { fm.clearFocus(); onDone?.invoke(); Unit }
+    val done = { if (!keepFocus) fm.clearFocus(); onDone?.invoke(); Unit }
     BasicTextField(value, onChange,
         modifier.fillMaxWidth().clip(shape).background(p.s2).border(OUTLINE, if (focus) p.gold else p.s2, shape).padding(horizontal = 14.dp, vertical = 13.dp)
             .onFocusChanged { focus = it.isFocused }.then(if (tag != null) Modifier.semantics { contentDescription = tag } else Modifier),

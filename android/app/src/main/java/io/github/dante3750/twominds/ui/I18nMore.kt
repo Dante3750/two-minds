@@ -5,6 +5,33 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Draw live" to "लाइव ड्रॉ",
+    "You {0} · {1} {2}" to "आप {0} · {1} {2}",
+    "Get ready" to "तैयार हो जाइए",
+    "Guess it!" to "पहचानिए!",
+    "Waiting for {0} to join…" to "{0} के जुड़ने का इंतज़ार…",
+    "We sent them an invite. Keep this open." to "हमने उन्हें बुलावा भेज दिया है। इसे खुला रखें।",
+    "{0} is picking a word…" to "{0} शब्द चुन रहे हैं…",
+    "Get ready to guess. Type as many guesses as you like." to "पहचानने के लिए तैयार रहें। जितने चाहें उतने अंदाज़े लिखें।",
+    "This room is closed" to "यह रूम बंद हो गया",
+    "{0} left, or the game ended." to "{0} चले गए, या गेम ख़त्म हो गया।",
+    "{0} is drawing…" to "{0} बना रहे हैं…",
+    "You have 80 seconds. The faster they guess, the more you both score." to "आपके पास 80 सेकंड हैं। वो जितनी जल्दी पहचानेंगे, दोनों को उतने ज़्यादा पॉइंट।",
+    "Time's up!" to "समय ख़त्म!",
+    "{0} got it in {1}s!" to "{0} ने {1} सेकंड में पहचान लिया!",
+    "You got it in {1}s!" to "आपने {1} सेकंड में पहचान लिया!",
+    "Next: {0} draws" to "अगला: {0} बनाएँगे",
+    "Next: your turn to draw" to "अगला: आपकी बारी",
+    "{0}'s guesses show up here" to "{0} के अंदाज़े यहाँ दिखेंगे",
+    "Type a guess below. Keep trying until you get it." to "नीचे अंदाज़ा लिखें। सही होने तक कोशिश करते रहें।",
+    "✓ got it!" to "✓ सही!",
+    "Type your guess" to "अपना अंदाज़ा लिखें",
+    "Send guess" to "अंदाज़ा भेजें",
+    "{0} wants to draw live with you" to "{0} आपके साथ लाइव ड्रॉ करना चाहते हैं",
+    "One draws, the other guesses as fast as they can. Then you swap." to "एक बनाता है, दूसरा जितनी जल्दी हो सके पहचानता है। फिर बारी बदलती है।",
+    "Join" to "जुड़ें",
+    "wants to draw live now" to "अभी लाइव ड्रॉ करना चाहते हैं",
+    "Draw live now" to "अभी लाइव ड्रॉ करें",
     "Dark" to "डार्क",
     "{0} waiting for you" to "{0} आपका इंतज़ार कर रहे हैं",
     "Draw & Guess" to "ड्रॉ और गेस",
@@ -124,6 +151,7 @@ val HI_MORE: Map<String, String> = mapOf(
 )
 
 val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
+    "{0} wants to draw live with you ✏️" to "{0} आपके साथ लाइव ड्रॉ करना चाहते हैं ✏️",
     "{0} drew something for you ✏️" to "{0} ने आपके लिए कुछ बनाया ✏️",
     "{0} guessed your drawing!" to "{0} ने आपकी ड्रॉइंग पहचान ली!",
     "Version {0}" to "वर्ज़न {0}",
@@ -142,6 +170,33 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Draw live" to "ലൈവ് ഡ്രോ",
+    "You {0} · {1} {2}" to "നിങ്ങൾ {0} · {1} {2}",
+    "Get ready" to "തയ്യാറാകൂ",
+    "Guess it!" to "കണ്ടുപിടിക്കൂ!",
+    "Waiting for {0} to join…" to "{0} ചേരാൻ കാത്തിരിക്കുന്നു…",
+    "We sent them an invite. Keep this open." to "അവർക്ക് ക്ഷണം അയച്ചു. ഇത് തുറന്നുവെക്കൂ.",
+    "{0} is picking a word…" to "{0} ഒരു വാക്ക് തിരഞ്ഞെടുക്കുന്നു…",
+    "Get ready to guess. Type as many guesses as you like." to "കണ്ടുപിടിക്കാൻ തയ്യാറാകൂ. എത്ര ഊഹം വേണമെങ്കിലും ടൈപ്പ് ചെയ്യാം.",
+    "This room is closed" to "ഈ റൂം അടച്ചു",
+    "{0} left, or the game ended." to "{0} പോയി, അല്ലെങ്കിൽ കളി കഴിഞ്ഞു.",
+    "{0} is drawing…" to "{0} വരയ്ക്കുന്നു…",
+    "You have 80 seconds. The faster they guess, the more you both score." to "80 സെക്കൻഡ് ഉണ്ട്. അവർ എത്ര വേഗം കണ്ടുപിടിക്കുന്നോ, രണ്ടുപേർക്കും അത്രയും പോയിന്റ്.",
+    "Time's up!" to "സമയം കഴിഞ്ഞു!",
+    "{0} got it in {1}s!" to "{0} {1} സെക്കൻഡിൽ കണ്ടുപിടിച്ചു!",
+    "You got it in {1}s!" to "നിങ്ങൾ {1} സെക്കൻഡിൽ കണ്ടുപിടിച്ചു!",
+    "Next: {0} draws" to "അടുത്തത്: {0} വരയ്ക്കും",
+    "Next: your turn to draw" to "അടുത്തത്: നിങ്ങൾ വരയ്ക്കൂ",
+    "{0}'s guesses show up here" to "{0}-ന്റെ ഊഹങ്ങൾ ഇവിടെ കാണാം",
+    "Type a guess below. Keep trying until you get it." to "താഴെ ഊഹം ടൈപ്പ് ചെയ്യൂ. ശരിയാകുന്നതുവരെ ശ്രമിക്കൂ.",
+    "✓ got it!" to "✓ ശരി!",
+    "Type your guess" to "നിങ്ങളുടെ ഊഹം",
+    "Send guess" to "ഊഹം അയയ്ക്കൂ",
+    "{0} wants to draw live with you" to "{0} നിങ്ങളോടൊപ്പം ലൈവ് ഡ്രോ ചെയ്യാൻ ആഗ്രഹിക്കുന്നു",
+    "One draws, the other guesses as fast as they can. Then you swap." to "ഒരാൾ വരയ്ക്കും, മറ്റേയാൾ എത്രയും വേഗം കണ്ടുപിടിക്കും. പിന്നെ ഊഴം മാറും.",
+    "Join" to "ചേരുക",
+    "wants to draw live now" to "ഇപ്പോൾ ലൈവ് ഡ്രോ ചെയ്യണം",
+    "Draw live now" to "ഇപ്പോൾ ലൈവ് ഡ്രോ",
     "Dark" to "ഡാർക്ക്",
     "{0} waiting for you" to "{0} നിങ്ങളെ കാത്തിരിക്കുന്നു",
     "Draw & Guess" to "വരച്ച് കണ്ടുപിടി",
@@ -255,6 +310,7 @@ val ML_MORE: Map<String, String> = mapOf(
 )
 
 val TEMPLATES_ML_MORE: List<Pair<String, String>> = listOf(
+    "{0} wants to draw live with you ✏️" to "{0} നിങ്ങളോടൊപ്പം ലൈവ് ഡ്രോ ചെയ്യാൻ ആഗ്രഹിക്കുന്നു ✏️",
     "{0} drew something for you ✏️" to "{0} നിങ്ങൾക്കായി ഒന്ന് വരച്ചു ✏️",
     "{0} guessed your drawing!" to "{0} നിങ്ങളുടെ ചിത്രം കണ്ടുപിടിച്ചു!",
     "Version {0}" to "പതിപ്പ് {0}",
