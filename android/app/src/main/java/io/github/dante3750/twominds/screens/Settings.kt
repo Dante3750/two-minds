@@ -147,7 +147,7 @@ private fun RowShell(icon: String?, title: String, sub: String?, raw: Boolean, l
 
 @Composable
 fun SetRow(icon: String?, title: String, sub: String? = null, raw: Boolean = false, last: Boolean = false, onClick: (() -> Unit)? = null) =
-    RowShell(icon, title, sub, raw, last, onClick) { if (onClick != null) Icon("chev", 16.dp, pal.muted) }
+    RowShell(icon, title, sub, raw, last, onClick) { if (onClick != null) Icon("next", 18.dp, pal.muted) }
 
 @Composable
 fun ToggleRow(icon: String?, title: String, sub: String?, on: Boolean, last: Boolean = false, onChange: (Boolean) -> Unit) =

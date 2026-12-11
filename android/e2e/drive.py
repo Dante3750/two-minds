@@ -60,10 +60,10 @@ def tap_scroll(label, tries=5):
         if n is not None and visible(n): x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
         scroll()
     raise RuntimeError(f'not found after scrolling: {label}')
-def tap_clear(label, tries=8):
+def tap_clear(label, tries=8, exact=True):
     """like tap_scroll, but keeps clear of the floating tab bar at the bottom"""
     for _ in range(tries):
-        n = find(label)
+        n = find(label, exact)
         if n is not None:
             a = list(map(int, re.findall(r'\d+', n.get('bounds'))))
             if a[1] > 200 and a[3] < 1850: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
@@ -242,7 +242,7 @@ try:
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
 
     # block Rohan from his profile, see him in Blocked players, unblock
-    tap('Friends'); time.sleep(2); tap('Rohan'); time.sleep(2)
+    tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
     tap_clear('Block'); time.sleep(1.2); shot('53_block_sheet')
     tap('Yes, block'); time.sleep(1)
     check('block: confirmed', wait('Rohan is blocked', 6) is not None)
@@ -258,7 +258,7 @@ try:
 
     # report (without blocking) from a profile
     rpc(tb, 'friend_request', p_who='@' + me_a['username']); rpc(ta := token('ananya@e2e.dev'), 'friend_respond', p_other=rpc(tb, 'my_profile')['id'], p_accept=True)
-    tap('Friends'); time.sleep(2); tap('Rohan'); time.sleep(2)
+    tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
     tap_clear('Report'); time.sleep(1.2)
     tap('Cheating'); tap('Also block Rohan'); shot('55_report_sheet')
     tap('Send report'); time.sleep(1)

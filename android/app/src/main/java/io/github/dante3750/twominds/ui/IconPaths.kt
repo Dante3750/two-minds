@@ -72,6 +72,7 @@ val ICON_PATHS: Map<String, List<Pair<String, Boolean>>> = mapOf(
     "bell" to listOf(Pair("M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z", false), Pair("M10 20a2 2 0 0 0 4 0", false)),
     "flagx" to listOf(Pair("M5 21V4h11l-2 4 2 4H5", false)),
     "news" to listOf(Pair("M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z", false), Pair("M17 9h3v9a2 2 0 0 1-4 0", false), Pair("M7.5 9h6M7.5 12.5h6M7.5 16h4", false)),
+    "next" to listOf(Pair("m9.5 5.5 6.5 6.5-6.5 6.5", false)),
     "gear" to listOf(Pair("M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z", false), Pair("M9.0 12.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0z", false)),
     "lock" to listOf(Pair("M6.5 11h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-7A1.5 1.5 0 0 1 6.5 11z", false), Pair("M8 11V7.5a4 4 0 0 1 8 0V11", false)),
     "info" to listOf(Pair("M3.0 12.0a9.0 9.0 0 1 0 18.0 0a9.0 9.0 0 1 0 -18.0 0z", false), Pair("M12 16.5v-5M12 7.8v.2", false)),
