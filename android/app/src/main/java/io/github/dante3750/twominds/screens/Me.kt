@@ -136,7 +136,16 @@ fun Seg(label: String, opts: List<Pair<String, Boolean>>, onPick: (Int) -> Unit)
 fun PlayerScreen(id: String) {
     val s = LocalApp.current; val p = pal
     var o by remember { mutableStateOf<org.json.JSONObject?>(null) }; var h by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
-    LaunchedEffect(id) { try { o = s.game.profileOf(id); if (id != s.me) h = s.game.h2h(id) } catch (e: Exception) { s.toast(e.message ?: "") } }
+    var rel by remember { mutableStateOf("none") }          // none · friends · sent · incoming
+    LaunchedEffect(id) {
+        try {
+            o = s.game.profileOf(id)
+            if (id != s.me) {
+                h = s.game.h2h(id)
+                rel = s.game.friends().find { it.card.id == id }?.let { f -> if (f.accepted) "friends" else if (f.incoming) "incoming" else "sent" } ?: "none"
+            }
+        } catch (e: Exception) { s.toast(e.message ?: "") }
+    }
     val x = o
     Page {
         TopBar()
@@ -156,8 +165,16 @@ fun PlayerScreen(id: String) {
                 Row { Txt("$w", size = 28.sp, color = p.good, display = true); Txt(" – ", size = 28.sp, display = true); Txt("$l", size = 28.sp, color = p.bad, display = true); if (d > 0) Txt(" – $d", size = 28.sp, display = true) }
             } }
         }
-        if (id != s.me) Btn("Add friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
-            s.launch { val r = s.game.friendRequest(c.username); s.toast(when (r) { "already" -> "Already friends"; "accepted" -> "You are friends now!"; "blocked" -> BLOCKED_MSG; else -> "Request sent" }) }
+        if (id != s.me) when (rel) {
+            "friends" -> Btn("Friends", Modifier.fillMaxWidth(), kind = "ghost", icon = "check") { s.toast("You're friends") }
+            "sent" -> Btn("Request sent", Modifier.fillMaxWidth(), kind = "ghost", icon = "hourglass") { s.toast("Waiting for them to accept") }
+            else -> Btn(if (rel == "incoming") "Accept request" else "Add friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
+                s.launch {
+                    val r = s.game.friendRequest(c.username)
+                    rel = when (r) { "accepted", "already" -> "friends"; "sent", "pending" -> "sent"; else -> rel }
+                    s.toast(when (r) { "already" -> "Already friends"; "accepted" -> "You are friends now!"; "blocked" -> BLOCKED_MSG; else -> "Request sent" })
+                }
+            }
         }
         SectionHead("Badges · ${badges.size}")
         BadgeGrid(BADGES.filter { it.id in badges }, badges)
