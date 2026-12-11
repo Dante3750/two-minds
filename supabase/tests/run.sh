@@ -10,6 +10,7 @@ echo "migrations applied"
 psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f seed.sql
 # translations are matched to questions, so apply them again now that the question bank is loaded
 psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f migrations/0014_question_lang_data.sql
+psql -qX -v ON_ERROR_STOP=1 -d twominds_test -f migrations/0016_facts_data.sql
 python3 tests/test_game.py
 python3 tests/test_import.py
 python3 tests/test_couple.py
@@ -22,3 +23,4 @@ python3 tests/test_push.py
 python3 tests/test_rematch.py
 python3 tests/test_names.py
 python3 tests/test_lang.py
+python3 tests/test_lifeline.py

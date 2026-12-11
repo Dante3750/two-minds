@@ -151,6 +151,13 @@ class Game(val api: Api) {
     suspend fun report(match: String, round: Int, reason: String) { api.rpc("report_question", args("p_match" to match, "p_round" to round, "p_reason" to reason)) }
 
     // ---------------------------------------------------------------- app health and safety
+    /** the 50-50: positions (0..3) of the two wrong answers to hide */
+    suspend fun fifty(match: String, round: Int): List<Int> {
+        val o = api.rpc("use_fifty", args("p_match" to match, "p_round" to round)) as JSONObject
+        val a = o.getJSONArray("hide"); return (0 until a.length()).map { a.getInt(it) }
+    }
+    /** a one-line fact about the round just answered, in my language (null when there isn't one) */
+    suspend fun fact(match: String, round: Int): String? = (api.rpc("round_fact", args("p_match" to match, "p_round" to round)) as? String)?.takeIf { it.isNotBlank() }
     suspend fun setLang(lang: String) { api.rpc("set_lang", args("p_lang" to lang)) }
     suspend fun config(): AppConfig = AppConfig.from(api.rpc("get_config") as? JSONObject)
     suspend fun sendFeedback(kind: String, body: String) {

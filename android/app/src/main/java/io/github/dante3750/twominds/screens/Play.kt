@@ -69,6 +69,9 @@ fun PlayScreen(match: Match) {
     var answering by remember { mutableStateOf(false) }
     var gain by remember { mutableIntStateOf(0) }; var gainKey by remember { mutableIntStateOf(0) }
     var inRow by remember { mutableIntStateOf(0) }
+    var fiftyUsed by remember { mutableStateOf(false) }          // one 50-50 per match
+    var hidden by remember { mutableStateOf(emptySet<Int>()) }   // the two answers it hid this round
+    var fact by remember { mutableStateOf<String?>(null) }        // "did you know", after answering
     val scope = rememberCoroutineScope()
 
     // leaving: back once warns, twice quits (the server counts unanswered rounds as no answer)
@@ -81,7 +84,7 @@ fun PlayScreen(match: Match) {
     LaunchedEffect(Unit) { if (opp.id != null) try { val (w, l, d) = s.game.h2h(opp.id); rec = if (w + l + d == 0) "First match" else if (w > l) "You lead $w–$l" else if (l > w) "${opp.name} leads $l–$w" else "Level at $w–$l" } catch (_: Exception) { } }
 
     suspend fun loadRound(r: Int) {
-        pick = null; ans = null; oppAnswered = false; answering = false; showOptions = false; started = 0L
+        pick = null; ans = null; oppAnswered = false; answering = false; showOptions = false; started = 0L; hidden = emptySet(); fact = null
         var data: Round? = null
         repeat(3) { if (data == null) try { data = s.game.round(match.id, r) } catch (e: Exception) { if (it == 2) s.toast(e.message ?: "") else delay(800) } }
         val d = data ?: return
@@ -104,7 +107,14 @@ fun PlayScreen(match: Match) {
         myScore = a.total; oppScore += a.opp?.points ?: 0
         if (right && a.you.points > 0) { gain = a.you.points; gainKey++; inRow++ } else inRow = 0
         log.add(a.you.points to a.opp?.points)
-        scope.launch { delay(1900); if (round >= ROUNDS - 1) finish() else loadRound(round + 1) }
+        scope.launch {
+            // a fact about the question, when we have one, gets a little longer on screen
+            val t0 = System.currentTimeMillis()
+            val f = try { s.game.fact(match.id, round) } catch (_: Exception) { null }
+            fact = f
+            delay(maxOf(0L, (if (f != null) 3800L else 1900L) - (System.currentTimeMillis() - t0)))
+            if (round >= ROUNDS - 1) finish() else loadRound(round + 1)
+        }
     }
 
     fun submit(option: Int) {
@@ -204,6 +214,24 @@ fun PlayScreen(match: Match) {
                     Box(Modifier.align(Alignment.TopCenter).graphicsLayer { rotationZ = -3f }.size(86.dp, 22.dp).background(color.copy(alpha = 0.55f)))
                     if (q?.isNew == true) HandTxt("new this week!", Modifier.align(Alignment.TopEnd).padding(end = 6.dp).graphicsLayer { rotationZ = 4f }, 18.sp, p.goldText)
                 }
+                // the 50-50: once a match, while the clock runs
+                if (!fiftyUsed && phase == "question" && showOptions && pick == null) {
+                    val sh = RoundedCornerShape(999.dp)
+                    Row(Modifier.padding(top = 12.dp).press(label = "50-50") {
+                        fiftyUsed = true; val r = round
+                        scope.launch { try { val h = s.game.fifty(match.id, r); if (round == r) { hidden = h.toSet(); Sfx.play("tap") } } catch (e: Exception) { s.toast(e.message ?: "") } }
+                    }.clip(sh).background(p.s1).border(2.dp, p.outline, sh).padding(horizontal = 14.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SerifTxt("50:50", size = 16.sp, heavy = true, raw = true); HandTxt("once a match", size = 16.sp, color = p.muted)
+                    }
+                }
+                // did you know: after answering
+                val fa by animateFloatAsState(if (fact != null && phase == "reveal") 1f else 0f, tween(250), label = "fact")
+                if (fact != null && phase == "reveal") Row(Modifier.padding(top = 12.dp).alpha(fa).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.gold.copy(alpha = 0.12f))
+                    .border(OUTLINE, p.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon("bulb", 18.dp, p.goldText, 2.2f)
+                    Column { HandTxt("did you know?", size = 17.sp, color = p.goldText); Txt(fact ?: "", size = 13.5.sp, color = p.ink, raw = true, lineHeight = 19.sp) }
+                }
             }
             val oa by animateFloatAsState(if (showOptions) 1f else 0f, tween(300), label = "o")
             Column(Modifier.fillMaxWidth().alpha(oa).graphicsLayer { translationY = (1 - oa) * 30f }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,12 +239,12 @@ fun PlayScreen(match: Match) {
                     val a = ans; val isRight = a != null && a.right == i; val isMine = pick == i; val wrongMine = a != null && isMine && !isRight
                     val oppHere = a?.opp?.option == i
                     val bg = when { isRight -> p.goodBg; wrongMine -> p.badBg; isMine -> p.s3; else -> p.s1 }
-                    val dim = a != null && !isRight && !isMine && !oppHere
+                    val dim = (a != null && !isRight && !isMine && !oppHere) || (a == null && i in hidden)
                     val shake by animateFloatAsState(if (wrongMine) 1f else 0f, keyframes { durationMillis = 400; 0f at 0; 1f at 80; -1f at 160; 1f at 240; -1f at 320; 0f at 400 }, label = "shake")
                     val pop by animateFloatAsState(if (isRight) 1f else 0f, spring(dampingRatio = 0.35f), label = "pop")
                     val shape = RoundedCornerShape(16.dp)
                     PressBox(Modifier.testTag("opt$i").fillMaxWidth().graphicsLayer { translationX = shake * 10f; scaleX = 1f + pop * 0.03f; scaleY = 1f + pop * 0.03f }.alpha(if (dim) 0.45f else 1f),
-                        o, phase == "question" && pick == null && showOptions, LIP, shape, p.outline, { submit(i) }) {
+                        o, phase == "question" && pick == null && showOptions && i !in hidden, LIP, shape, p.outline, { submit(i) }) {
                         Box(Modifier.heightIn(min = 58.dp).clip(shape).background(bg).border(2.dp, p.outline, shape).padding(horizontal = 44.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center) {
                             Txt(o, raw = true, size = 16.5.sp, weight = FontWeight.Medium, color = p.ink, align = TextAlign.Center)

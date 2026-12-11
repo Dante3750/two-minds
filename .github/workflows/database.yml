@@ -35,4 +35,5 @@ jobs:
           echo "loading the question bank"
           psql "$DB" -v ON_ERROR_STOP=1 -q -f supabase/seed.sql
           psql "$DB" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0014_question_lang_data.sql   # translations match loaded questions
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0016_facts_data.sql
           psql "$DB" -tAc "select 'topics: ' || count(*) from public.topics; select 'questions: ' || count(*) from public.questions;" | tee -a "$GITHUB_STEP_SUMMARY"
