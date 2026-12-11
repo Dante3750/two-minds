@@ -78,6 +78,8 @@ class AppState(ctx: Context) {
     var updateDismissed by mutableStateOf(false)
     /** couldn't reach the server while loading (shows the offline screen instead of a broken one) */
     var offline by mutableStateOf(false)
+    /** bumps when friend news arrives, so the Friends screen reloads at once */
+    var friendsVersion by mutableStateOf(0)
     var showWhatsNew by mutableStateOf(false)
     private val seenInvites = HashSet<String>()
     val me get() = api.userId
@@ -117,7 +119,13 @@ class AppState(ctx: Context) {
     suspend fun refreshTopics() { try { topics = game.topics(); counts = game.counts() } catch (_: Exception) { } }
     suspend fun refreshInbox() {
         try {
-            val ib = game.inbox(); inbox = ib; Alerts.markSeen(app, ib)
+            val ib = game.inbox(); inbox = ib
+            // friend news while the app is open: say it on screen and refresh the friends list right away
+            val (asked, accepted) = Alerts.friendNews(app, ib)
+            accepted.firstOrNull()?.let { toast("${it.name} accepted your friend request 🎉") }
+                ?: asked.firstOrNull()?.let { toast("${it.name} sent you a friend request") }
+            if (asked.isNotEmpty() || accepted.isNotEmpty()) friendsVersion++
+            Alerts.markSeen(app, ib)
             ib.invites.firstOrNull { it.id !in seenInvites }?.let { seenInvites.add(it.id); invite = it }
         } catch (_: Exception) { }
     }
@@ -144,7 +152,7 @@ class AppState(ctx: Context) {
 
     // inbox while the app is open (friend requests, live invites, challenge results)
     private var poller: Job? = null
-    fun startPolling() { poller?.cancel(); poller = scope.launch { while (isActive) { delay(15000); if (signedIn && profile != null) refreshInbox() } } }
+    fun startPolling() { poller?.cancel(); poller = scope.launch { while (isActive) { delay(8000); if (signedIn && profile != null) refreshInbox() } } }
     fun stopPolling() { poller?.cancel() }
 
     // a challenge link that arrived before sign-in
@@ -153,6 +161,7 @@ class AppState(ctx: Context) {
     var linkError by mutableStateOf<String?>(null)
     fun openLink(text: String?) {
         if (text == Alerts.COUPLE_LINK) { if (profile != null) go(Route.Couple) else pendingCouple = true; return }
+        if (text == Alerts.FRIENDS_LINK) { if (profile != null) resetTo(Route.Friends); return }
         if (text != null && text.startsWith(io.github.dante3750.twominds.data.LINK)) {
             launch {
                 try { if (api.signInFromLink(text)) onSignedIn() } catch (e: ApiException) { linkError = e.message }

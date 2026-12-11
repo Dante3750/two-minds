@@ -22,6 +22,7 @@ import androidx.work.WorkerParameters
 import io.github.dante3750.twominds.data.Api
 import io.github.dante3750.twominds.data.Game
 import io.github.dante3750.twominds.data.Inbox
+import io.github.dante3750.twominds.data.Card
 import io.github.dante3750.twominds.screens.challengeUrl
 import io.github.dante3750.twominds.ui.Lang
 import io.github.dante3750.twominds.ui.tr
@@ -35,6 +36,7 @@ import java.util.concurrent.TimeUnit
 object Alerts {
     private const val CHANNEL = "play"
     const val COUPLE_LINK = "twominds://couple"
+    const val FRIENDS_LINK = "twominds://friends"
     @Volatile var foreground = false
     /** notification types the person can switch off one by one (Settings) */
     val TYPES = listOf("challenges", "results", "friends", "partner", "streak")
@@ -69,9 +71,18 @@ object Alerts {
     /** Everything in this inbox counts as seen (the person is looking at the app). */
     fun markSeen(ctx: Context, ib: Inbox) {
         val keys = ib.challenges.map { "c:" + it.id } + ib.results.map { "r:" + it.match } + ib.notes.map { "n:" + it.id } +
+            ib.requestFrom.map { "q:" + it.id } + ib.accepted.map { "a:" + it.id } +
             (if (ib.partnerWaiting) listOf("w:" + java.time.LocalDate.now()) else emptyList())
         val p = seen(ctx); val old = p.getStringSet("keys", emptySet())!!
         p.edit().putStringSet("keys", (old + keys).toList().takeLast(300).toSet()).putInt("requests", ib.requests).apply()
+    }
+
+    /** Friend requests and accepts not seen yet (empty on the very first check, so old news isn't replayed). */
+    fun friendNews(ctx: Context, ib: Inbox): Pair<List<Card>, List<Card>> {
+        val p = seen(ctx)
+        if (!p.contains("keys")) return emptyList<Card>() to emptyList()
+        val old = p.getStringSet("keys", emptySet())!!
+        return ib.requestFrom.filter { "q:" + it.id !in old } to ib.accepted.filter { "a:" + it.id !in old }
     }
 
     /** Posts notifications for what's new since last time; returns how many. */
@@ -99,8 +110,13 @@ object Alerts {
         if (ib.partnerWaiting && "w:" + java.time.LocalDate.now() !in old && wants(ctx, "partner")) {
             post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK); n++
         }
-        if (ib.requests > p.getInt("requests", 0) && wants(ctx, "friends")) {
-            post(ctx, 7, "New friend request", "Someone wants to play with you on Two Minds", null); n++
+        if (wants(ctx, "friends")) {
+            val (asked, accepted) = friendNews(ctx, ib)
+            for (c in asked) { post(ctx, ("q" + c.id).hashCode(), "${c.name} sent you a friend request", "Tap to accept and play", FRIENDS_LINK); n++ }
+            for (c in accepted) { post(ctx, ("a" + c.id).hashCode(), "${c.name} accepted your friend request 🎉", "Challenge them now", FRIENDS_LINK); n++ }
+            if (ib.requestFrom.isEmpty() && ib.requests > p.getInt("requests", 0)) {      // older server: no names
+                post(ctx, 7, "New friend request", "Someone wants to play with you on Two Minds", FRIENDS_LINK); n++
+            }
         }
         markSeen(ctx, ib)
         return n

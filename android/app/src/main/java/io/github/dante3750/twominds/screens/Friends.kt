@@ -31,10 +31,10 @@ fun FriendsScreen() {
     var board by remember { mutableStateOf<List<BoardRow>>(emptyList()) }
     var who by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(tick) {
+    LaunchedEffect(tick, s.friendsVersion) {
         while (isActive) {
             try { list = s.game.friends(); board = s.game.weekly("friends"); s.refreshInbox() } catch (e: Exception) { if (list == null) list = emptyList() }
-            delay(20000)
+            delay(6000)      // requests and accepts show up within a few seconds
         }
     }
     val code = prof.code.uppercase().let { if (it.length == 6) it.substring(0, 3) + " " + it.substring(3) else it }

@@ -30,7 +30,8 @@ data class Count(val total: Int, val fresh: Int, val new: Int)
 data class ChallengeResult(val match: String, val topic: String, val myScore: Int, val player: Card, val score: Int)
 data class InboxNote(val id: Long, val from: Card, val body: String)
 data class Inbox(val requests: Int, val invites: List<Match>, val challenges: List<Match>, val results: List<ChallengeResult>,
-                 val notes: List<InboxNote> = emptyList(), val partnerWaiting: Boolean = false)
+                 val notes: List<InboxNote> = emptyList(), val partnerWaiting: Boolean = false,
+                 val requestFrom: List<Card> = emptyList(), val accepted: List<Card> = emptyList())
 data class Prompt(val q: String, val options: List<String>)
 data class Reveal(val mySelf: List<Int>, val myGuess: List<Int>, val theirSelf: List<Int>, val theirGuess: List<Int>)
 data class CoupleDay(val prompts: List<Prompt>, val answered: Boolean, val partnerAnswered: Boolean, val reveal: Reveal?)
@@ -110,7 +111,8 @@ class Game(val api: Api) {
         return Inbox(o.optInt("requests"), o.optJSONArray("invites").list { match(it) }, o.optJSONArray("challenges").list { match(it) },
             o.optJSONArray("results").list { ChallengeResult(it.getString("match"), it.optString("topic"), it.optInt("my_score"), card(it.getJSONObject("player")), it.optInt("score")) },
             o.optJSONArray("notes").list { InboxNote(it.optLong("id"), card(it.getJSONObject("from")), it.optString("body")) },
-            o.optBoolean("partner_waiting"))
+            o.optBoolean("partner_waiting"),
+            o.optJSONArray("request_from").list { card(it) }, o.optJSONArray("accepted").list { card(it) })
     }
 
     // ---------- couple

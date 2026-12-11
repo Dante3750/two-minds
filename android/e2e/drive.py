@@ -257,7 +257,13 @@ try:
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
 
     # report (without blocking) from a profile
-    rpc(tb, 'friend_request', p_who='@' + me_a['username']); rpc(ta := token('ananya@e2e.dev'), 'friend_respond', p_other=rpc(tb, 'my_profile')['id'], p_accept=True)
+    # she adds him again from the app; when he accepts she's told and the list updates by itself
+    tap('Friends'); time.sleep(2)
+    tap('add-who'); type_('rival_rohan'); hide_keyboard(); tap('Add')
+    check('friends: request sent', wait('Request sent', 6) is not None)
+    rpc(tb, 'friend_respond', p_other=me_a['id'], p_accept=True)
+    check('friends: told when Rohan accepts', wait('accepted your friend request', 20, exact=False) is not None); shot('55a_accepted')
+    check('friends: list updates by itself', wait('Lv 1 · @rival_rohan', 10, exact=False) is not None or wait('@rival_rohan', 5, exact=False) is not None)
     tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
     tap('Report'); time.sleep(1.2)
     tap('Cheating'); tap('Also block Rohan'); shot('55_report_sheet')
