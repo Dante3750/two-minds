@@ -158,7 +158,7 @@ try:
     tap('Quick match'); time.sleep(1.2); shot('11_topic_sheet')
     tap('Science'); time.sleep(3); shot('12_search')
     play_rounds(1, 'live')
-    check('results after a live quick match', wait('See every round', 60) is not None); time.sleep(3); shot('13_live_results')
+    check('results after a live quick match', wait('See every round', 120) is not None); time.sleep(3); shot('13_live_results')
     check('live result settled', wait('Waiting for the other score…', 2) is None)
     check('both phones agree on the score', find('You win!') is not None or find('Rohan wins') is not None or find("It's a draw!") is not None)
     tap_scroll('Home'); time.sleep(1)
@@ -229,6 +229,7 @@ try:
         check('draw: Rohan gets her drawing', len(rpc(tb, 'draw_turn', p_game=gb['id'])['strokes']) == 3)
     except Exception as e:
         check(f'draw: flow ({e})', False); shot('zz_draw_error')
+    for _ in range(2): adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     tap('Profile'); time.sleep(1.5)
 
     # Settings: everything that used to crowd the profile

@@ -65,9 +65,9 @@ private fun DrawScope.paint(strokes: List<Stroke>, upTo: Int = Int.MAX_VALUE) {
 }
 
 private fun statusOf(c: DrawCard) = when {
-    c.myTurn && c.iDraw -> "Your turn to draw"
+    c.myTurn && c.state == "pick" -> "Your turn to draw"
     c.myTurn -> "Guess {0}'s drawing"
-    c.iDraw -> "Waiting for {0} to draw"
+    c.state == "pick" -> "Waiting for {0} to draw"
     else -> "Waiting for {0} to guess"
 }
 
