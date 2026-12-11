@@ -105,7 +105,7 @@ fun FriendsScreen() {
                     Row(Modifier.press(label = f.card.name) { s.go(Route.Player(f.card.id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box { Avatar(f.card.name, f.card.color, 40.dp, f.card.frame); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CircleShape).background(p.good).border(2.dp, p.s1, CircleShape)) }
                         Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("Lv ${overallLevel(f.card.xp).lv} · ${if (online(f)) "online now" else "@" + f.card.username}", lines = 1) }
-                        Icon("chev", 18.dp, p.muted)
+                        Icon("next", 18.dp, p.muted)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn("Live", Modifier.weight(1f), icon = "zap", color = p.good.copy(alpha = 0.16f), height = 42.dp) { s.sheet = { TopicPicker("Play live with ${f.card.name} on…") { s.startLive(it, f.card.id) } } }

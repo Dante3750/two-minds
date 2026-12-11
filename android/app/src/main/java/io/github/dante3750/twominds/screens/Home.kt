@@ -108,7 +108,7 @@ fun HomeScreen() {
                     if (note != null) { Txt("Note from ${note.from.name}", weight = FontWeight.Bold); Small(note.body, lines = 2) }
                     else { Txt("Your turn ❤️", weight = FontWeight.Bold); Small("Your partner answered today's 3 questions about you two") }
                 }
-                Icon("chev", 18.dp, p.muted)
+                Icon("next", 18.dp, p.muted)
             }
         }
 

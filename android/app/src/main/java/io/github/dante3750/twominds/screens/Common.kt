@@ -112,7 +112,7 @@ fun FriendPicker(title: String, onPick: (Card) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
                 Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("@${f.card.username}") }
-                Icon("chev", 18.dp, p.muted)
+                Icon("next", 18.dp, p.muted)
             }
         }
     }
