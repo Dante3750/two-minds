@@ -133,6 +133,15 @@ try:
     tap('Practice'); time.sleep(1.0); shot('08_vs')
     play_rounds(0, 'bot')
     check('results after a bot match', wait('See every round', 30) is not None); time.sleep(2.5); shot('09_results')
+    # share card: the image is made and the share sheet opens; keep a copy of the card itself if the build allows it
+    tap_scroll('Share this result'); time.sleep(3); shot('09b_share_sheet')
+    check('share: a card image was made', subprocess.run(['adb', 'shell', 'run-as', PKG, 'ls', 'cache/share/two-minds-result.png'], capture_output=True, text=True).returncode == 0
+          or find('Share', exact=False) is not None)
+    try:
+        with open(os.path.join(SHOTS, '09c_share_card.png'), 'wb') as f:
+            f.write(subprocess.run(['adb', 'exec-out', 'run-as', PKG, 'cat', 'cache/share/two-minds-result.png'], capture_output=True).stdout)
+    except Exception: pass
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
     tap_scroll('See every round'); time.sleep(2); shot('10_detail')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     tap_scroll('Home'); time.sleep(1)

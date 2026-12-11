@@ -150,8 +150,14 @@ fun ResultsScreen(id: String) {
                     else -> s.startChallenge(x.topic)
                 }
             }
-            if (oppScore != null && res != "p" && res != null) Btn("Share this result", Modifier.fillMaxWidth(), icon = "share") {
-                share(ctx, when (res) { "w" -> "I beat $oppName ${mine.score}–$oppScore at ${t.name} on Two Minds!"; "l" -> "$oppName beat me $oppScore–${mine.score} at ${t.name} on Two Minds. Rematch soon."; else -> "$oppName and I drew ${mine.score}–$oppScore at ${t.name} on Two Minds." })
+            if (oppScore != null && res != "p" && res != null) {
+                // an image of the result in the app's notebook style, with a link (the challenge itself, or the app on Google Play)
+                val wa = remember { ShareCard.hasWhatsApp(ctx) }
+                Btn(if (wa) "Share on WhatsApp" else "Share this result", Modifier.fillMaxWidth(), kind = if (wa) "green" else "plain", icon = if (wa) "chat" else "share") {
+                    val myCard = s.profile?.card
+                    ShareCard.share(ctx, ShareCard.Side(myCard?.name ?: "Me", myCard?.color ?: "#E4572E", mine.score), ShareCard.Side(oppName, oppColor, oppScore),
+                        t.name, t.color, if (res == "w" || res == "l") res else "d", if (x.mode == "challenge") challengeUrl(x.id) else ShareCard.PLAY, whatsapp = wa)
+                }
             }
             if (opp != null && partnerId == opp.card.id) Btn("Send ${opp.card.name} a note", Modifier.fillMaxWidth(), icon = "heart") {
                 s.sheet = {
