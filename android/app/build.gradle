@@ -19,7 +19,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode env('VERSION_CODE', '100').toInteger()
-        versionName env('VERSION_NAME', '2.0')
+        versionName env('VERSION_NAME', '2.1')
         // public project address and key (safe to ship; the database rules decide what they can do)
         buildConfigField 'String', 'SUPABASE_URL', "\"${env('SUPABASE_URL', props.getProperty('url', ''))}\""
         // only the automated emulator test talks to a local http server; real builds are https-only
