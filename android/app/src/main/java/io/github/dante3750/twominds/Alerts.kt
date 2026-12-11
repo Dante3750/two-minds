@@ -142,8 +142,8 @@ object Alerts {
         when (kind) {
             "friend_request" -> post(ctx, ("q" + key).hashCode(), "$name sent you a friend request", "Tap to accept and play", FRIENDS_LINK)
             "friend_accepted" -> post(ctx, ("a" + key).hashCode(), "$name accepted your friend request 🎉", "Challenge them now", FRIENDS_LINK)
-            "live_invite" -> post(ctx, ("l" + key).hashCode(), "$name wants to play live now ⚡", "Open Two Minds to join", null)
-            "challenge" -> post(ctx, ("c" + key).hashCode(), "$name challenged you", "$topic: can you beat their score?", d["match"]?.let { challengeUrl(it) })
+            "live_invite" -> post(ctx, ("l" + key).hashCode(), if (d["rematch"] == "1") "$name wants a rematch! ⚔️" else "$name wants to play live now ⚡", "Open Two Minds to join", null)
+            "challenge" -> post(ctx, ("c" + key).hashCode(), if (d["rematch"] == "1") "$name wants a rematch! ⚔️" else "$name challenged you", "$topic: can you beat their score?", d["match"]?.let { challengeUrl(it) })
             "result" -> {
                 val sc = d["score"]?.toIntOrNull() ?: 0; val mine = d["my"]?.toIntOrNull() ?: 0
                 val verdict = when { sc > mine -> "beat you"; sc < mine -> "lost to you"; else -> "tied with you" }

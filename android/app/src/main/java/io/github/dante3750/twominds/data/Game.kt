@@ -83,8 +83,8 @@ class Game(val api: Api) {
     suspend fun friendRespond(id: String, accept: Boolean) { api.rpc("friend_respond", args("p_other" to id, "p_accept" to accept)) }
     suspend fun friendRemove(id: String) { api.rpc("friend_remove", args("p_other" to id)) }
 
-    suspend fun startMatch(mode: String, topic: String, opponent: String? = null, bot: Int = 1, timeMs: Int = 10000) =
-        match(api.rpc("start_match", args("p_mode" to mode, "p_topic" to topic, "p_opponent" to opponent, "p_bot_level" to bot, "p_time_ms" to timeMs, "p_rematch" to null)) as JSONObject)
+    suspend fun startMatch(mode: String, topic: String, opponent: String? = null, bot: Int = 1, timeMs: Int = 10000, rematch: String? = null) =
+        match(api.rpc("start_match", args("p_mode" to mode, "p_topic" to topic, "p_opponent" to opponent, "p_bot_level" to bot, "p_time_ms" to timeMs, "p_rematch" to rematch)) as JSONObject)
     suspend fun join(id: String) = match(api.rpc("join_match", args("p_match" to id)) as JSONObject)
     suspend fun leave(id: String) { api.rpc("leave_match", args("p_match" to id)) }
     suspend fun get(id: String) = match(api.rpc("get_match", args("p_match" to id)) as JSONObject)

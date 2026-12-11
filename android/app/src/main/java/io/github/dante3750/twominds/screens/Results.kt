@@ -136,12 +136,17 @@ fun ResultsScreen(id: String) {
                     }
                 }
             }
-            if (x.mode != "daily") Btn(when { x.mode == "live" -> "Rematch"; x.mode == "challenge" && !isHost -> "Challenge back"; else -> "Play again" }, Modifier.fillMaxWidth(), kind = "cta", icon = "repeat") {
+            // rematch the real person you just played (live, or a quick-match stranger); they're told it's a rematch
+            val canRematch = opp != null && (x.mode == "live" || x.mode == "quick")
+            if (canRematch) Btn("Rematch ${opp!!.card.name}", Modifier.fillMaxWidth(), kind = "cta", icon = "swords") {
+                s.startLive(x.topic, opp.card.id, rematch = x.id)
+            }
+            if (x.mode != "daily" && x.mode != "live") Btn(when { x.mode == "challenge" && !isHost -> "Challenge back"; x.mode == "quick" -> "New opponent"; else -> "Play again" },
+                Modifier.fillMaxWidth(), kind = if (canRematch) "plain" else "cta", icon = "repeat") {
                 when {
                     x.mode == "bot" -> s.startBot(x.topic)
                     x.mode == "quick" || x.mode == "replay" -> s.startQuick(x.topic)
-                    x.mode == "live" && opp != null -> s.startLive(x.topic, opp.card.id)
-                    x.mode == "challenge" && !isHost && opp != null -> s.startChallenge(x.topic, opp.card.id)
+                    x.mode == "challenge" && !isHost && opp != null -> s.startChallenge(x.topic, opp.card.id, rematch = x.id)
                     else -> s.startChallenge(x.topic)
                 }
             }

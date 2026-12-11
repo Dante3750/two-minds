@@ -153,13 +153,13 @@ fun GameBackground(color: Color) {
 
 // ---------------------------------------------------------------- starting matches
 fun AppState.startBot(topic: String) = launch { val m = game.startMatch("bot", topic, bot = bot, timeMs = timeMs); Sfx.play("vs"); go(Route.Play(m)) }
-fun AppState.startChallenge(topic: String, friend: String? = null) = launch { val m = game.startMatch("challenge", topic, opponent = friend, timeMs = timeMs); Sfx.play("vs"); go(Route.Play(m)) }
+fun AppState.startChallenge(topic: String, friend: String? = null, rematch: String? = null) = launch { val m = game.startMatch("challenge", topic, opponent = friend, timeMs = timeMs, rematch = rematch); Sfx.play("vs"); go(Route.Play(m)) }
 fun AppState.startDaily() = launch {
     val m = game.startMatch("daily", "daily", timeMs = 10000)
     if (m.practice) toast("Today's score is already in. This one is practice")
     Sfx.play("vs"); go(Route.Play(m))
 }
-fun AppState.startLive(topic: String, friend: String) = launch { val m = game.startMatch("live", topic, opponent = friend, timeMs = timeMs); go(Route.Lobby(m)) }
+fun AppState.startLive(topic: String, friend: String, rematch: String? = null) = launch { val m = game.startMatch("live", topic, opponent = friend, timeMs = timeMs, rematch = rematch); go(Route.Lobby(m)) }
 fun AppState.startQuick(topic: String) = go(Route.Search(topic))
 
 @Composable
