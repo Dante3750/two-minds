@@ -16,3 +16,4 @@ python3 tests/test_account.py
 python3 tests/test_replay.py
 python3 tests/test_safety.py
 python3 tests/test_friend_news.py
+python3 tests/test_push.py

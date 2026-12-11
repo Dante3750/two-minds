@@ -122,6 +122,40 @@ object Alerts {
         return n
     }
 
+    /** set by the open app: a push that arrives while you're looking at the app refreshes it instead of buzzing */
+    @Volatile var onPushInApp: (() -> Unit)? = null
+
+    /**
+     * An instant notification from the server (see supabase/functions/push). The server only says what happened;
+     * the words are made here, so they follow the phone's language, and your switches and quiet hours apply.
+     */
+    fun fromPush(ctx: Context, d: Map<String, String>) {
+        Lang.init(ctx)
+        val kind = d["kind"] ?: return
+        val key = d["key"]
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite" -> "challenges"; "result" -> "results"; else -> "partner" }
+        val p = seen(ctx)
+        if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
+        if (foreground) { onPushInApp?.invoke(); return }
+        if (!enabled(ctx) || !wants(ctx, type) || quietNow(ctx)) return                  // quiet hours: the 15-minute check shows it after 8am
+        val name = d["name"] ?: "A friend"; val topic = topicName(d["topic"] ?: "")
+        when (kind) {
+            "friend_request" -> post(ctx, ("q" + key).hashCode(), "$name sent you a friend request", "Tap to accept and play", FRIENDS_LINK)
+            "friend_accepted" -> post(ctx, ("a" + key).hashCode(), "$name accepted your friend request 🎉", "Challenge them now", FRIENDS_LINK)
+            "live_invite" -> post(ctx, ("l" + key).hashCode(), "$name wants to play live now ⚡", "Open Two Minds to join", null)
+            "challenge" -> post(ctx, ("c" + key).hashCode(), "$name challenged you", "$topic: can you beat their score?", d["match"]?.let { challengeUrl(it) })
+            "result" -> {
+                val sc = d["score"]?.toIntOrNull() ?: 0; val mine = d["my"]?.toIntOrNull() ?: 0
+                val verdict = when { sc > mine -> "beat you"; sc < mine -> "lost to you"; else -> "tied with you" }
+                post(ctx, ("r" + key).hashCode(), "$name $verdict", "$topic: $sc vs your $mine", null)
+            }
+            "note" -> post(ctx, ("n" + key).hashCode(), "💌 $name", d["body"] ?: "", COUPLE_LINK)
+            "partner_answered" -> post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK)
+            else -> return
+        }
+        if (key != null) { val old = p.getStringSet("keys", emptySet())!!; p.edit().putStringSet("keys", (old + key).toList().takeLast(300).toSet()).apply() }
+    }
+
     /** an evening nudge when a streak is about to end: once a day, 7–10pm, only if there's a streak to keep */
     suspend fun streakReminder(ctx: Context, game: Game) {
         if (!wants(ctx, "streak") || quietNow(ctx)) return

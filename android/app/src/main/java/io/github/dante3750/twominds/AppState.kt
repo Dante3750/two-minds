@@ -138,6 +138,10 @@ class AppState(ctx: Context) {
         coroutineScope { launch { refreshProfile() }; launch { refreshTopics() }; launch { refreshInbox() } }
         ready = true
         checkWhatsNew()
+        if (profile != null) {
+            Push.register(app)
+            Alerts.onPushInApp = { scope.launch { refreshInbox() } }
+        }
     }
     fun retry() { offline = false; ready = false; loadAll() }
 
@@ -149,7 +153,10 @@ class AppState(ctx: Context) {
         if (prof.played > 0) showWhatsNew = true
     }
     fun onSignedIn() { signedIn = true; ready = false; resetTo(Route.Home); prefs.edit().putString("whats_new", WHATS_NEW_ID).apply(); loadAll() }
-    fun signOut() { api.signOut(); profile = null; signedIn = false; resetTo(Route.Home) }
+    fun signOut() {
+        profile = null; signedIn = false; resetTo(Route.Home)
+        scope.launch { Push.forget(app, api); api.signOut() }      // this phone stops getting that account's notifications
+    }
 
     // inbox while the app is open (friend requests, live invites, challenge results)
     private var poller: Job? = null

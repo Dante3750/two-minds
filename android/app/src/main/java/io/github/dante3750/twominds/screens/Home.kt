@@ -129,7 +129,8 @@ private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: Str
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Column(modifier.press(label = title, onClick = onClick).clip(shape)
         .background(p.s1).border(OUTLINE, p.outline, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.Text(if (icon == "news") "📰" else "☀️", fontSize = 26.sp)
+        Box(Modifier.size(40.dp).clip(CircleShape).background(p.s1).background(color.copy(alpha = 0.3f)).border(2.dp, p.outline, CircleShape),
+            contentAlignment = Alignment.Center) { Icon(icon, 20.dp, p.ink, 2.1f) }
         Column {
             Txt(title, size = 15.sp, weight = FontWeight.Bold, lines = 1)
             Txt(sub, size = 12.sp, color = p.muted, lines = 1)
@@ -155,7 +156,7 @@ private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) 
     Column(Modifier.width(62.dp).press(label = label, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(56.dp, 59.dp)) {
             Box(Modifier.align(Alignment.BottomCenter).size(56.dp).clip(CircleShape).background(p.outline))
-            Box(Modifier.align(Alignment.TopCenter).size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.28f)).background(p.s1.copy(alpha = 0.55f))
+            Box(Modifier.align(Alignment.TopCenter).size(56.dp).clip(CircleShape).background(p.s1).background(color.copy(alpha = if (p.dark) 0.35f else 0.26f))
                 .border(2.dp, p.outline, CircleShape), contentAlignment = Alignment.Center) { Icon(icon, color = p.ink, stroke = 2.1f) }
         }
         Txt(label, size = 11.5.sp, weight = FontWeight.Medium, color = p.ink2, lines = 1)

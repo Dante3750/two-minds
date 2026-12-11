@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "405986175756",
+    "project_id": "plenary-ellipse-517318-q6",
+    "storage_bucket": "plenary-ellipse-517318-q6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:405986175756:android:fe18508e3233733d267729",
+        "android_client_info": {
+          "package_name": "io.github.dante3750.twominds"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "405986175756-pn9ao2thrt3sh57dgpthlbgsmsflblfv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjm5Kq8EI-BGLKccDj_jc_OtOnoqI1oTM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "405986175756-pn9ao2thrt3sh57dgpthlbgsmsflblfv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

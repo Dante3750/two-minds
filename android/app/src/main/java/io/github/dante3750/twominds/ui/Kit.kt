@@ -150,7 +150,10 @@ fun Btn(
             else {
                 if (icon != null) { Icon(icon, 19.dp, fg, 2.2f); Spacer(Modifier.width(10.dp)) }
                 Column(horizontalAlignment = if (sub != null) Alignment.Start else Alignment.CenterHorizontally) {
-                    Txt(title, size = if (kind == "cta") 16.5.sp else 15.sp, weight = FontWeight.Bold, color = fg, lines = 1)
+                    // long translations wrap to two smaller lines instead of being cut off
+                    val long = tr(title).length > 16
+                    Txt(title, size = if (long) 13.5.sp else if (kind == "cta") 16.5.sp else 15.sp, weight = FontWeight.Bold, color = fg, lines = 2, align = TextAlign.Center,
+                        lineHeight = if (long) 17.sp else TextUnit.Unspecified)
                     if (sub != null) Txt(sub, size = 12.sp, color = fg.copy(alpha = 0.72f), lines = 1)
                 }
             }

@@ -54,7 +54,7 @@ val HI_MORE: Map<String, String> = mapOf(
     "Update now" to "अभी अपडेट करें", "Update available" to "अपडेट उपलब्ध है", "New features and fixes" to "नए फ़ीचर और सुधार",
     "Quick match is resting for a bit. Try a practice match!" to "क्विक मैच थोड़ी देर आराम कर रहा है। प्रैक्टिस मैच खेलिए!",
     "One match today keeps it going" to "आज एक मैच खेलें और स्ट्रीक बचाएँ",
-    "Tap to accept and play" to "स्वीकार करें और खेलें", "Challenge them now" to "अभी उन्हें चैलेंज करें",
+    "Tap to accept and play" to "स्वीकार करें और खेलें", "Open Two Minds to join" to "जुड़ने के लिए Two Minds खोलें", "Challenge them now" to "अभी उन्हें चैलेंज करें",
 )
 
 val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
@@ -68,6 +68,7 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
     "Keep your {0}-day streak 🔥" to "अपनी {0} दिन की स्ट्रीक बचाएँ 🔥",
     "{0} accepted your friend request 🎉" to "{0} ने आपकी फ़्रेंड रिक्वेस्ट स्वीकार कर ली 🎉",
     "{0} sent you a friend request" to "{0} ने आपको फ़्रेंड रिक्वेस्ट भेजी",
+    "{0} wants to play live now ⚡" to "{0} अभी लाइव खेलना चाहते हैं ⚡",
 )
 
 val ML_MORE: Map<String, String> = mapOf(
@@ -115,7 +116,7 @@ val ML_MORE: Map<String, String> = mapOf(
     "Update now" to "ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക", "Update available" to "അപ്ഡേറ്റ് ലഭ്യമാണ്", "New features and fixes" to "പുതിയ ഫീച്ചറുകളും തിരുത്തലുകളും",
     "Quick match is resting for a bit. Try a practice match!" to "ക്വിക്ക് മാച്ച് കുറച്ച് നേരം വിശ്രമത്തിലാണ്. ഒരു പ്രാക്ടീസ് മാച്ച് കളിക്കൂ!",
     "One match today keeps it going" to "ഇന്ന് ഒരു മാച്ച് കളിച്ചാൽ സ്ട്രീക്ക് തുടരും",
-    "Tap to accept and play" to "സ്വീകരിച്ച് കളിക്കാൻ ടാപ്പ് ചെയ്യുക", "Challenge them now" to "ഇപ്പോൾ അവരെ ചലഞ്ച് ചെയ്യൂ",
+    "Tap to accept and play" to "സ്വീകരിച്ച് കളിക്കാൻ ടാപ്പ് ചെയ്യുക", "Open Two Minds to join" to "ചേരാൻ Two Minds തുറക്കൂ", "Challenge them now" to "ഇപ്പോൾ അവരെ ചലഞ്ച് ചെയ്യൂ",
 )
 
 val TEMPLATES_ML_MORE: List<Pair<String, String>> = listOf(
@@ -129,4 +130,5 @@ val TEMPLATES_ML_MORE: List<Pair<String, String>> = listOf(
     "Keep your {0}-day streak 🔥" to "നിങ്ങളുടെ {0} ദിവസത്തെ സ്ട്രീക്ക് നിലനിർത്തൂ 🔥",
     "{0} accepted your friend request 🎉" to "{0} നിങ്ങളുടെ ഫ്രണ്ട് റിക്വസ്റ്റ് സ്വീകരിച്ചു 🎉",
     "{0} sent you a friend request" to "{0} നിങ്ങൾക്ക് ഫ്രണ്ട് റിക്വസ്റ്റ് അയച്ചു",
+    "{0} wants to play live now ⚡" to "{0} ഇപ്പോൾ ലൈവ് കളിക്കാൻ ആഗ്രഹിക്കുന്നു ⚡",
 )
