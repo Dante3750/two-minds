@@ -208,7 +208,7 @@ try:
         gb = rpc(tb, 'draw_open', p_friend=me_a['id']); ob = rpc(tb, 'draw_offer', p_game=gb['id'])
         circle = [v for k in range(0, 361, 15) for v in (500 + int(300 * __import__('math').cos(k / 57.3)), 500 + int(300 * __import__('math').sin(k / 57.3)))]
         rpc(tb, 'draw_send', p_game=gb['id'], p_word=ob[0]['id'], p_strokes=[{'c': '#E4572E', 'w': 16, 'p': circle}, {'c': '#1F1B16', 'w': 7, 'p': [380, 420, 380, 430]}])
-        tap('Home'); time.sleep(1.5)
+        tap('Play'); time.sleep(1.5)
         tap_clear('Draw & Guess'); time.sleep(2)
         check('draw: the drawing waits for her', wait("Guess Rohan's drawing", 10) is not None); shot('57_draw_list')
         tap_clear('Rohan'); time.sleep(4); shot('58_draw_guess')
