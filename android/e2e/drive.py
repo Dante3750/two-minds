@@ -241,7 +241,7 @@ try:
 
     # the whole app in Hindi (language lives in Settings now)
     tap('Settings'); time.sleep(1.5); tap_clear('हिन्दी'); time.sleep(1.5)
-    check('hindi: settings switch language', wait('जवाब का समय', 8) is not None); shot('30_hi_settings')
+    check('hindi: settings switch language', wait('सेटिंग्स', 8) is not None); shot('30_hi_settings')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.2); shot('31_hi_profile')
     tap('खेलें'); time.sleep(2)
     check('hindi: home in Hindi', wait('विरोधी ढूँढें', 8) is not None); shot('32_hi_home'); scroll(); shot('33_hi_home_scrolled')
@@ -258,7 +258,7 @@ try:
 
     # and Malayalam
     tap_clear('മലയാളം'); time.sleep(1.5)
-    check('malayalam: settings switch language', wait('ഉത്തരം നൽകാനുള്ള സമയം', 8) is not None); shot('40_ml_settings')
+    check('malayalam: settings switch language', wait('സെറ്റിംഗ്സ്', 8) is not None); shot('40_ml_settings')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.2)
     tap('കളിക്കാം'); time.sleep(2)
     check('malayalam: home in Malayalam', wait('എതിരാളിയെ കണ്ടെത്തുക', 8) is not None); shot('41_ml_home')
