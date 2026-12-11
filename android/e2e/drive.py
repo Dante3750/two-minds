@@ -111,8 +111,9 @@ def play_rounds(pick=0, tag='bot'):
         if n is None: raise RuntimeError(f'round {r + 1} never showed options')
         time.sleep(1.4)                                   # options fade in after the question
         if r == 0: shot(f'{tag}_round1')
-        if r == 1 and tag == 'bot' and find('50-50') is not None:      # the lifeline: hides two wrong answers
-            tap('50-50', 5); time.sleep(1.2); shot('bot_fifty')
+        ff = find('50-50') if r == 1 and tag == 'bot' else None
+        if ff is not None:                                 # the lifeline: hides two wrong answers
+            x, y = center(ff); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(1.0); shot('bot_fifty')
             ns = nodes(); pts = [center(n) for n in (find(f'opt{i}', ns=ns) for i in range(4)) if n is not None]
             for x, y in pts: adb('shell', 'input', 'tap', str(x), str(y))   # hidden ones ignore the tap; the first live one answers
         else: tap(f'opt{pick}', 5)
