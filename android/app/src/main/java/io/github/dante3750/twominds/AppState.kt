@@ -31,6 +31,7 @@ sealed class Route {
     data class DrawGame(val id: String) : Route()
     data class LiveDraw(val id: String) : Route()
     data object League : Route()
+    data object Inbox : Route()
     val isTab get() = this is Home || this is Topics || this is Friends || this is Me
 }
 
@@ -82,6 +83,11 @@ class AppState(ctx: Context) {
     var invite by mutableStateOf<Match?>(null)
     /** a friend asking to draw live together */
     var roomInvite by mutableStateOf<io.github.dante3750.twominds.data.RoomInvite?>(null)
+    /** drawing games where it's my move, and live-draw invites: part of the inbox */
+    var drawTurns by mutableStateOf<List<io.github.dante3750.twominds.data.DrawCard>>(emptyList())
+    var roomInvites by mutableStateOf<List<io.github.dante3750.twominds.data.RoomInvite>>(emptyList())
+    /** inbox items removed with Undo still pending, kept off screen meanwhile */
+    val inboxHidden = mutableStateListOf<String>()
     private val seenRooms = mutableSetOf<String>()
     /** server-side switches: minimum version, notice banner, features turned off */
     var config by mutableStateOf(AppConfig())
@@ -119,6 +125,23 @@ class AppState(ctx: Context) {
         return false
     }
 
+    // "Removed · Undo": the change is only sent after a few seconds, so Undo really undoes it
+    data class UndoBar(val text: String, val undo: () -> Unit)
+    var undoBar by mutableStateOf<UndoBar?>(null)
+    private var undoJob: Job? = null
+    private var undoCommit: (suspend () -> Unit)? = null
+    fun withUndo(text: String, onUndo: () -> Unit, commit: suspend () -> Unit) {
+        // a new removal sends the previous one right away
+        undoJob?.cancel(); undoCommit?.let { prev -> scope.launch { try { prev() } catch (_: Exception) { } } }
+        undoCommit = commit
+        undoBar = UndoBar(text) { undoJob?.cancel(); undoCommit = null; undoBar = null; onUndo() }
+        undoJob = scope.launch {
+            delay(4500)
+            val c = undoCommit; undoCommit = null; undoBar = null
+            if (c != null) try { c() } catch (e: Exception) { toast(e.message ?: "Something went wrong"); onUndo() }
+        }
+    }
+
     // toasts
     var toastText by mutableStateOf<String?>(null)
     private var toastJob: Job? = null
@@ -142,7 +165,11 @@ class AppState(ctx: Context) {
             if (asked.isNotEmpty() || accepted.isNotEmpty()) friendsVersion++
             Alerts.markSeen(app, ib)
             ib.invites.firstOrNull { it.id !in seenInvites }?.let { seenInvites.add(it.id); invite = it }
-            if (on("draw")) try { game.roomInvites().firstOrNull { it.id !in seenRooms }?.let { seenRooms.add(it.id); roomInvite = it } } catch (_: Exception) { }
+            if (on("draw")) try {
+                val ri = game.roomInvites(); roomInvites = ri
+                ri.firstOrNull { it.id !in seenRooms }?.let { seenRooms.add(it.id); roomInvite = it }
+                drawTurns = game.drawList().filter { it.myTurn }
+            } catch (_: Exception) { }
         } catch (_: Exception) { }
     }
 

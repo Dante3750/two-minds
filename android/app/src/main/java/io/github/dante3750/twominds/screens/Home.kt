@@ -33,8 +33,6 @@ const val RESTING = "Quick match is resting for a bit. Try a practice match!"
 @Composable
 fun HomeScreen() {
     val s = LocalApp.current; val p = pal; val prof = s.profile ?: return
-    var recent by remember { mutableStateOf<List<Match>>(emptyList()) }
-    LaunchedEffect(prof.played) { try { recent = s.game.history().take(3) } catch (_: Exception) { } }
     LaunchedEffect(Unit) { s.refreshInbox(); s.refreshProfile() }
 
     val lv = overallLevel(prof.card.xp); val tier = tierOf(prof.seasonPts)
@@ -55,13 +53,11 @@ fun HomeScreen() {
     val mine = prof.topics.entries.sortedByDescending { it.value.xp }.map { s.topic(it.key) }.filter { it.id != "mixed" }
     val row = (mine + s.playable.filter { it.id !in prof.topics }).distinctBy { it.id }.take(10)
 
-    // drawings (or live invites) waiting on me, shown as a count on the Draw button
-    var drawWaiting by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { drawWaiting = try { s.game.drawList().count { it.myTurn } + s.game.roomInvites().size } catch (_: Exception) { 0 } }
-    Page(tabs = true, onRefresh = { s.refreshProfile(); s.refreshInbox(); s.refreshTopics(); drawWaiting = s.game.drawList().count { it.myTurn } + s.game.roomInvites().size }) {
+    Page(tabs = true, onRefresh = { s.refreshProfile(); s.refreshInbox(); s.refreshTopics() }) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Logo() }
-            IconBtn("history", "Match history") { s.go(Route.History) }
+            val waiting = inboxItems(s).size
+            IconBtn("bell", "Inbox", badge = waiting > 0) { s.go(Route.Inbox) }
         }
         HomeBanners()
         if (prof.guest) Banner(null, "user", p.gold, "You're playing as a guest", "Add your email to keep your progress", "Keep") { s.go(Route.Settings) }
@@ -85,28 +81,11 @@ fun HomeScreen() {
             }
         }
 
-        s.inbox?.let { ib ->
-            ib.challenges.forEach { m ->
-                val h = m.player(m.host) ?: return@forEach
-                Banner(h.card, null, p.gold, "${h.card.name} challenged you", "${s.topic(m.topic).name} · ${h.score} to beat", "Play") { s.go(Route.Challenge(m.id)) }
-            }
-            ib.results.take(2).forEach { r ->
-                Banner(r.player, null, if (r.myScore > r.score) p.good else if (r.myScore < r.score) p.bad else p.gold, "${r.player.name} played your challenge",
-                    "${s.topic(r.topic).name} · you ${r.myScore}–${r.score}", "See") { s.go(Route.Results(r.match)) }
-            }
-            if (ib.requests > 0) Banner(null, "useradd", p.p2, "${ib.requests} friend request${if (ib.requests > 1) "s" else ""}", "Tap to answer", "Open") { s.go(Route.Friends) }
-        }
+        // what needs me right now (the full list is behind the bell)
+        InboxPreview(3)
 
         Box(Modifier.appear(2)) { Hero(onQuick = { if (s.on("quick")) s.sheet = { TopicPicker("Quick match on…") { s.startQuick(it) } } else s.toast(RESTING) },
             onAny = { if (s.on("quick")) s.startQuick("mixed") else s.toast(RESTING) }) }
-
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            if (s.on("live")) Way("zap", "Live", Color(0xFF00BA7C)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
-            Way("send", "Challenge", Color(0xFF1D9BF0)) { s.sheet = { TopicPicker("Challenge on…") { t -> s.sheet = { ChallengeChoice(t) } } } }
-            Way("bot", "Practice", Color(0xFF7856FF)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
-            if (s.on("draw")) Way("pen", "Draw", Color(0xFFE8A200), drawWaiting) { s.go(Route.Draw) }
-            if (s.on("couple")) Way("heart", "Couple", Color(0xFFF91880)) { s.go(Route.Couple) }
-        }
 
         // today: what's fresh
         Row(Modifier.fillMaxWidth().appear(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -116,36 +95,16 @@ fun HomeScreen() {
             if (s.on("daily")) TodayCard(Modifier.weight(1f), "sun", Color(0xFFE8A200), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
         }
 
-        // couple nudges: an unread love note, or your partner already answered today's questions
-        val ib = s.inbox
-        val note = ib?.notes?.firstOrNull()
-        if (note != null || ib?.partnerWaiting == true) {
-            val shape = RoundedCornerShape(20.dp); val pink = p.p1
-            Row(Modifier.fillMaxWidth().press(label = "Open couple corner") { s.go(Route.Couple) }.clip(shape).background(p.s1)
-                .border(OUTLINE, p.line2, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(if (note != null) "heart" else "sun", 26.dp, pink)
-                Column(Modifier.weight(1f)) {
-                    if (note != null) { Txt("Note from ${note.from.name}", weight = FontWeight.Bold); Small(note.body, lines = 2) }
-                    else { Txt("Your turn ❤️", weight = FontWeight.Bold); Small("Your partner answered today's 3 questions about you two") }
-                }
-                Icon("next", 18.dp, p.muted)
-            }
-        }
-
         SectionHead(if (mine.isNotEmpty()) "Your topics" else "Popular topics", "All ${s.playable.size}") { s.go(Route.Topics) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { t -> TopicTile(t, Modifier.width(118.dp)) { s.go(Route.TopicPage(t.id)) } }
         }
 
-        if (recent.isNotEmpty()) {
-            SectionHead("Recent matches", "See all") { s.go(Route.History) }
-            recent.forEach { m -> MatchRow(m) { s.go(Route.Detail(m.id)) } }
-        }
     }
 }
 
 @Composable
-private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: String, sub: String, onClick: () -> Unit) {
+internal fun TodayCard(modifier: Modifier, icon: String, color: Color, title: String, sub: String, onClick: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Column(modifier.press(label = title, onClick = onClick).clip(shape)
         .background(p.s1).border(OUTLINE, p.line2, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -171,7 +130,7 @@ private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: 
 }
 
 @Composable
-private fun Way(icon: String, label: String, color: Color, count: Int = 0, onClick: () -> Unit) {
+internal fun Way(icon: String, label: String, color: Color, count: Int = 0, onClick: () -> Unit) {
     val p = pal
     Column(Modifier.width(62.dp).press(label = label, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(56.dp)) {

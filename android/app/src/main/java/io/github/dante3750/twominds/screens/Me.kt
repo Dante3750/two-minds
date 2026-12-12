@@ -135,11 +135,13 @@ fun PlayerScreen(id: String) {
     val s = LocalApp.current; val p = pal
     var o by remember { mutableStateOf<org.json.JSONObject?>(null) }; var h by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
     var rel by remember { mutableStateOf("none") }          // none · friends · sent · incoming
+    var muted by remember { mutableStateOf(false) }
     LaunchedEffect(id) {
         try {
             o = s.game.profileOf(id)
             if (id != s.me) {
                 h = s.game.h2h(id)
+                muted = try { s.game.myMutes().any { it.id == id } } catch (_: Exception) { false }
                 rel = s.game.friends().find { it.card.id == id }?.let { f -> if (f.accepted) "friends" else if (f.incoming) "incoming" else "sent" } ?: "none"
             }
         } catch (e: Exception) { s.toast(e.message ?: "") }
@@ -181,6 +183,10 @@ fun PlayerScreen(id: String) {
         BadgeGrid(BADGES.filter { it.id in badges }, badges)
         if (id != s.me) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Btn("Report", Modifier.weight(1f), kind = "ghost", icon = "flagx") { s.sheet = { ReportSheet(c) } }
+            // mute: no invites, challenges or notifications from them, but you stay friends
+            Btn(if (muted) "Unmute" else "Mute", Modifier.weight(1f), kind = "ghost", icon = "bell") {
+                s.launch { s.game.mute(id, !muted); muted = !muted; s.toast(if (muted) tr("Muted {0}: no invites or notifications from them").replace("{0}", c.name) else tr("Unmuted {0}").replace("{0}", c.name)) }
+            }
             Btn("Block", Modifier.weight(1f), kind = "danger", icon = "block") { s.sheet = { BlockSheet(c) } }
         }
     }
@@ -214,7 +220,12 @@ fun DetailScreen(id: String) {
         val (m, rounds) = x; val t = s.topic(m.topic)
         val opp = m.players.firstOrNull { it.card.id != s.me && (m.mode != "challenge" || it.card.id == m.host) }
         val oppName = opp?.card?.name ?: m.bot?.name
-        TopBar("Every round", "${t.name} · ${m.createdAt.take(10)}")
+        TopBar("Every round", "${t.name} · ${m.createdAt.take(10)}", right = {
+            IconBtn("close", "Hide from history") {
+                s.back()
+                s.withUndo(tr("Match hidden from your history"), onUndo = { s.go(Route.Detail(id)) }) { s.game.hideMatch(id) }
+            }
+        })
         rounds.forEach { r ->
             val mine = r.picks[s.me]; val theirs = if (opp != null) r.picks[opp.card.id] else r.bot
             CardBox(pad = 14.dp) {

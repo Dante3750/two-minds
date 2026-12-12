@@ -320,9 +320,24 @@ private fun LangSheet() {
 fun BlockedScreen() {
     val s = LocalApp.current
     var list by remember { mutableStateOf<List<Card>?>(null) }
-    LaunchedEffect(Unit) { list = try { s.game.blocks() } catch (e: Exception) { s.toast(e.message ?: ""); emptyList() } }
+    var mutes by remember { mutableStateOf<List<Card>>(emptyList()) }
+    LaunchedEffect(Unit) { list = try { s.game.blocks() } catch (e: Exception) { s.toast(e.message ?: ""); emptyList() }; mutes = try { s.game.myMutes() } catch (_: Exception) { emptyList() } }
     Page {
-        TopBar("Blocked players")
+        TopBar("Blocked and muted")
+        if (mutes.isNotEmpty()) {
+            SectionHead("Muted")
+            Small("Still friends, but no invites, challenges or notifications from them.")
+            mutes.forEach { c ->
+                CardBox {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Avatar(c.name, c.color, 40.dp, c.frame)
+                        Column(Modifier.weight(1f)) { Txt(c.name, weight = FontWeight.Bold, lines = 1, raw = true); Small("@${c.username}") }
+                        Btn("Unmute", height = 40.dp) { s.launch { s.game.mute(c.id, false); mutes = mutes - c; s.toast(tr("Unmuted {0}").replace("{0}", c.name)) } }
+                    }
+                }
+            }
+            SectionHead("Blocked")
+        }
         val l = list
         when {
             l == null -> Skeleton()

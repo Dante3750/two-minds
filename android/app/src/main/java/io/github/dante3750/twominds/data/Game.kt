@@ -24,6 +24,7 @@ data class Profile(
     val bestScore: Int, val streakCur: Int, val streakBest: Int, val streakDay: String?, val seasonPts: Int, val badges: List<String>,
     val isAdmin: Boolean, val weekPoints: Int, val weekGames: Int, val topics: Map<String, TopicStat>,
     val guest: Boolean = false, val freezeReady: Boolean = true, val freezeUsed: String? = null, val invited: Boolean = false, val createdAt: String = "",
+    val notesOff: Boolean = false,
 )
 data class Friend(val card: Card, val accepted: Boolean, val incoming: Boolean, val week: Int, val lastSeen: String)
 data class Topic(val id: String, val name: String, val icon: String, val color: String, val category: String)
@@ -111,6 +112,7 @@ class Game(val api: Api) {
             o.optBoolean("is_admin"), o.optJSONObject("week")?.optInt("points") ?: 0, o.optJSONObject("week")?.optInt("games") ?: 0,
             t.keys().asSequence().associateWith { k -> t.getJSONObject(k).let { TopicStat(it.optInt("xp"), it.optInt("played"), it.optInt("won"), it.optInt("best")) } },
             o.optBoolean("guest"), o.optBoolean("freeze_ready", true), o.str("freeze_used"), !o.isNull("invited_by") && o.has("invited_by"), o.optString("created_at"),
+            o.optBoolean("notes_off"),
         )
     }
     suspend fun friends(): List<Friend> = (api.rpc("friends_list") as? JSONArray).list { Friend(card(it), it.optString("status") == "accepted", it.optBoolean("incoming"), it.optInt("week"), it.optString("last_seen")) }
@@ -246,6 +248,13 @@ class Game(val api: Api) {
     }
     suspend fun block(user: String) { api.rpc("block_player", args("p_user" to user)) }
     suspend fun unblock(user: String) { api.rpc("unblock_player", args("p_user" to user)) }
+    // saying no
+    suspend fun mute(user: String, on: Boolean) { api.rpc("mute_player", args("p_user" to user, "p_on" to on)) }
+    suspend fun myMutes(): List<Card> = (api.rpc("my_mutes") as? JSONArray).list { card(it) }
+    suspend fun declineChallenge(match: String) { api.rpc("decline_challenge", args("p_match" to match)) }
+    suspend fun hideMatch(match: String, hide: Boolean = true) { api.rpc("hide_match", args("p_match" to match, "p_hide" to hide)) }
+    suspend fun deleteNote(id: Long) { api.rpc("delete_note", args("p_id" to id)) }
+    suspend fun setNotesOff(off: Boolean) { api.rpc("set_notes_off", args("p_off" to off)) }
     suspend fun blocks(): List<Card> = (api.rpc("my_blocks") as? JSONArray).list { card(it) }
     suspend fun reportPlayer(user: String, reason: String, note: String?, match: String?, alsoBlock: Boolean) {
         api.rpc("report_player", args("p_user" to user, "p_reason" to reason, "p_note" to note, "p_match" to match, "p_block" to alsoBlock))

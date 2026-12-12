@@ -270,11 +270,20 @@ private fun Notes(c: Couple, partner: Card, set: (Couple) -> Unit) {
             IconBtn("send", "Send note") { send(text) }
         }
         if (c.notes.isEmpty()) Small("No notes yet. Say something nice!")
-        c.notes.take(12).forEach { n ->
+        val gone = remember { mutableStateListOf<Long>() }
+        c.notes.filter { it.id !in gone }.take(12).forEach { n ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (n.mine) Arrangement.End else Arrangement.Start) {
                 val shape = RoundedCornerShape(18.dp)
-                Txt(n.body, Modifier.widthIn(max = 280.dp).clip(shape).background(if (n.mine) pal.p1.copy(alpha = 0.22f) else p.bg).padding(horizontal = 14.dp, vertical = 9.dp), 14.sp)
+                // tap a note to delete it (with Undo)
+                Txt(n.body, Modifier.widthIn(max = 280.dp).press(label = "Delete note") {
+                    gone.add(n.id); s.withUndo(tr("Note deleted"), onUndo = { gone.remove(n.id) }) { s.game.deleteNote(n.id) }
+                }.clip(shape).background(if (n.mine) pal.p1.copy(alpha = 0.22f) else p.bg).padding(horizontal = 14.dp, vertical = 9.dp), 14.sp, raw = true)
             }
+        }
+        if (c.notes.isNotEmpty()) Small("Tap a note to delete it.")
+        val off = s.profile?.notesOff == true
+        ToggleRow("bell", "Pause notes", if (off) tr("{0} can't send you notes right now").replace("{0}", partner.name) else "Turn this on to stop notes for a while", off, last = true) { v ->
+            s.launch { s.game.setNotesOff(v); s.refreshProfile() }
         }
     }
 }

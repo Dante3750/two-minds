@@ -75,6 +75,7 @@ fun App(s: AppState) {
                     RoomInvitePopup()
                 }
             }
+            UndoHost(s)
             SheetHost(s)
             ToastHost(s)
         }
@@ -107,6 +108,7 @@ private fun Screen(r: Route) = when (r) {
     is Route.DrawGame -> DrawGameScreen(r.id)
     is Route.LiveDraw -> LiveDrawScreen(r.id)
     Route.League -> LeagueScreen()
+    Route.Inbox -> InboxScreen()
 }
 
 @Composable
@@ -130,8 +132,9 @@ fun Logo(big: Boolean = false) {
 @Composable
 private fun TabBar(s: AppState) {
     val p = pal
-    val items = listOf(Triple(Route.Home, "home", "Play"), Triple(Route.Topics, "grid", "Topics"), Triple(Route.Friends, "users", "Friends"), Triple(Route.Me, "user", "Profile"))
-    val note = s.inbox?.let { it.requests > 0 || it.challenges.isNotEmpty() } == true
+    // Home = what's happening now · Play = every game · Friends = people · Profile = you
+    val items = listOf(Triple(Route.Home, "home", "Home"), Triple(Route.Topics, "gamepad", "Play"), Triple(Route.Friends, "users", "Friends"), Triple(Route.Me, "user", "Profile"))
+    val note = (s.inbox?.requests ?: 0) > 0
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         // a flat bar across the bottom with a hairline on top, like X / Instagram
         Column(Modifier.fillMaxWidth().background(p.bg).windowInsetsPadding(WindowInsets.navigationBars)) {
@@ -146,6 +149,23 @@ private fun TabBar(s: AppState) {
                         }
                         if (route == Route.Friends && note) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 22.dp).size(9.dp).clip(CircleShape).background(p.gold))
                     }
+                }
+            }
+        }
+    }
+}
+
+/** the "Removed · Undo" bar, just above the tab bar */
+@Composable
+private fun UndoHost(s: AppState) {
+    val p = pal; val bar = s.undoBar
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), contentAlignment = Alignment.BottomCenter) {
+        AnimatedVisibility(bar != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut()) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 76.dp).widthIn(max = 560.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.ink)
+                .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Txt(bar?.text ?: "", Modifier.weight(1f), 14.sp, color = p.bg, raw = true, lines = 2)
+                Box(Modifier.press(label = "Undo") { bar?.undo?.invoke() }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Txt("Undo", size = 14.sp, weight = FontWeight.Bold, color = BLUE)
                 }
             }
         }

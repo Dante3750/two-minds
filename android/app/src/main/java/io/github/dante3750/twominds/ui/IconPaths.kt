@@ -15,6 +15,7 @@ val ICON_PATHS: Map<String, List<Pair<String, Boolean>>> = mapOf(
     "star" to listOf(Pair("m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z", false)),
     "starf" to listOf(Pair("m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z", true)),
     "bot" to listOf(Pair("M7.0 8.0h10.0a3.0 3.0 0 0 1 3.0 3.0v6.0a3.0 3.0 0 0 1 -3.0 3.0h-10.0a3.0 3.0 0 0 1 -3.0 -3.0v-6.0a3.0 3.0 0 0 1 3.0 -3.0z", false), Pair("M12 4v4M9 13v1M15 13v1M9.5 17h5", false), Pair("M11.0 3.5a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0z", false)),
+    "more" to listOf(Pair("M10.5 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0zM10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0zM10.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", true)),
     "snow" to listOf(Pair("M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5", false)),
     "bulb" to listOf(Pair("M9 18h6M10 21h4", false), Pair("M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z", false)),
     "puzzle" to listOf(Pair("M4 7h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V18h-3.5a2 2 0 1 0-4 0H4v-3.5a2 2 0 1 0 0-4z", false), Pair("M15 10.5h1.5a2 2 0 1 1 0 4H15", false)),

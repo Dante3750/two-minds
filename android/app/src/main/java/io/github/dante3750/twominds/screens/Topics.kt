@@ -32,15 +32,42 @@ fun TopicsScreen() {
     LaunchedEffect(Unit) { s.refreshTopics() }
     val shown = s.playable.filter { (cat == "all" || it.category == cat) && it.name.contains(q.trim(), true) }
     val fresh = s.counts.values.sumOf { it.new }
-    Page(tabs = true) {
-        H1("Topics")
-        if (fresh > 0) Small("$fresh new questions this week")
+    Page(tabs = true, onRefresh = { s.refreshTopics() }) {
+        H1("Play")
+        // quick ways to play a quiz
+        SectionHead("Quiz")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            if (s.on("live")) Way("zap", "Live", Color(0xFF00BA7C)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
+            Way("send", "Challenge", Color(0xFF1D9BF0)) { s.sheet = { TopicPicker("Challenge on…") { t -> s.sheet = { ChallengeChoice(t) } } } }
+            Way("bot", "Practice", Color(0xFF7856FF)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
+            if (s.on("daily")) Way("sun", "Daily", Color(0xFFE8A200)) { s.startDaily() }
+            Way("shuffle", "Any topic", Color(0xFFF4212E)) { if (s.on("quick")) s.startQuick("mixed") else s.toast(RESTING) }
+        }
+        // the other games
+        SectionHead("Games")
+        if (s.on("draw")) GameCard("pen", Color(0xFFE8A200), "Draw & Guess", "Draw it, they guess it, turn by turn or live", s.drawTurns.size + s.roomInvites.size) { s.go(Route.Draw) }
+        if (s.on("couple")) GameCard("heart", Color(0xFFF91880), "Couple corner", "Daily questions about each other, notes, games for two", 0) { s.go(Route.Couple) }
+        // every quiz topic
+        SectionHead(if (fresh > 0) tr("Topics · {0} new this week").replace("{0}", "$fresh") else "Topics")
         Field(q, { q = it }, "Search topics")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CATS.forEach { (id, n) -> Chip(n, active = cat == id) { cat = id } }
         }
         TopicGrid(shown) { s.go(Route.TopicPage(it.id)) }
         if (shown.isEmpty()) Small(if (s.topics.isEmpty()) "Loading topics…" else "No topic matches \"$q\"", Modifier.fillMaxWidth(), align = TextAlign.Center)
+    }
+}
+
+/** one game on the Play tab: icon, name, one line about it, and how many turns wait on me */
+@Composable
+fun GameCard(icon: String, color: Color, title: String, sub: String, count: Int, onClick: () -> Unit) {
+    val p = pal; val shape = RoundedCornerShape(16.dp)
+    Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(color.copy(alpha = if (p.dark) 0.18f else 0.12f)), contentAlignment = Alignment.Center) { Icon(icon, 22.dp, color, 2f) }
+        Column(Modifier.weight(1f)) { Txt(title, size = 16.sp, weight = FontWeight.Bold); Small(sub, lines = 2) }
+        if (count > 0) Box(Modifier.size(22.dp).clip(CircleShape).background(p.bad), contentAlignment = Alignment.Center) { Txt("$count", size = 11.sp, weight = FontWeight.Bold, color = Color.White, raw = true) }
+        Icon("next", 18.dp, p.muted)
     }
 }
 

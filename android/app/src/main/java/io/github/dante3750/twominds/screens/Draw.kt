@@ -87,12 +87,16 @@ fun DrawHomeScreen() {
     LaunchedEffect(Unit) { while (isActive) { invites = try { s.game.roomInvites() } catch (_: Exception) { invites }; delay(4000) } }
     Page(onRefresh = { games = s.game.drawList(); invites = s.game.roomInvites() }) {
         TopBar("Draw & Guess", "Draw it, they guess it, each in your own language")
-        invites.forEach { inv ->
+        invites.filter { "room:${it.id}" !in s.inboxHidden }.forEach { inv ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Avatar(inv.from.name, inv.from.color, 40.dp, inv.from.frame)
                     Column(Modifier.weight(1f)) { Txt(inv.from.name, weight = FontWeight.Bold, lines = 1); Small("wants to draw live now", color = p.goldText) }
                     Btn("Join", kind = "cta", height = 40.dp) { s.roomInvite = null; s.launch { val r = s.game.roomJoin(inv.id); s.go(Route.LiveDraw(r.id)) } }
+                    IconBtn("close", "Decline") {
+                        val k = "room:${inv.id}"; s.inboxHidden.add(k)
+                        s.withUndo(tr("Invite declined"), onUndo = { s.inboxHidden.remove(k) }) { s.game.roomDecline(inv.id); invites = s.game.roomInvites(); s.inboxHidden.remove(k) }
+                    }
                 }
             }
         }
@@ -100,7 +104,7 @@ fun DrawHomeScreen() {
         when {
             list == null -> Skeleton()
             list.isEmpty() -> Empty("pen", "Nothing drawn yet", "Pick a friend below. You draw one of three words, they guess it from the tiles. Get it right and you swap.")
-            else -> list.forEach { c ->
+            else -> list.filter { "draw:${it.id}" !in s.inboxHidden }.forEach { c ->
                 CardBox(pad = 12.dp, border = if (c.myTurn) p.gold else null) {
                     Row(Modifier.press(label = c.friend.name) { s.go(Route.DrawGame(c.id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Avatar(c.friend.name, c.friend.color, 40.dp, c.friend.frame)
@@ -109,7 +113,13 @@ fun DrawHomeScreen() {
                             Small(tr(statusOf(c)).replace("{0}", c.friend.name), lines = 1, color = if (c.myTurn) p.goldText else p.muted)
                         }
                         if (c.streak > 0) Row(verticalAlignment = Alignment.CenterVertically) { Icon("flame", 16.dp, p.bad); Txt("${c.streak}", weight = FontWeight.Bold, raw = true) }
-                        Icon("next", 18.dp, p.muted)
+                        // remove the game (for both of you), with Undo
+                        IconBtn("close", "Remove game") {
+                            val k = "draw:${c.id}"; s.inboxHidden.add(k)
+                            s.withUndo(tr("Game with {0} removed").replace("{0}", c.friend.name), onUndo = { s.inboxHidden.remove(k) }) {
+                                s.game.drawEnd(c.id); games = s.game.drawList(); s.refreshInbox(); s.inboxHidden.remove(k)
+                            }
+                        }
                     }
                     Btn("Draw live now", Modifier.fillMaxWidth(), icon = "zap", height = 40.dp) { s.launch { val r = s.game.roomInvite(c.friend.id); s.go(Route.LiveDraw(r.id)) } }
                 }

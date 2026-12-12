@@ -97,6 +97,7 @@ fun LiveDrawScreen(id: String) {
         TopBar(when (r.state) { "lobby" -> "Draw live"; "pick" -> if (r.iDraw) "Pick a word" else "Get ready"; "drawing" -> if (r.iDraw) tr("Draw: {0}").replace("{0}", r.word ?: "") else "Guess it!"; else -> "Draw live" },
             tr("You {0} · {1} {2}").replace("{0}", "${r.mePts}").replace("{1}", r.friend.name).replace("{2}", "${r.friendPts}"),
             right = {
+                if (r.state != "over") IconBtn("close", "Leave") { s.launch { s.game.roomLeave(id) }; s.back() }
                 if (r.state == "drawing") Box(Modifier.clip(RoundedCornerShape(999.dp)).background(if (secs <= 10) p.bad else p.ink).padding(horizontal = 12.dp, vertical = 6.dp)) {
                     Txt("${secs}s", size = 15.sp, weight = FontWeight.Bold, color = if (secs <= 10) Color.White else p.bg, raw = true)
                 }
