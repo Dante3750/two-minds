@@ -46,6 +46,8 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
+            // native crash symbols for Play (from libraries that ship .so files); the R8 mapping already rides inside the .aab
+            ndk { debugSymbolLevel 'SYMBOL_TABLE' }
         }
         debug { signingConfig signingConfigs.release }
     }

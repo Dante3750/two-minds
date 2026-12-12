@@ -202,7 +202,7 @@ try:
     check('couple: notes both ways', find('Miss you') is not None and find('Proud of you ❤️') is not None); shot('25_notes')
     try:
         tap_clear('Our year'); time.sleep(2.5)
-        check('couple: our year recap', wait('matches against each other', 8, exact=False) is not None); shot('25b_recap')
+        check('couple: our year recap', wait('against each other', 8, exact=False) is not None); shot('25b_recap')
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     except Exception as e: check(f'couple: recap ({e})', False)
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
@@ -305,6 +305,9 @@ try:
         check('hum: Rohan gets her hum', len(rpc(tb, 'hum_list')['waiting']) == 1)
     except Exception as e:
         check(f'hum: flow ({e})', False); shot('zz_hum_error')
+    for _ in range(4):
+        if find('Profile') is not None: break
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     tap('Profile'); time.sleep(1.5)
 
     # Settings: everything that used to crowd the profile

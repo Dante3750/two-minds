@@ -125,6 +125,7 @@ jobs:
           gradle --no-daemon --console=plain assembleRelease bundleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/two-minds-native.apk"
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/two-minds-play.aab"
+          cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/two-minds-mapping.txt" || true
       - name: Show what went wrong
         if: failure()
         run: |
@@ -144,6 +145,7 @@ jobs:
           files: |
             two-minds-native.apk
             two-minds-play.aab
+            two-minds-mapping.txt
           body: |
             **Two Minds 2.0: the native Android app** (Kotlin + Jetpack Compose), with accounts, friends and fresh questions.
 
