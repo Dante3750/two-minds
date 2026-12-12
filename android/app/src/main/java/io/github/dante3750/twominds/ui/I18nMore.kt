@@ -5,6 +5,9 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Played on 1 day" to "1 दिन खेले",
+    "Guessed" to "पहचाने गए",
+    "Got named" to "दूसरों ने पहचाने",
     "Overview" to "ओवरव्यू",
     "Badges" to "बैज",
     "Edit profile" to "प्रोफ़ाइल बदलें",
@@ -517,6 +520,9 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Played on 1 day" to "1 ദിവസം കളിച്ചു",
+    "Guessed" to "കണ്ടുപിടിച്ചത്",
+    "Got named" to "മറ്റുള്ളവർ കണ്ടുപിടിച്ചത്",
     "Overview" to "അവലോകനം",
     "Badges" to "ബാഡ്ജുകൾ",
     "Edit profile" to "പ്രൊഫൈൽ മാറ്റുക",

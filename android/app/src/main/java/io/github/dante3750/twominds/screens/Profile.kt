@@ -76,7 +76,7 @@ fun PlayCalendar(days: JSONObject?) {
     val today = LocalDate.now()
     val start = today.minusWeeks(25).with(java.time.DayOfWeek.MONDAY)
     val active = days.keys().asSequence().count()
-    SectionHead("Played on {0} days".let { tr(it).replace("{0}", "$active") })
+    SectionHead(if (active == 1) tr("Played on 1 day") else tr("Played on {0} days").replace("{0}", "$active"))
     CardBox(pad = 12.dp) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = 3.dp; val cell = (maxWidth - gap * 25) / 26
@@ -156,8 +156,8 @@ fun GamesTab(prof: Profile?, g: JSONObject?, quiz: Triple<Int, Int, Int>) {
     }
     val (played, won, acc) = quiz
     gameCard("bulb", p.p2, "Quiz", listOf("Played" to played, "Won" to won, "Correct" to "$acc%"))
-    g.optJSONObject("draw")?.let { d -> gameCard("pen", Color(0xFFE8A200), "Draw & Guess", listOf("Drawn" to d.optInt("made"), "Guessed by others" to d.optInt("guessed"), "Best streak" to d.optInt("best"))) }
-    g.optJSONObject("hum")?.let { h -> gameCard("music", HUM_COLOR, "Hum & Guess", listOf("Hummed" to h.optInt("hummed"), "Named by others" to h.optInt("named_by_them"), "Named" to h.optInt("named"))) }
+    g.optJSONObject("draw")?.let { d -> gameCard("pen", Color(0xFFE8A200), "Draw & Guess", listOf("Drawn" to d.optInt("made"), "Guessed" to d.optInt("guessed"), "Best streak" to d.optInt("best"))) }
+    g.optJSONObject("hum")?.let { h -> gameCard("music", HUM_COLOR, "Hum & Guess", listOf("Hummed" to h.optInt("hummed"), "Got named" to h.optInt("named_by_them"), "Named" to h.optInt("named"))) }
     g.optJSONObject("chain")?.let { c -> gameCard("link", CHAIN_COLOR, "Word Chain", listOf("Games" to c.optInt("games"), "Wins" to c.optInt("wins"), "" to "")) }
     g.optJSONObject("mind")?.let { m -> gameCard("users", MIND_COLOR, "Mind Match", listOf("Games" to m.optInt("games"), "Matches" to m.optInt("matches"), "" to "")) }
     g.optJSONObject("couple")?.let { c ->
