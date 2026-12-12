@@ -2,6 +2,7 @@ package io.github.dante3750.twominds.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -157,7 +158,7 @@ fun PlayRoomScreen(id: String) {
 private fun Modifier.verticalScrollBottom(n: Int): Modifier {
     val st = androidx.compose.foundation.rememberScrollState()
     LaunchedEffect(n) { st.animateScrollTo(st.maxValue) }
-    return this.then(androidx.compose.foundation.verticalScroll(st))
+    return this.verticalScroll(st)
 }
 
 @Composable

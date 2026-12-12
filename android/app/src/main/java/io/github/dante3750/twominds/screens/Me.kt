@@ -27,7 +27,7 @@ fun MeScreen() {
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
     var g by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var pinned by remember { mutableStateOf<List<String>?>(null) }
-    suspend fun load() { s.refreshProfile(); g = try { s.game.profileGames(s.me) } catch (_: Exception) { g } }
+    suspend fun load() { s.refreshProfile(); g = try { s.game.profileGames(prof.card.id) } catch (_: Exception) { g } }
     LaunchedEffect(Unit) { load() }
     val L = overallLevel(prof.card.xp); val tier = tierOf(prof.seasonPts); val next = TIERS.firstOrNull { it.from > prof.seasonPts }
     val acc = if (prof.answered > 0) prof.correct * 100 / prof.answered else 0
