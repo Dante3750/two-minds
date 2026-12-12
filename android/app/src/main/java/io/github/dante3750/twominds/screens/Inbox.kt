@@ -68,10 +68,12 @@ fun inboxItems(s: AppState): List<InboxItem> {
             "Join", { s.launch { val r = s.game.playJoin(pi.id); s.go(Route.PlayRoom(r.id)) } }, "Decline", "Invite declined", { s.game.playDecline(pi.id) })
     }
     s.mindWaiting.forEach { g ->
-        out += InboxItem("mind:${g.id}", g.friend, "users", tr("Mind Match with {0}").replace("{0}", g.friend.name), tr("Your turn to answer"), "Answer", { s.go(Route.MindGame(g.id)) })
+        out += InboxItem("mind:${g.id}", g.friend, "users", tr("Mind Match with {0}").replace("{0}", g.friend.name), tr("Your turn to answer"), "Answer", { s.go(Route.MindGame(g.id)) },
+            "Decline", "Mind Match declined", { s.game.mindRemove(g.id) })
     }
     s.humWaiting.forEach { h ->
-        out += InboxItem("hum:${h.id}", h.from, "music", tr("{0} hummed a song").replace("{0}", h.from.name), tr("Hum & Guess"), "Listen", { s.go(Route.HumGuess(h.id)) })
+        out += InboxItem("hum:${h.id}", h.from, "music", tr("{0} hummed a song").replace("{0}", h.from.name), tr("Hum & Guess"), "Listen", { s.go(Route.HumGuess(h.id)) },
+            "Skip", "Hum skipped", { s.game.humSkip(h.id) })
     }
     ib?.notes?.forEach { n ->
         out += InboxItem("note:${n.id}", n.from, "heart", tr("Note from {0}").replace("{0}", n.from.name), n.body, "Open", { s.go(Route.Couple) },

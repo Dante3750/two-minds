@@ -33,7 +33,7 @@ fun MindHomeScreen() {
         when {
             l == null -> Skeleton()
             l.isEmpty() -> Empty("users", "No games yet", "\"Name a fruit\", \"Best Shah Rukh film\"… You both answer, then see if you matched. Great for couples.")
-            else -> l.forEach { g ->
+            else -> l.filter { "mind:${it.id}" !in s.inboxHidden }.forEach { g ->
                 val status = when {
                     g.state == "done" -> tr("{0} of 5 matched").replace("{0}", "${g.matched}")
                     !g.answered -> tr("Your turn to answer")
@@ -44,7 +44,13 @@ fun MindHomeScreen() {
                         Avatar(g.friend.name, g.friend.color, 40.dp, g.friend.frame)
                         Column(Modifier.weight(1f)) { Txt(g.friend.name, weight = FontWeight.Bold, lines = 1); Small(status, color = if (g.state == "open" && !g.answered) p.goldText else p.muted, lines = 1) }
                         if (g.state == "done") Box(Modifier.size(38.dp).clip(CircleShape).background(MIND_COLOR.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { Txt("${g.matched}/5", size = 12.sp, weight = FontWeight.Bold, color = MIND_COLOR, raw = true) }
-                        Icon("next", 18.dp, p.muted)
+                        // remove: an open game goes for both of you, a finished one just leaves your list
+                        IconBtn("close", if (g.state == "open") "Decline" else "Remove") {
+                            val k = "mind:${g.id}"; s.inboxHidden.add(k)
+                            s.withUndo(tr(if (g.state == "open") "Mind Match declined" else "Removed"), onUndo = { s.inboxHidden.remove(k) }) {
+                                s.game.mindRemove(g.id); list = s.game.mindList(); s.refreshInbox(); s.inboxHidden.remove(k)
+                            }
+                        }
                     }
                 }
             }

@@ -5,6 +5,13 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Mind Match declined" to "माइंड मैच मना किया",
+    "Hum skipped" to "गाना छोड़ा",
+    "Unsend" to "वापस लें",
+    "Taken back" to "वापस ले लिया",
+    "Privacy policy" to "प्राइवेसी पॉलिसी",
+    "What we keep, who sees it, your choices" to "हम क्या रखते हैं, कौन देखता है, आपके विकल्प",
+    "Open on the web" to "वेब पर खोलें",
     "Join in" to "शामिल हों",
     "{0}-day streak" to "{0} दिन की स्ट्रीक",
     "Today's goal done!" to "आज का लक्ष्य पूरा!",
@@ -588,6 +595,13 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Mind Match declined" to "മൈൻഡ് മാച്ച് നിരസിച്ചു",
+    "Hum skipped" to "പാട്ട് ഒഴിവാക്കി",
+    "Unsend" to "തിരിച്ചെടുക്കൂ",
+    "Taken back" to "തിരിച്ചെടുത്തു",
+    "Privacy policy" to "സ്വകാര്യതാ നയം",
+    "What we keep, who sees it, your choices" to "ഞങ്ങൾ എന്ത് സൂക്ഷിക്കുന്നു, ആർ കാണുന്നു, നിങ്ങളുടെ തിരഞ്ഞെടുപ്പുകൾ",
+    "Open on the web" to "വെബിൽ തുറക്കൂ",
     "Join in" to "പങ്കെടുക്കൂ",
     "{0}-day streak" to "{0} ദിവസത്തെ സ്ട്രീക്ക്",
     "Today's goal done!" to "ഇന്നത്തെ ലക്ഷ്യം പൂർത്തിയായി!",

@@ -78,7 +78,7 @@ fun HumHomeScreen() {
     Page(onRefresh = { data = s.game.humList() }) {
         TopBar("Hum & Guess", "Hum a song, they name it")
         val d = data ?: run { Skeleton(); return@Page }
-        d.waiting.forEach { w ->
+        d.waiting.filter { "hum:${it.id}" !in s.inboxHidden }.forEach { w ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Avatar(w.from.name, w.from.color, 40.dp, w.from.frame)
@@ -87,6 +87,10 @@ fun HumHomeScreen() {
                         Small(tr("{0} seconds · can you name it?").replace("{0}", "${(w.ms + 999) / 1000}"), color = p.goldText)
                     }
                     Btn("Listen", kind = "cta", icon = "play", height = 40.dp) { s.go(Route.HumGuess(w.id)) }
+                    IconBtn("close", "Skip") {
+                        val k = "hum:${w.id}"; s.inboxHidden.add(k)
+                        s.withUndo(tr("Hum skipped"), onUndo = { s.inboxHidden.remove(k) }) { s.game.humSkip(w.id); data = s.game.humList(); s.refreshInbox(); s.inboxHidden.remove(k) }
+                    }
                 }
             }
         }
@@ -115,7 +119,9 @@ fun HumHomeScreen() {
                         Txt(h.title, weight = FontWeight.SemiBold, lines = 1, raw = true)
                         Small(when (h.state) { "right" -> tr("{0} named it").replace("{0}", h.to.name); "wrong" -> tr("{0} missed it").replace("{0}", h.to.name); else -> tr("Waiting for {0}").replace("{0}", h.to.name) })
                     }
-                    Txt(ago(h.at), size = 12.sp, color = p.muted, raw = true)
+                    if (h.state == "sent") Txt(tr("Unsend"), Modifier.press(label = "Unsend") { s.launch { s.game.humUnsend(h.id); data = s.game.humList(); s.toast("Taken back") } }.padding(6.dp),
+                        size = 13.sp, weight = FontWeight.SemiBold, color = p.bad, raw = true)
+                    else Txt(ago(h.at), size = 12.sp, color = p.muted, raw = true)
                 }
             }
         }

@@ -319,6 +319,10 @@ class Game(val api: Api) {
     suspend fun mindAnswer(id: String, answers: List<String>): MindGame = mindGame(api.rpc("mind_answer", args("p_game" to id, "p_answers" to JSONArray(answers))) as JSONObject)
     suspend fun mindClaim(id: String, index: Int): MindGame = mindGame(api.rpc("mind_claim", args("p_game" to id, "p_index" to index)) as JSONObject)
 
+    suspend fun mindRemove(id: String) { api.rpc("mind_remove", args("p_game" to id)) }
+    suspend fun humSkip(id: Long) { api.rpc("hum_skip", args("p_turn" to id)) }
+    suspend fun humUnsend(id: Long) { api.rpc("hum_unsend", args("p_turn" to id)) }
+
     // hum & guess
     suspend fun humOffer(): List<HumSong> = (api.rpc("hum_offer") as? JSONArray).list { HumSong(it.getInt("id"), it.optString("title"), it.optString("film"), it.optInt("level")) }
     suspend fun humSend(friend: String, song: Int, audio: String, ms: Int) { api.rpc("hum_send", args("p_friend" to friend, "p_song" to song, "p_audio" to audio, "p_ms" to ms)) }

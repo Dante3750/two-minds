@@ -81,5 +81,21 @@ check('showcase: only badges you have', rpc(A, 'profile_games', A)['showcase'] =
 n = db.execute("select count(*) filter (where topic_id = 'dialogues'), count(*) filter (where topic_id = 'blanks'), count(*) filter (where topic_id in ('dialogues','blanks') and tr ? 'hi' and tr ? 'ml') from questions").fetchone()
 check('films: two topics with translations', n[0] >= 50 and n[1] >= 50 and n[2] == n[0] + n[1], n)
 
+# ---- saying no
+g2 = rpc(A, 'mind_start', B)
+rpc(B, 'mind_remove', g2['id'])
+check('mind: an open game can be removed (for both)', rpc(A, 'mind_open', g2['id']) is None)
+rpc(A, 'mind_remove', g['id'])
+check('mind: a finished game just leaves my list', all(x['id'] != g['id'] for x in rpc(A, 'mind_list')) and any(x['id'] == g['id'] for x in rpc(B, 'mind_list')))
+off = rpc(A, 'hum_offer'); rpc(A, 'hum_send', B, off[0]['id'], 'A' * 500, 3000)
+h = rpc(B, 'hum_list')['waiting'][0]['id']
+rpc(C, 'hum_skip', h)
+check('hum: strangers cannot skip it', len(rpc(B, 'hum_list')['waiting']) == 1)
+rpc(B, 'hum_skip', h)
+check('hum: skipping removes it', rpc(B, 'hum_list')['waiting'] == [])
+rpc(A, 'hum_send', B, off[0]['id'], 'A' * 500, 3000); h = rpc(B, 'hum_list')['waiting'][0]['id']
+rpc(A, 'hum_unsend', h)
+check('hum: the sender can take it back', rpc(B, 'hum_list')['waiting'] == [])
+
 print('FAILED:', ', '.join(fails) if fails else 'none')
 raise SystemExit(1 if fails else 0)

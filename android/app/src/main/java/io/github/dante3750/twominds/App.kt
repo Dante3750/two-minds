@@ -119,6 +119,7 @@ private fun Screen(r: Route) = when (r) {
     is Route.Words -> WordsHomeScreen(r.kind)
     is Route.PlayRoom -> PlayRoomScreen(r.id)
     is Route.Mind -> MindHomeScreen()
+    is Route.Privacy -> PrivacyScreen()
     is Route.MindGame -> MindGameScreen(r.id)
     is Route.HumRecord -> HumRecordScreen(r.friend)
     is Route.HumGuess -> HumGuessScreen(r.id)

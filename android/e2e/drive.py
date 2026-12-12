@@ -354,6 +354,9 @@ try:
     tap('Settings'); time.sleep(1.5)
     check('settings: opens from the profile gear', wait('Answer time', 8) is not None); shot('26_settings')
     scroll(); shot('27_settings_2'); scroll(); shot('28_settings_3'); scroll(); shot('29_settings_4')
+    tap_clear('Privacy policy'); time.sleep(1.5)
+    check('privacy: the policy opens inside the app', wait('What we store', 8) is not None); shot('29b_privacy')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     check('settings: profile is clean now', find('Answer time') is None and wait('Edit profile', 5) is not None)
 
