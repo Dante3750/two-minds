@@ -5,6 +5,9 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "📌 Pinned" to "📌 पिन किया",
+    "Your first name" to "आपका नाम",
+    "That looks like an email. Use your name, so friends know it's you." to "यह ईमेल जैसा लगता है। अपना नाम लिखें ताकि दोस्त पहचान सकें।",
     "Mind Match declined" to "माइंड मैच मना किया",
     "Hum skipped" to "गाना छोड़ा",
     "Unsend" to "वापस लें",
@@ -595,6 +598,9 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "📌 Pinned" to "📌 പിൻ ചെയ്തു",
+    "Your first name" to "നിങ്ങളുടെ പേര്",
+    "That looks like an email. Use your name, so friends know it's you." to "ഇത് ഇമെയിൽ പോലെയാണ്. കൂട്ടുകാർക്ക് തിരിച്ചറിയാൻ നിങ്ങളുടെ പേര് ഉപയോഗിക്കൂ.",
     "Mind Match declined" to "മൈൻഡ് മാച്ച് നിരസിച്ചു",
     "Hum skipped" to "പാട്ട് ഒഴിവാക്കി",
     "Unsend" to "തിരിച്ചെടുക്കൂ",

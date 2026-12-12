@@ -22,7 +22,19 @@ fun tierOf(pts: Int) = TIERS.last { pts >= it.from }
 
 val COLORS = listOf("#ff6b5a", "#38d6ff", "#ffc53d", "#3ddc84", "#c77dff", "#ff8fa3", "#f4a259", "#8f96ff")
 
-data class Badge(val id: String, val name: String, val text: String, val icon: String)
+data class Badge(val id: String, val name: String, val text: String, val icon: String) {
+    /** each badge has its own two-colour medal */
+    val colors: Pair<Long, Long> get() = BADGE_COLORS[id] ?: (0xFFFFC53DL to 0xFFF59E0BL)
+}
+private val BADGE_COLORS = mapOf(
+    "first_win" to (0xFFFFD54FL to 0xFFF59E0BL), "win10" to (0xFF7DD3FCL to 0xFF2563EBL), "streak3" to (0xFFFDE68AL to 0xFFD97706L),
+    "perfect" to (0xFF6EE7B7L to 0xFF059669L), "score140" to (0xFFFCA5A5L to 0xFFDC2626L), "draw" to (0xFFC4B5FDL to 0xFF7C3AEDL),
+    "topics5" to (0xFF5EEAD4L to 0xFF0D9488L), "topics12" to (0xFF93C5FDL to 0xFF1D4ED8L), "daily1" to (0xFFFDE047L to 0xFFEA580CL),
+    "streak7" to (0xFFFDBA74L to 0xFFEA580CL), "streak30" to (0xFFFB7185L to 0xFFBE123CL), "ldw" to (0xFF67E8F9L to 0xFF0891B2L),
+    "live_win" to (0xFFA5B4FCL to 0xFF4338CAL), "squad" to (0xFFF9A8D4L to 0xFFDB2777L), "picasso" to (0xFFFCD34DL to 0xFFE11D48L),
+    "sharp_eye" to (0xFF86EFACL to 0xFF15803DL), "art_duo" to (0xFFFDBA74L to 0xFFC2410CL), "songbird" to (0xFFD8B4FEL to 0xFF7E22CEL),
+    "good_ear" to (0xFFA78BFAL to 0xFF5B21B6L), "in_sync" to (0xFFF9A8D4L to 0xFFBE185DL), "festive26" to (0xFFBAE6FDL to 0xFF0284C7L),
+)
 val BADGES = listOf(
     Badge("first_win", "First win", "Win any match", "trophy"), Badge("win10", "On a roll", "Win 10 matches", "zap"),
     Badge("streak3", "Hat-trick", "Win 3 in a row", "crown"), Badge("perfect", "Flawless", "7 of 7 correct", "check"),

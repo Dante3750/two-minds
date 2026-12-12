@@ -27,6 +27,24 @@ import java.time.LocalDate
 
 // ---------------------------------------------------------------------------------------------- shared by your profile and other people's
 
+/** a badge as a colourful medal: its own gradient and a white icon when earned, grey with a lock until then */
+@Composable
+fun BadgeMedal(b: Badge, on: Boolean, size: androidx.compose.ui.unit.Dp = 52.dp) {
+    val p = pal
+    val (a, z) = b.colors
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(size).clip(CircleShape).background(
+            if (on) androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(a), Color(z)))
+            else androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.s2, p.line2))))
+        // a soft inner ring, like a minted medal
+        Box(Modifier.size(size * 0.8f).clip(CircleShape).border(1.5.dp, if (on) Color.White.copy(alpha = 0.45f) else p.line, CircleShape))
+        Icon(b.icon, size * 0.42f, if (on) Color.White else p.muted, 2.2f)
+        if (!on) Box(Modifier.align(Alignment.BottomEnd).size(size * 0.36f).clip(CircleShape).background(p.bg).border(1.dp, p.line2, CircleShape), contentAlignment = Alignment.Center) {
+            Icon("lock", size * 0.2f, p.muted, 2.2f)
+        }
+    }
+}
+
 /** avatar on the left, name and handle beside it, an optional action on the right */
 @Composable
 fun ProfileHeader(c: Card, sub: String, right: (@Composable () -> Unit)? = null) {
@@ -59,9 +77,9 @@ fun ShowcaseRow(ids: List<String>, own: Boolean) {
     if (list.isEmpty()) { if (own) Small("Tip: pin up to 3 badges to the top of your profile from the Badges tab."); return }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         list.forEach { b ->
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(999.dp)).background(p.gold.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 7.dp),
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(999.dp)).background(Color(b.colors.second).copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(b.icon, 16.dp, p.goldText); Txt(b.name, size = 12.5.sp, weight = FontWeight.SemiBold, lines = 1)
+                BadgeMedal(b, true, 26.dp); Txt(b.name, size = 12.5.sp, weight = FontWeight.SemiBold, lines = 1)
             }
         }
         repeat(3 - list.size) { Spacer(Modifier.weight(1f)) }
@@ -202,12 +220,14 @@ fun BadgesTab(have: List<String>, pinned: List<String>, onPin: ((String) -> Unit
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { b ->
                     val on = b.id in have; val pin = b.id in pinned; val shape = RoundedCornerShape(16.dp)
+                    val tint = Color(b.colors.second)
                     Column(Modifier.weight(1f).then(if (on && onPin != null) Modifier.press(label = b.name) { onPin(b.id) } else Modifier)
-                        .clip(shape).background(if (on) p.gold.copy(alpha = 0.08f) else p.s2).then(if (pin) Modifier.border(2.dp, p.gold, shape) else Modifier).padding(12.dp),
+                        .clip(shape).background(if (on) tint.copy(alpha = if (p.dark) 0.16f else 0.08f) else p.s1)
+                        .border(if (pin) 2.dp else OUTLINE, if (pin) tint else if (on) tint.copy(alpha = 0.25f) else p.line2, shape).padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) p.gold else p.s2), contentAlignment = Alignment.Center) { Icon(b.icon, 20.dp, if (on) p.goldInk else p.muted) }
+                        BadgeMedal(b, on)
                         Txt(b.name, size = 12.5.sp, weight = FontWeight.Medium, color = if (on) p.ink else p.ink2, align = TextAlign.Center, lines = 2)
-                        Txt(if (pin) tr("Pinned") else tr(b.text), size = 11.sp, color = if (pin) p.goldText else p.muted, align = TextAlign.Center, lines = 3, raw = true)
+                        Txt(if (pin) tr("📌 Pinned") else tr(b.text), size = 11.sp, color = if (pin) Color(b.colors.second) else p.muted, align = TextAlign.Center, lines = 3, raw = true)
                     }
                 }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }

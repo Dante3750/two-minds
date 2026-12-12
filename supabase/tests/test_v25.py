@@ -73,5 +73,9 @@ e = rpc(A, 'current_event')
 check('event: progress and badge at the goal', e['id'] == 't1' and e['done'] == 2 and 'fest_t1' in db.execute("select badges from profiles where id = %s", (A,)).fetchone()[0], e)
 check('event: festive questions exist', db.execute("select count(*) from questions where topic_id = 'festive'").fetchone()[0] >= 25)
 
+# names are names, not emails
+db.execute("update profiles set name = 'babydantecoc@gmail.com' where id = %s", (D,))
+check('names: an email becomes just the name part', db.execute("select name from profiles where id = %s", (D,)).fetchone()[0] == 'babydantecoc')
+
 print('FAILED:', ', '.join(fails) if fails else 'none')
 raise SystemExit(1 if fails else 0)

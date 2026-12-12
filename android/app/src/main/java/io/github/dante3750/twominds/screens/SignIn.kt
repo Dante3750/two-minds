@@ -158,7 +158,7 @@ fun SetupScreen() {
     var invite by remember { mutableStateOf("") }
     val suggested = java.text.Normalizer.normalize(name.lowercase(), java.text.Normalizer.Form.NFKD).filter { it in 'a'..'z' || it in '0'..'9' || it == '_' }.take(12)
     val username = if (touched) user else suggested
-    val valid = name.isNotBlank() && Regex("^[a-z0-9_]{3,16}$").matches(username)
+    val valid = name.isNotBlank() && !name.contains("@") && Regex("^[a-z0-9_]{3,16}$").matches(username)
 
     Page {
         Spacer(Modifier.height(30.dp))
@@ -168,7 +168,8 @@ fun SetupScreen() {
             Small(s.api.email ?: "")
         }
         CardBox {
-            Label("Your name"); Field(name, { name = it.take(24) }, "Your name", tag = "name")
+            Label("Your name"); Field(name, { name = it.take(24) }, "Your first name", tag = "name")
+            if (name.contains("@")) Small("That looks like an email. Use your name, so friends know it's you.", color = pal.bad)
             Label("Username")
             Field("@$username", { v -> touched = true; user = v.removePrefix("@").lowercase().filter { it in 'a'..'z' || it in '0'..'9' || it == '_' }.take(16) }, "@username", tag = "username")
             Small("Friends find you by this. 3 to 16 letters, numbers or _.")

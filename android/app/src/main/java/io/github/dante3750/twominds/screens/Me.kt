@@ -93,9 +93,9 @@ fun BadgeGrid(list: List<Badge>, have: List<String>) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { b ->
                     val on = b.id in have; val shape = RoundedCornerShape(16.dp)
-                    Column(Modifier.weight(1f).clip(shape).background(if (on) p.gold.copy(alpha = 0.08f) else p.s2).padding(12.dp),
+                    Column(Modifier.weight(1f).clip(shape).background(if (on) Color(b.colors.second).copy(alpha = if (p.dark) 0.16f else 0.08f) else p.s1).padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) p.gold else p.s2), contentAlignment = Alignment.Center) { Icon(b.icon, 20.dp, if (on) p.goldInk else p.muted) }
+                        BadgeMedal(b, on)
                         Txt(b.name, size = 12.5.sp, weight = FontWeight.Medium, color = if (on) p.ink else p.ink2, align = TextAlign.Center, lines = 2)
                         Txt(b.text, size = 11.sp, color = p.muted, align = TextAlign.Center, lines = 3)
                     }
