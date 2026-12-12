@@ -137,3 +137,5 @@ Growth
 41. New Play Store screenshots (clean look, en/hi/ml)
 42. Rate-the-app prompt after a win, max once a month
 43. Invite links that open the app on the friend's profile
+New games
+44. Hum & Guess: hum a song for 10s (your own voice, no copyright issue), your friend guesses it
