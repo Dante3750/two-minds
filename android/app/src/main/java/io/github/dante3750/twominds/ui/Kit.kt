@@ -105,7 +105,7 @@ fun SerifTxt(text: String, modifier: Modifier = Modifier, size: TextUnit = 20.sp
 /** Small emphasised label (was handwriting): Inter semibold, a touch smaller */
 @Composable
 fun HandTxt(text: String, modifier: Modifier = Modifier, size: TextUnit = 19.sp, color: Color = pal.ink2, align: TextAlign? = null, raw: Boolean = false) {
-    androidx.compose.foundation.text.BasicText(if (raw) text else tr(text), modifier,
+    androidx.compose.foundation.text.BasicText((if (raw) text else tr(text)).replaceFirstChar { it.uppercase() }, modifier,
         style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = size * 0.7f, color = color, textAlign = align ?: TextAlign.Unspecified), maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable fun H1(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) = SerifTxt(text, modifier, 30.sp, align = align, lines = 2, heavy = true, lineHeight = 34.sp)
