@@ -139,3 +139,9 @@ Growth
 43. Invite links that open the app on the friend's profile
 New games
 44. Hum & Guess: hum a song for 10s (your own voice, no copyright issue), your friend guesses it
+
+## Later: test pipeline and build reports (noted 13 Dec, not started)
+- Unit tests for the app logic (Kotlin/JUnit: scoring, levels, word-chain letters, i18n templates) that run on every push.
+- Bring over the approach from the other repo that writes and runs test cases, so new features come with tests.
+- One pipeline: unit tests → database tests → phone (emulator) test → only then publish the APK.
+- A test report for every build (what passed and failed, with screenshots), so if something breaks it's clear what and where.
