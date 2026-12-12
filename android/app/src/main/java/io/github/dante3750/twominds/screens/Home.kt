@@ -43,6 +43,9 @@ fun HomeScreen() {
     val mine = prof.topics.entries.sortedByDescending { it.value.xp }.map { s.topic(it.key) }.filter { it.id != "mixed" }
     val row = (mine + s.playable.filter { it.id !in prof.topics }).distinctBy { it.id }.take(10)
 
+    // drawings (or live invites) waiting on me, shown as a count on the Draw button
+    var drawWaiting by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { drawWaiting = try { s.game.drawList().count { it.myTurn } + s.game.roomInvites().size } catch (_: Exception) { 0 } }
     Page(tabs = true) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Logo() }
@@ -82,19 +85,18 @@ fun HomeScreen() {
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             if (s.on("live")) Way("zap", "Live", Color(0xFF00BA7C)) { s.sheet = { FriendPicker("Play live with…") { f -> s.sheet = { TopicPicker("Pick a topic", mixed = true) { s.startLive(it, f.id) } } } } }
-            Way("send", "Challenge", Color(0xFF1D9BF0)) { s.sheet = { TopicPicker("Challenge on…") { s.startChallenge(it) } } }
-            if (s.on("daily")) Way("sun", "Daily", Color(0xFFE8A200)) { s.startDaily() }
+            Way("send", "Challenge", Color(0xFF1D9BF0)) { s.sheet = { TopicPicker("Challenge on…") { t -> s.sheet = { ChallengeChoice(t) } } } }
             Way("bot", "Practice", Color(0xFF7856FF)) { s.sheet = { TopicPicker("Practice on…") { s.startBot(it) } } }
+            if (s.on("draw")) Way("pen", "Draw", Color(0xFFE8A200), drawWaiting) { s.go(Route.Draw) }
             if (s.on("couple")) Way("heart", "Couple", Color(0xFFF91880)) { s.go(Route.Couple) }
         }
-        if (s.on("draw")) DrawBanner { s.go(Route.Draw) }
 
         // today: what's fresh
         Row(Modifier.fillMaxWidth().appear(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val news = s.counts["news"]
-            TodayCard(Modifier.weight(1f), "news", Color(0xFFEF4444), "Current Affairs",
+            TodayCard(Modifier.weight(1f), "news", Color(0xFFF4212E), "Current Affairs",
                 if ((news?.new ?: 0) > 0) "${news!!.new} new this week" else "From this week's news") { s.go(Route.TopicPage("news")) }
-            if (s.on("daily")) TodayCard(Modifier.weight(1f), "sun", Color(0xFFFFC53D), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
+            if (s.on("daily")) TodayCard(Modifier.weight(1f), "sun", Color(0xFFE8A200), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
         }
 
         // couple nudges: an unread love note, or your partner already answered today's questions
@@ -130,8 +132,8 @@ private fun TodayCard(modifier: Modifier, icon: String, color: Color, title: Str
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Column(modifier.press(label = title, onClick = onClick).clip(shape)
         .background(p.s1).border(OUTLINE, p.line2, shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(p.s1).background(color.copy(alpha = 0.3f)).border(OUTLINE, p.line2, CircleShape),
-            contentAlignment = Alignment.Center) { Icon(icon, 20.dp, p.ink, 2.1f) }
+        Box(Modifier.size(40.dp).clip(CircleShape).background(color.copy(alpha = if (p.dark) 0.18f else 0.12f)),
+            contentAlignment = Alignment.Center) { Icon(icon, 20.dp, color, 2f) }
         Column {
             Txt(title, size = 15.sp, weight = FontWeight.Bold, lines = 1)
             Txt(sub, size = 12.sp, color = p.muted, lines = 1)
@@ -147,38 +149,19 @@ private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: 
         if (who != null) Avatar(who.name, who.color, 34.dp, who.frame)
         else Box(Modifier.size(34.dp).clip(CircleShape).background(p.s3), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, p.ink) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
-        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.gold).border(OUTLINE, p.line2, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.goldInk) }
-    }
-}
-
-/** Draw & Guess: a strip under the ways to play, with how many drawings wait on me */
-@Composable
-private fun DrawBanner(onClick: () -> Unit) {
-    val s = LocalApp.current; val p = pal; val shape = RoundedCornerShape(18.dp)
-    var waiting by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { waiting = try { s.game.drawList().count { it.myTurn } } catch (_: Exception) { 0 } }
-    PressBox(Modifier.fillMaxWidth(), "Draw & Guess", true, LIP, shape, p.outline, onClick) {
-        Row(Modifier.clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFF91880).copy(alpha = if (p.dark) 0.18f else 0.12f)),
-                contentAlignment = Alignment.Center) { Icon("pen", 20.dp, Color(0xFFF91880), 2f) }
-            Column(Modifier.weight(1f)) {
-                SerifTxt("Draw & Guess", size = 18.sp, heavy = true)
-                Small(if (waiting > 0) tr("{0} waiting for you").replace("{0}", "$waiting") else tr("Draw and guess with friends"), lines = 1, color = if (waiting > 0) p.goldText else p.muted)
-            }
-            if (waiting == 0) HandTxt("new!", size = 18.sp, color = p.bad) else Box(Modifier.size(24.dp).clip(CircleShape).background(p.bad), contentAlignment = Alignment.Center) {
-                Txt("$waiting", size = 12.sp, weight = FontWeight.Bold, color = Color.White, raw = true) }
-            Icon("next", 18.dp, p.muted)
-        }
+        Box(Modifier.clip(RoundedCornerShape(999.dp)).background(p.ink).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.bg) }
     }
 }
 
 @Composable
-private fun Way(icon: String, label: String, color: Color, onClick: () -> Unit) {
-    val p = pal; val shape = RoundedCornerShape(18.dp)
+private fun Way(icon: String, label: String, color: Color, count: Int = 0, onClick: () -> Unit) {
+    val p = pal
     Column(Modifier.width(62.dp).press(label = label, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = if (p.dark) 0.18f else 0.12f)), contentAlignment = Alignment.Center) {
-            Icon(icon, 24.dp, color, 2f)
+        Box(Modifier.size(56.dp)) {
+            Box(Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = if (p.dark) 0.18f else 0.12f)), contentAlignment = Alignment.Center) { Icon(icon, 24.dp, color, 2f) }
+            if (count > 0) Box(Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(p.bad).border(2.dp, p.bg, CircleShape), contentAlignment = Alignment.Center) {
+                Txt("$count", size = 10.sp, weight = FontWeight.Bold, color = Color.White, raw = true)
+            }
         }
         Txt(label, size = 12.sp, weight = FontWeight.Medium, color = p.ink, lines = 1)
     }

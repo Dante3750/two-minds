@@ -33,7 +33,7 @@ fun MeScreen() {
 
     Page(tabs = true) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            H1("Profile", Modifier.weight(1f)); IconBtn("gear", "Settings") { s.go(Route.Settings) }
+            H1("Profile", Modifier.weight(1f)); IconBtn("history", "Match history") { s.go(Route.History) }; IconBtn("gear", "Settings") { s.go(Route.Settings) }
         }
         CardBox(pad = 18.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -69,7 +69,7 @@ fun MeScreen() {
         CardBox {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val tc = hex(tier.color)
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(tc.copy(alpha = 0.2f)).border(1.dp, tc.copy(alpha = 0.45f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon("medal", color = tc) }
+                Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(tc.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon("medal", color = tc) }
                 Column(Modifier.weight(1f)) { H2(tier.name); Small("${prof.seasonPts} pts" + if (next != null) " · ${next.from - prof.seasonPts} to ${next.name}" else " · top tier!") }
             }
             if (next != null) Bar((prof.seasonPts - tier.from).toFloat() / (next.from - tier.from))
@@ -93,8 +93,6 @@ fun MeScreen() {
         SectionHead("Badges · ${got.size}/${BADGES.size}", if (all) "Less" else "All") { all = !all }
         BadgeGrid(if (all) BADGES else got + todo.take(3), prof.badges)
 
-        Btn("Match history", Modifier.fillMaxWidth(), icon = "history") { s.go(Route.History) }
-        Btn("Settings", Modifier.fillMaxWidth(), sub = "Language, theme, notifications, account", icon = "gear") { s.go(Route.Settings) }
     }
 }
 
@@ -106,7 +104,7 @@ fun BadgeGrid(list: List<Badge>, have: List<String>) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { b ->
                     val on = b.id in have; val shape = RoundedCornerShape(16.dp)
-                    Column(Modifier.weight(1f).clip(shape).background(p.s1).border(1.dp, if (on) p.gold.copy(alpha = 0.4f) else p.line, shape).padding(12.dp),
+                    Column(Modifier.weight(1f).clip(shape).background(if (on) p.gold.copy(alpha = 0.08f) else p.s2).padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) p.gold else p.s2), contentAlignment = Alignment.Center) { Icon(b.icon, 20.dp, if (on) p.goldInk else p.muted) }
                         Txt(b.name, size = 12.5.sp, weight = FontWeight.Medium, color = if (on) p.ink else p.ink2, align = TextAlign.Center, lines = 2)

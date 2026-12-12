@@ -167,8 +167,10 @@ fun ResultsScreen(id: String) {
                     Btn("Write my own in Couple corner", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null; s.go(Route.Couple) }
                 }
             }
-            Btn("See every round", Modifier.fillMaxWidth(), icon = "eye") { s.go(Route.Detail(x.id)) }
-            Btn("Home", Modifier.fillMaxWidth(), kind = "ghost") { s.resetTo(Route.Home) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Btn("See every round", Modifier.weight(1f), icon = "eye") { s.go(Route.Detail(x.id)) }
+                Btn("Home", Modifier.weight(1f), icon = "home") { s.resetTo(Route.Home) }
+            }
         }
         Confetti(res == "w")
         levelUp?.let { LevelUp(it, t.name, tc) { levelUp = null } }

@@ -137,6 +137,7 @@ try:
 
     tap('Topics'); time.sleep(1.5); shot('06_topics')
     tap('General Knowledge'); time.sleep(1.5); shot('07_topic')
+    tap('Challenge'); time.sleep(1.2); shot('07b_challenge_choice'); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     tap('Practice'); time.sleep(1.0); shot('08_vs')
     play_rounds(0, 'bot')
     check('results after a bot match', wait('See every round', 30) is not None); time.sleep(2.5); shot('09_results')
@@ -210,7 +211,7 @@ try:
         circle = [v for k in range(0, 361, 15) for v in (500 + int(300 * __import__('math').cos(k / 57.3)), 500 + int(300 * __import__('math').sin(k / 57.3)))]
         rpc(tb, 'draw_send', p_game=gb['id'], p_word=ob[0]['id'], p_strokes=[{'c': '#E4572E', 'w': 16, 'p': circle}, {'c': '#1F1B16', 'w': 7, 'p': [380, 420, 380, 430]}])
         tap('Play'); time.sleep(1.5)
-        tap_clear('Draw & Guess'); time.sleep(2)
+        tap_clear('Draw'); time.sleep(2)
         check('draw: the drawing waits for her', wait("Guess Rohan's drawing", 10) is not None); shot('57_draw_list')
         tap_clear('Rohan'); time.sleep(4); shot('58_draw_guess')
         turn = rpc(ta, 'draw_turn', p_game=gb['id']); left = list(range(len(turn['tiles'])))

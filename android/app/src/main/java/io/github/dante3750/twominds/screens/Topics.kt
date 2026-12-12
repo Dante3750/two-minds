@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -70,12 +71,9 @@ fun TopicScreen(id: String) {
         Btn("Play", Modifier.fillMaxWidth(), sub = "Quick match with anyone playing now", kind = "cta", icon = "zap", height = 68.dp) { s.startQuick(id) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             WayTile("users", "Live", "With a friend", Modifier.weight(1f)) { s.sheet = { FriendPicker("Play live with…") { f -> s.startLive(id, f.id) } } }
-            WayTile("send", "Challenge", "They play later", Modifier.weight(1f)) { s.startChallenge(id) }
+            WayTile("send", "Challenge", "They play later", Modifier.weight(1f)) { s.sheet = { ChallengeChoice(id) } }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WayTile("useradd", "Challenge a friend", "Lands in their inbox", Modifier.weight(1f)) { s.sheet = { FriendPicker("Challenge…") { f -> s.startChallenge(id, f.id) } } }
-            WayTile("bot", "Practice", "${listOf("Easy", "Normal", "Hard")[s.bot]} bot", Modifier.weight(1f)) { s.startBot(id) }
-        }
+        WayTile("bot", "Practice", "${listOf("Easy", "Normal", "Hard")[s.bot]} bot", Modifier.fillMaxWidth()) { s.startBot(id) }
         if (st != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Played" to st.played, "Won" to st.won, "Best" to st.best).forEach { (k, v) -> CardBox(Modifier.weight(1f), pad = 12.dp) { Label(k); Txt("$v", size = 22.sp, display = true) } }
         }
@@ -97,7 +95,7 @@ fun WayTile(icon: String, title: String, sub: String, modifier: Modifier, onClic
     val p = pal; val shape = RoundedCornerShape(16.dp)
     Row(modifier.press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp).heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(p.s2), contentAlignment = Alignment.Center) { Icon(icon, 20.dp, p.ink2) }
+        Box(Modifier.size(38.dp).clip(CircleShape).background(p.gold.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) { Icon(icon, 20.dp, p.goldText, 2f) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
     }
 }

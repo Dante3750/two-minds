@@ -151,6 +151,18 @@ fun GameBackground(color: Color) {
     Box(Modifier.fillMaxSize().background(p.bg))
 }
 
+/** Challenge on a topic: straight to a friend's inbox, or a link for anyone */
+@Composable
+fun ChallengeChoice(topic: String) {
+    val s = LocalApp.current
+    H2(tr("Challenge on {0}").replace("{0}", tr(s.topic(topic).name)))
+    Small("You play first. They play the same 7 questions later and try to beat your score.")
+    Btn("A friend", Modifier.fillMaxWidth(), sub = "Lands in their inbox", kind = "cta", icon = "useradd") {
+        s.sheet = { FriendPicker("Challenge…") { f -> s.sheet = null; s.startChallenge(topic, f.id) } }
+    }
+    Btn("Anyone, with a link", Modifier.fillMaxWidth(), sub = "Share it on WhatsApp or anywhere", icon = "link") { s.sheet = null; s.startChallenge(topic) }
+}
+
 // ---------------------------------------------------------------- starting matches
 fun AppState.startBot(topic: String) = launch { val m = game.startMatch("bot", topic, bot = bot, timeMs = timeMs); Sfx.play("vs"); go(Route.Play(m)) }
 fun AppState.startChallenge(topic: String, friend: String? = null, rematch: String? = null) = launch { val m = game.startMatch("challenge", topic, opponent = friend, timeMs = timeMs, rematch = rematch); Sfx.play("vs"); go(Route.Play(m)) }
