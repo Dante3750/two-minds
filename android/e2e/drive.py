@@ -364,6 +364,21 @@ try:
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(6)
     tap('Try again')
     check('offline: Try again brings the app back', wait('Find an opponent', 30) is not None)
+
+    # guests: sign out, try the app as a guest, then leave the guest account
+    try:
+        tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5)
+        tap_clear('Sign out'); time.sleep(3)
+        tap_clear('Just try it first: play as a guest'); time.sleep(3)
+        check('guest: setup after trying as a guest', wait('What should we call you?', 15) is not None)
+        tap('name'); type_('Guesty'); hide_keyboard(); time.sleep(0.5); tap_clear('Start playing'); time.sleep(3)
+        check('guest: home says you are a guest', wait("You're playing as a guest", 15) is not None); shot('70_guest_home')
+        tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5); shot('71_guest_settings')
+        tap_clear('Leave guest account'); time.sleep(1.2); shot('72_guest_leave')
+        tap('Delete and leave'); time.sleep(3)
+        check('guest: leaving goes back to sign-in', wait('Just try it first: play as a guest', 15) is not None)
+    except Exception as e:
+        check(f'guest: flow ({e})', False); shot('zz_guest_error')
 except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 

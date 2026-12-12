@@ -5,6 +5,12 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Leave guest account" to "मेहमान अकाउंट छोड़ें",
+    "Sign in with email or Google instead" to "इसके बजाय ईमेल या Google से साइन इन करें",
+    "Leave without saving?" to "बिना सेव किए छोड़ें?",
+    "A guest account can't be opened again once you leave, so its levels, friends and history will be deleted. To keep them, add your email first." to "छोड़ने के बाद मेहमान अकाउंट दोबारा नहीं खुलता, इसलिए इसके लेवल, दोस्त और हिस्ट्री मिट जाएँगे। इन्हें रखने के लिए पहले अपना ईमेल जोड़ें।",
+    "Delete and leave" to "मिटाएँ और छोड़ें",
+    "Keep playing" to "खेलते रहें",
     "{0} League" to "{0} लीग",
     "Ends in {0} days" to "{0} दिन में ख़त्म",
     "League" to "लीग",
@@ -236,6 +242,12 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Leave guest account" to "അതിഥി അക്കൗണ്ട് വിടുക",
+    "Sign in with email or Google instead" to "പകരം ഇമെയിലോ Google-ഓ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യൂ",
+    "Leave without saving?" to "സേവ് ചെയ്യാതെ വിടണോ?",
+    "A guest account can't be opened again once you leave, so its levels, friends and history will be deleted. To keep them, add your email first." to "വിട്ടാൽ അതിഥി അക്കൗണ്ട് വീണ്ടും തുറക്കാനാകില്ല, അതിനാൽ ലെവലുകളും സുഹൃത്തുക്കളും ഹിസ്റ്ററിയും മായും. സൂക്ഷിക്കാൻ ആദ്യം ഇമെയിൽ ചേർക്കൂ.",
+    "Delete and leave" to "മായ്ച്ച് വിടുക",
+    "Keep playing" to "കളി തുടരൂ",
     "{0} League" to "{0} ലീഗ്",
     "Ends in {0} days" to "{0} ദിവസത്തിൽ അവസാനിക്കും",
     "League" to "ലീഗ്",

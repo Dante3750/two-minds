@@ -46,7 +46,12 @@ fun SettingsScreen() {
     Page {
         TopBar("Settings")
 
-        if (prof?.guest == true) KeepGuestCard()
+        if (prof?.guest == true) {
+            KeepGuestCard()
+            Group("Account") {
+                SetRow("logout", "Leave guest account", "Sign in with email or Google instead", last = true) { s.sheet = { LeaveGuestSheet() } }
+            }
+        }
         else Group("Account") {
             SetRow("mail", s.api.email ?: "", "Signed in with this email", raw = true)
             SetRow("lock", "Change password", "We email you a code first") { s.sheet = { ChangePasswordSheet() } }
@@ -163,6 +168,19 @@ fun Switch(on: Boolean) {
     Box(Modifier.size(48.dp, 28.dp).clip(CircleShape).background(if (on) p.good else p.s3).border(OUTLINE, p.line2, CircleShape).padding(3.dp)) {
         Box(Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).size(22.dp).clip(CircleShape).background(p.s1).border(OUTLINE, p.line2, CircleShape))
     }
+}
+
+/** Leaving a guest account deletes it (there's no way back in to a guest), so ask first */
+@Composable
+fun LeaveGuestSheet() {
+    val s = LocalApp.current; var busy by remember { mutableStateOf(false) }
+    H2("Leave without saving?")
+    Small("A guest account can't be opened again once you leave, so its levels, friends and history will be deleted. To keep them, add your email first.")
+    Btn("Delete and leave", Modifier.fillMaxWidth(), kind = "danger", busy = busy) {
+        busy = true
+        s.launch { try { s.game.deleteAccount() } catch (_: Exception) { }; s.sheet = null; s.signOut() }
+    }
+    Btn("Keep playing", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null }
 }
 
 /** A guest keeps their account by adding an email: a 6-digit code, then a password for next time. */
