@@ -3,63 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Two Minds privacy policy</title>
+<title>Two Minds · Privacy policy</title>
 <style>
-  :root { color-scheme: dark; --bg:#140d1f; --card:#1f1630; --ink:#f4f1ea; --muted:#b3abc4; --p1:#ff4fa3; --p2:#38d6ff; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:32px 16px 64px; }
-  main { max-width:720px; margin:0 auto; }
-  h1 { font-size:34px; margin:0 0 4px; letter-spacing:-.5px; }
-  h1 b:first-child { color:var(--p1); } h1 b:last-child { color:var(--p2); }
-  h2 { font-size:19px; margin:32px 0 8px; }
-  p, li { color:var(--muted); } strong { color:var(--ink); }
-  .card { background:var(--card); border-radius:18px; padding:16px 20px; margin-top:16px; }
-  a { color:var(--p2); }
+  :root { color-scheme: light dark; --bg:#fff; --ink:#0f1419; --muted:#536471; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --ink:#e7e9ea; --muted:#71767b; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:680px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:30px; letter-spacing:-.5px; margin:0 0 4px; } h2 { font-size:19px; margin:28px 0 6px; }
+  .date { color:var(--muted); margin-top:0; } li { margin:6px 0; }
 </style>
 </head>
-<body>
-<main>
-  <h1><b>Two </b><b>Minds</b></h1>
-  <p>Privacy policy · last updated 4 December 2026</p>
-  <div class="card"><p><strong>In short:</strong> Two Minds keeps only what it needs to run your account and your games. No ads, no tracking, no selling of data. You can delete your account and everything in it at any time.</p></div>
-
-  <h2>What we store</h2>
-  <ul>
-    <li><strong>Your account:</strong> your email address and a password. The password is stored only as a secure hash by our sign-in provider; nobody can read it.</li>
-    <li><strong>Your profile:</strong> the username, display name, colour and avatar frame you choose, your level, XP, streaks and badges.</li>
-    <li><strong>Your games:</strong> matches you play, your answers and scores, which questions you've already seen (so you don't get repeats), friends and friend requests, leaderboard points.</li>
-    <li><strong>Couple features:</strong> who you pick as your partner, your answers to the daily "Us today" questions, and the love notes you send. Notes are visible only to you and your partner.</li>
-    <li><strong>Things you send us:</strong> questions you suggest and questions you report as wrong.</li>
-  </ul>
-
-  <h2>What we don't collect</h2>
-  <p>No location, contacts, photos, microphone, advertising ID or analytics. The app has no ads and no third-party tracking.</p>
-
-  <h2>Who can see what</h2>
-  <p>Other players can see your username, display name, colour, level and badges, and your scores in games and leaderboards you take part in. Your email address is never shown to other players.</p>
-
-  <h2>Where it's kept</h2>
-  <p>Data is stored with <strong>Supabase</strong> (database and sign-in) in its Mumbai, India region, and sent over encrypted HTTPS. Supabase also sends the sign-up confirmation email. We don't share your data with anyone else.</p>
-
-  <h2>Notifications</h2>
-  <p>If you allow notifications, the app checks your inbox in the background about every 15 minutes to tell you about challenges, friend requests and notes. You can turn this off in Profile → Settings or in your phone's settings.</p>
-
-  <h2>Keeping and deleting your data</h2>
-  <p>We keep your data while you have an account. You can delete your account at any time:</p>
-  <ul>
-    <li>in the app: <strong>Profile → Delete my account</strong>, or</li>
-    <li>on the web: <a href="../delete-account/">dante3750.github.io/two-minds/delete-account</a>.</li>
-  </ul>
-  <p>Deleting removes your account, profile, matches, friends, couple data and notes straight away. Questions you suggested that were approved stay in the game without your name.</p>
-
-  <h2>Children</h2>
-  <p>Two Minds is not directed at children under 13, and we don't knowingly collect data from them.</p>
-
-  <h2>Question sources</h2>
-  <p>Some questions come from Open Trivia DB (CC BY-SA 4.0) and The Trivia API (CC BY-NC 4.0). Current Affairs questions are written from public news reports.</p>
-
-  <h2>Changes and contact</h2>
-  <p>If this policy changes, the new version will be posted here with a new date. Questions or requests: open an issue at <a href="https://github.com/Dante3750/two-minds/issues">github.com/Dante3750/two-minds/issues</a>.</p>
-</main>
-</body>
+<body><main>
+<h1>Two Minds · Privacy policy</h1>
+<p class="date">Last updated 13 December 2026</p>
+<p>In short: Two Minds keeps only what it needs to run your account and your games. No ads, no tracking, no selling of data. You can download your data or delete your account and everything in it at any time.</p>
+<h2>What we store</h2>
+<ul>
+<li>Your account: your email address, or your Google account&#x27;s email if you sign in with Google. If you use a password, it&#x27;s stored only as a secure hash by our sign-in provider; nobody can read it. Guest accounts have no email until you add one.</li>
+<li>Your profile: the username, display name, colour and avatar frame you choose, your level, XP, streaks, badges and the badges you pin.</li>
+<li>Your games: matches you play, your answers and scores, which questions you&#x27;ve already seen (so you don&#x27;t get repeats), friends and friend requests, leaderboard and league points.</li>
+<li>Drawings: the lines you draw in Draw &amp; Guess, so your friend can guess them and you can see them again on your profile. Removing a game deletes its drawings.</li>
+<li>Hum &amp; Guess recordings: when you record a hum for a friend, the short audio clip (up to 15 seconds) is stored only until they guess it (or one of you removes it), then deleted.</li>
+<li>Word games: the words and lines you write in Word Chain, One-Line Story and Mind Match, visible only to the friend you play with.</li>
+<li>Couple features: who you pick as your partner, your anniversary if you add it, your answers to the daily questions, and the notes you send. Notes are visible only to you and your partner.</li>
+<li>Things you send us: feedback (and a screenshot if you shake the phone and choose to attach it), questions you suggest, and questions or players you report.</li>
+<li>Crash reports: if the app crashes, a technical report (app version, phone model, Android version and the error) is sent so we can fix it.</li>
+</ul>
+<h2>The microphone</h2>
+<p>Two Minds uses the microphone only in Hum &amp; Guess, only after you allow it, and only while you&#x27;re recording. Nothing is recorded in the background.</p>
+<h2>What we don&#x27;t collect</h2>
+<p>No location, contacts, photos, advertising ID or analytics. The app has no ads and no third-party tracking.</p>
+<h2>Who can see what</h2>
+<p>Other players can see your username, display name, colour, frame, level, badges and pinned badges, and your scores in games and leaderboards you take part in. Friends can also see your play calendar, your recent drawings and your stats in each game. Your email address is never shown to other players.</p>
+<h2>Where it&#x27;s kept</h2>
+<p>Data is stored with Supabase (database and sign-in) in its Mumbai, India region, and sent over encrypted HTTPS. Supabase also sends sign-up and password emails. Notifications are delivered through Google Firebase Cloud Messaging, which receives your phone&#x27;s notification address but not your game data. We don&#x27;t share your data with anyone else.</p>
+<h2>Notifications</h2>
+<p>If you allow notifications, the app checks your inbox in the background about every 15 minutes, and our server can send instant notifications for challenges, invites, friend requests and notes. You can turn each kind off in Settings, mute a person, or turn notifications off in your phone&#x27;s settings.</p>
+<h2>Your choices</h2>
+<ul>
+<li>Mute or block any player, decline or remove any invite, challenge or game, and pause notes.</li>
+<li>Download your data: Settings → Download my data.</li>
+<li>Delete your account: Settings → Delete my account, or on the web at dante3750.github.io/two-minds/delete-account.</li>
+</ul>
+<p>Deleting removes your account, profile, matches, friends, drawings, recordings, couple data and notes straight away. Questions you suggested that were approved stay in the game without your name.</p>
+<h2>Children</h2>
+<p>Two Minds is not directed at children under 13, and we don&#x27;t knowingly collect data from them.</p>
+<h2>Question sources</h2>
+<p>Some questions come from Open Trivia DB (CC BY-SA 4.0) and The Trivia API (CC BY-NC 4.0). Current Affairs questions are written from public news reports.</p>
+<h2>Changes and contact</h2>
+<p>If this policy changes, the new version will be shown in the app and posted on the website with a new date. Questions or requests: open an issue at github.com/Dante3750/two-minds/issues.</p>
+</main></body>
 </html>
