@@ -205,7 +205,7 @@ private fun EventCard(e: org.json.JSONObject) {
         Bar(done / goal.toFloat(), color = c)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt(if (done >= goal) tr("Unlocked! 🎉 Pick the frame in Edit profile") else tr("{0} of {1} matches").replace("{0}", "$done").replace("{1}", "$goal"), Modifier.weight(1f), size = 13.sp, weight = FontWeight.SemiBold, raw = true)
-            e.optString("topic").takeIf { it.isNotBlank() }?.let { t -> Btn("Play", kind = "cta", height = 38.dp, color = c) { s.go(Route.TopicPage(t)) } }
+            e.optString("topic").takeIf { it.isNotBlank() }?.let { t -> Btn("Join in", kind = "cta", height = 38.dp, color = c) { s.go(Route.TopicPage(t)) } }
         }
     }
 }
