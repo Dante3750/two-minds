@@ -74,6 +74,7 @@ fun App(s: AppState) {
                     if (r.isTab) TabBar(s)
                     InvitePopup()
                     RoomInvitePopup()
+                    PlayInvitePopup()
                 }
             }
             UndoHost(s)
@@ -109,6 +110,10 @@ private fun Screen(r: Route) = when (r) {
     is Route.DrawGame -> DrawGameScreen(r.id)
     is Route.LiveDraw -> LiveDrawScreen(r.id)
     is Route.Hum -> HumHomeScreen()
+    is Route.Words -> WordsHomeScreen(r.kind)
+    is Route.PlayRoom -> PlayRoomScreen(r.id)
+    is Route.Mind -> MindHomeScreen()
+    is Route.MindGame -> MindGameScreen(r.id)
     is Route.HumRecord -> HumRecordScreen(r.friend)
     is Route.HumGuess -> HumGuessScreen(r.id)
     Route.League -> LeagueScreen()
@@ -200,6 +205,26 @@ private fun SheetHost(s: AppState) {
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(p.line2))
                 (content ?: remember { { } })()
+            }
+        }
+    }
+}
+
+/** a friend wants to play Word Chain or One-Line Story live, right now */
+@Composable
+private fun PlayInvitePopup() {
+    val s = LocalApp.current; val p = pal; val inv = s.playInvite ?: return
+    if (s.route is Route.Play || s.route is Route.LiveDraw || s.route is Route.PlayRoom) return
+    Box(Modifier.fillMaxSize().background(p.scrim).windowInsetsPadding(WindowInsets.systemBars).padding(12.dp), contentAlignment = Alignment.BottomCenter) {
+        CardBox(Modifier.widthIn(max = 560.dp), pad = 22.dp) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Avatar(inv.from.name, inv.from.color, 72.dp, inv.from.frame)
+                H2((if (inv.kind == "chain") tr("{0} wants to play Word Chain") else tr("{0} wants to write a story with you")).replace("{0}", inv.from.name), align = TextAlign.Center)
+                Btn("Join", Modifier.fillMaxWidth(), kind = "cta", icon = if (inv.kind == "chain") "link" else "book") {
+                    s.playInvite = null
+                    s.launch { val r = s.game.playJoin(inv.id); s.go(Route.PlayRoom(r.id)) }
+                }
+                Btn("Not now", Modifier.fillMaxWidth()) { s.playInvite = null; s.launch { s.game.playDecline(inv.id) } }
             }
         }
     }

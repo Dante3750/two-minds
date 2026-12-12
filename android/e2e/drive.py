@@ -227,9 +227,11 @@ try:
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     except Exception as e: check(f'league ({e})', False); shot('zz_league_error')
     tap('Profile'); time.sleep(1.5)
+    shot('15c_profile_new')
+    tap('Games'); time.sleep(1.5); shot('16b_profile_games'); tap('Badges'); time.sleep(1.2); shot('17b_profile_badges'); tap('Overview'); time.sleep(1)
     tap_scroll('Match history'); time.sleep(2); shot('19_history')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
-    check('back button returns to profile', wait('Edit name, colour and frame', 5, exact=False) is not None)
+    check('back button returns to profile', wait('Edit profile', 5) is not None)
 
     # Draw & Guess: Rohan draws for her; she guesses from the tiles, then draws one back
     try:
@@ -305,6 +307,42 @@ try:
         check('hum: Rohan gets her hum', len(rpc(tb, 'hum_list')['waiting']) == 1)
     except Exception as e:
         check(f'hum: flow ({e})', False); shot('zz_hum_error')
+
+    # Word Chain: Rohan invites her live; she starts with APPLE, he answers EGG
+    try:
+        for _ in range(4):
+            if find('Profile') is not None: break
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+        wc = rpc(tb, 'play_invite', p_friend=me_a['id'], p_kind='chain')
+        check('chain: invite pops up', wait('Join', 25) is not None); shot('73_chain_invite')
+        tap('Join'); time.sleep(2)
+        tap('play-input'); type_('apple'); tap('Send'); time.sleep(2)
+        st = rpc(tb, 'play_state', p_room=wc['id'])
+        check('chain: her word reaches Rohan', st['my_turn'] and st['need'] == 'e')
+        rpc(tb, 'play_move', p_room=wc['id'], p_text='egg'); time.sleep(2.5)
+        check('chain: she sees his word', wait('egg', 6) is not None); hide_keyboard(); shot('74_chain_play')
+        tap('Leave'); time.sleep(1.5)
+    except Exception as e:
+        check(f'chain: flow ({e})', False); shot('zz_chain_error')
+    for _ in range(4):
+        if find('Profile') is not None: break
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+
+    # Mind Match: Rohan answers first, she answers, they see what matched
+    try:
+        mg = rpc(tb, 'mind_start', p_friend=me_a['id'])
+        rpc(tb, 'mind_answer', p_game=mg['id'], p_answers=['mango', 'blue', 'dog', 'goa', 'pizza'])
+        tap('Play'); time.sleep(1.5); tap_clear('Mind Match'); time.sleep(2); shot('75_mind_list')
+        tap_clear('Rohan'); time.sleep(2)
+        for i, a in enumerate(['mango', 'red', 'dog', 'paris', 'pizza']):
+            tap_clear(f'mind{i}'); type_(a); hide_keyboard()
+        tap_clear('Lock in my answers'); time.sleep(2.5)
+        check('mind: 3 of 5 matched', wait('3/5', 8) is not None); shot('76_mind_result')
+    except Exception as e:
+        check(f'mind: flow ({e})', False); shot('zz_mind_error')
+    for _ in range(4):
+        if find('Profile') is not None: break
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     for _ in range(4):
         if find('Profile') is not None: break
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
@@ -315,7 +353,7 @@ try:
     check('settings: opens from the profile gear', wait('Answer time', 8) is not None); shot('26_settings')
     scroll(); shot('27_settings_2'); scroll(); shot('28_settings_3'); scroll(); shot('29_settings_4')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
-    check('settings: profile is clean now', find('Answer time') is None and wait('Edit name, colour and frame', 5, exact=False) is not None)
+    check('settings: profile is clean now', find('Answer time') is None and wait('Edit profile', 5) is not None)
 
     # the whole app in Hindi (language lives in Settings now)
     tap('Settings'); time.sleep(1.5); tap_clear('हिन्दी'); time.sleep(1.5)
@@ -365,7 +403,7 @@ try:
 
     # block Rohan from his profile, see him in Blocked players, unblock
     tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
-    tap('Block'); time.sleep(1.2); shot('53_block_sheet')
+    shot('53a_player'); tap('More'); time.sleep(1); tap('Block'); time.sleep(1.2); shot('53_block_sheet')
     tap('Yes, block'); time.sleep(1)
     check('block: confirmed', wait('Rohan is blocked', 6) is not None)
     blocked = [c['username'] for c in rpc(token('ananya@e2e.dev'), 'my_blocks')]
@@ -387,7 +425,7 @@ try:
     check('friends: told when Rohan accepts', wait('accepted your friend request', 20, exact=False) is not None or wait('@rival_rohan', 10, exact=False) is not None); shot('55a_accepted')
     check('friends: list updates by itself', wait('Lv 1 · @rival_rohan', 10, exact=False) is not None or wait('@rival_rohan', 5, exact=False) is not None)
     tap('Friends'); time.sleep(2); tap_clear('@rival_rohan', exact=False); time.sleep(2)
-    tap('Report'); time.sleep(1.2)
+    tap('More'); time.sleep(1); tap('Report'); time.sleep(1.2)
     tap('Cheating'); tap('Also block Rohan'); shot('55_report_sheet')
     tap('Send report'); time.sleep(1)
     check('report: sent', wait("Thanks, we'll take a look", 6) is not None or wait('Send report', 2) is None)

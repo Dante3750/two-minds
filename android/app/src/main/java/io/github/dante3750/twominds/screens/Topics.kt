@@ -47,6 +47,9 @@ fun TopicsScreen() {
         SectionHead("Games")
         if (s.on("draw")) GameCard("pen", Color(0xFFE8A200), "Draw & Guess", "Draw it, they guess it, turn by turn or live", s.drawTurns.size + s.roomInvites.size) { s.go(Route.Draw) }
         if (s.on("hum")) GameCard("music", HUM_COLOR, "Hum & Guess", "Hum a song, they name it from four", s.humWaiting.size) { s.go(Route.Hum) }
+        if (s.on("words")) GameCard("link", CHAIN_COLOR, "Word Chain", "Live: start your word with their last letter", s.playInvites.count { it.kind == "chain" }) { s.go(Route.Words("chain")) }
+        if (s.on("mind")) GameCard("users", MIND_COLOR, "Mind Match", "Answer 5 prompts in secret, score when you match", s.mindWaiting.size) { s.go(Route.Mind) }
+        if (s.on("words")) GameCard("book", STORY_COLOR, "One-Line Story", "Live: write a story together, one line each", s.playInvites.count { it.kind == "story" }) { s.go(Route.Words("story")) }
         if (s.on("couple")) GameCard("heart", Color(0xFFF91880), "Couple corner", "Daily questions about each other, notes, games for two", 0) { s.go(Route.Couple) }
         // every quiz topic
         SectionHead(if (fresh > 0) tr("Topics · {0} new this week").replace("{0}", "$fresh") else "Topics")

@@ -84,6 +84,20 @@ private fun JSONObject.str(k: String): String? = if (isNull(k)) null else optStr
 private fun <T> JSONArray?.list(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else (0 until length()).map { f(getJSONObject(it)) }
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
 
+data class PlayMove(val id: Long, val mine: Boolean, val body: String?, val ok: Boolean)
+data class PlayRoom(val id: String, val kind: String, val state: String, val friend: Card, val myTurn: Boolean, val leftMs: Int?, val turns: Int,
+                    val myLives: Int, val theirLives: Int, val won: Boolean?, val friendHere: Boolean, val need: String?, val moves: List<PlayMove>)
+data class PlayInvite(val id: String, val kind: String, val from: Card)
+fun playRoom(o: JSONObject) = PlayRoom(o.getString("id"), o.optString("kind"), o.optString("state"), card(o.getJSONObject("friend")), o.optBoolean("my_turn"),
+    if (o.isNull("left_ms")) null else o.optInt("left_ms"), o.optInt("turns"), o.optInt("my_lives"), o.optInt("their_lives"),
+    if (o.isNull("won")) null else o.optBoolean("won"), o.optBoolean("friend_here"), o.optString("need").takeIf { !o.isNull("need") && it.isNotBlank() },
+    o.optJSONArray("moves").list { PlayMove(it.getLong("id"), it.optBoolean("mine"), if (it.isNull("body")) null else it.optString("body"), it.optBoolean("ok", true)) })
+data class MindGame(val id: String, val state: String, val friend: Card, val matched: Int, val hits: List<Int>, val answered: Boolean, val theyAnswered: Boolean,
+                    val prompts: List<String>, val mine: List<String>?, val theirs: List<String>?)
+private fun strs(a: JSONArray?) = a?.let { x -> (0 until x.length()).map { x.optString(it) } }
+fun mindGame(o: JSONObject) = MindGame(o.getString("id"), o.optString("state"), card(o.getJSONObject("friend")), o.optInt("matched"),
+    o.optJSONArray("hits")?.let { a -> (0 until a.length()).map { a.optInt(it) } } ?: emptyList(), o.optBoolean("answered"), o.optBoolean("they_answered"),
+    strs(o.optJSONArray("prompts")) ?: emptyList(), strs(o.optJSONArray("mine")), strs(o.optJSONArray("theirs")))
 data class HumSong(val id: Int, val title: String, val film: String, val level: Int)
 data class HumWaiting(val id: Long, val from: Card, val ms: Int, val at: String)
 data class HumSent(val id: Long, val to: Card, val title: String, val state: String, val at: String)
@@ -271,6 +285,27 @@ class Game(val api: Api) {
     suspend fun setAnniversary(day: String?) { api.rpc("set_anniversary", args("p_day" to day)) }
     suspend fun myAnniversary(): String? = api.rpc("my_anniversary").let { if (it is String && it.isNotBlank()) it else null }
     suspend fun setDrawPack(pack: String) { api.rpc("set_draw_pack", args("p_pack" to pack)) }
+    // profile tabs
+    suspend fun profileGames(id: String): JSONObject? = api.rpc("profile_games", args("p_user" to id)) as? JSONObject
+    suspend fun setShowcase(badges: List<String>) { api.rpc("set_showcase", args("p_badges" to JSONArray(badges))) }
+
+    // live word games: word chain and one-line story
+    suspend fun playInvite(friend: String, kind: String): PlayRoom = playRoom(api.rpc("play_invite", args("p_friend" to friend, "p_kind" to kind)) as JSONObject)
+    suspend fun playInvites(): List<PlayInvite> = (api.rpc("play_invites") as? JSONArray).list { PlayInvite(it.getString("id"), it.optString("kind"), card(it.getJSONObject("from"))) }
+    suspend fun playJoin(id: String): PlayRoom = playRoom(api.rpc("play_join", args("p_room" to id)) as JSONObject)
+    suspend fun playDecline(id: String) { api.rpc("play_decline", args("p_room" to id)) }
+    suspend fun playLeave(id: String) { api.rpc("play_leave", args("p_room" to id)) }
+    suspend fun playState(id: String): PlayRoom = playRoom(api.rpc("play_state", args("p_room" to id)) as JSONObject)
+    suspend fun playMove(id: String, text: String): PlayRoom = playRoom(api.rpc("play_move", args("p_room" to id, "p_text" to text)) as JSONObject)
+    suspend fun playReject(id: String): PlayRoom = playRoom(api.rpc("play_reject", args("p_room" to id)) as JSONObject)
+
+    // mind match
+    suspend fun mindStart(friend: String): MindGame = mindGame(api.rpc("mind_start", args("p_friend" to friend)) as JSONObject)
+    suspend fun mindList(): List<MindGame> = (api.rpc("mind_list") as? JSONArray).list { mindGame(it) }
+    suspend fun mindOpen(id: String): MindGame? = (api.rpc("mind_open", args("p_game" to id)) as? JSONObject)?.let { mindGame(it) }
+    suspend fun mindAnswer(id: String, answers: List<String>): MindGame = mindGame(api.rpc("mind_answer", args("p_game" to id, "p_answers" to JSONArray(answers))) as JSONObject)
+    suspend fun mindClaim(id: String, index: Int): MindGame = mindGame(api.rpc("mind_claim", args("p_game" to id, "p_index" to index)) as JSONObject)
+
     // hum & guess
     suspend fun humOffer(): List<HumSong> = (api.rpc("hum_offer") as? JSONArray).list { HumSong(it.getInt("id"), it.optString("title"), it.optString("film"), it.optInt("level")) }
     suspend fun humSend(friend: String, song: Int, audio: String, ms: Int) { api.rpc("hum_send", args("p_friend" to friend, "p_song" to song, "p_audio" to audio, "p_ms" to ms)) }

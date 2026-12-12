@@ -62,6 +62,14 @@ fun inboxItems(s: AppState): List<InboxItem> {
         out += InboxItem("draw:${c.id}", c.friend, "pen", if (c.state == "pick") tr("Your turn to draw for {0}").replace("{0}", c.friend.name) else tr("Guess {0}'s drawing").replace("{0}", c.friend.name),
             tr("Draw & Guess"), "Open", { s.go(Route.DrawGame(c.id)) }, "Remove", tr("Game with {0} removed").replace("{0}", c.friend.name), { s.game.drawEnd(c.id) })
     }
+    s.playInvites.forEach { pi ->
+        out += InboxItem("play:${pi.id}", pi.from, if (pi.kind == "chain") "link" else "book",
+            (if (pi.kind == "chain") tr("{0} wants to play Word Chain") else tr("{0} wants to write a story with you")).replace("{0}", pi.from.name), tr("Live now"),
+            "Join", { s.launch { val r = s.game.playJoin(pi.id); s.go(Route.PlayRoom(r.id)) } }, "Decline", "Invite declined", { s.game.playDecline(pi.id) })
+    }
+    s.mindWaiting.forEach { g ->
+        out += InboxItem("mind:${g.id}", g.friend, "users", tr("Mind Match with {0}").replace("{0}", g.friend.name), tr("Your turn to answer"), "Answer", { s.go(Route.MindGame(g.id)) })
+    }
     s.humWaiting.forEach { h ->
         out += InboxItem("hum:${h.id}", h.from, "music", tr("{0} hummed a song").replace("{0}", h.from.name), tr("Hum & Guess"), "Listen", { s.go(Route.HumGuess(h.id)) })
     }

@@ -24,75 +24,64 @@ import java.time.LocalDate
 @Composable
 fun MeScreen() {
     val s = LocalApp.current; val p = pal; val prof = s.profile ?: return
-    var edit by remember { mutableStateOf(false) }; var name by remember { mutableStateOf(prof.card.name) }; var all by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { s.refreshProfile() }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    var g by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    var pinned by remember { mutableStateOf<List<String>?>(null) }
+    suspend fun load() { s.refreshProfile(); g = try { s.game.profileGames(s.me) } catch (_: Exception) { g } }
+    LaunchedEffect(Unit) { load() }
     val L = overallLevel(prof.card.xp); val tier = tierOf(prof.seasonPts); val next = TIERS.firstOrNull { it.from > prof.seasonPts }
     val acc = if (prof.answered > 0) prof.correct * 100 / prof.answered else 0
-    val got = BADGES.filter { it.id in prof.badges }; val todo = BADGES.filter { it.id !in prof.badges }
+    val show = pinned ?: g?.optJSONArray("showcase")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
     val top = prof.topics.entries.sortedByDescending { it.value.xp }.take(4)
 
-    Page(tabs = true) {
+    Page(tabs = true, onRefresh = { load() }) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             H1("Profile", Modifier.weight(1f)); IconBtn("history", "Match history") { s.go(Route.History) }; IconBtn("gear", "Settings") { s.go(Route.Settings) }
         }
-        CardBox(pad = 18.dp) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                LevelAvatar(prof.card.name, prof.card.color, prof.card.xp, 88.dp, prof.card.frame)
-                H1(prof.card.name, align = TextAlign.Center)
-                Small("@${prof.card.username} · ${titleFor(L.lv)} · ${L.need - L.into} XP to level ${L.lv + 1}", align = TextAlign.Center)
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                    listOf("Played" to "${prof.played}", "Won" to "${prof.won}", "Correct" to "$acc%", "Best streak" to "${prof.streakBest}").forEach { (k, v) ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Txt(v, size = 20.sp, display = true); Small(k) }
-                    }
-                }
-            }
+        ProfileHeader(prof.card, "@${prof.card.username} · ${tr(titleFor(L.lv))}\n" + tr("{0} XP to level {1}").replace("{0}", "${L.need - L.into}").replace("{1}", "${L.lv + 1}")) {
+            IconBtn("pen", "Edit profile") { s.sheet = { EditProfileSheet() } }
         }
-        if (edit) CardBox {
-            Label("Name"); Field(name, { name = it.take(24) }, "Your name")
-            Label("Colour")
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                COLORS.forEach { c -> Box(Modifier.size(34.dp).press(label = "Colour $c") { s.launch { s.game.updateProfile(color = c); s.refreshProfile() } }.clip(CircleShape).background(hex(c)).then(if (prof.card.color == c) Modifier.border(3.dp, p.ink, CircleShape) else Modifier)) }
-            }
-            Label("Avatar frame")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + (if ("squad" in prof.badges) listOf("heart" to "Heart") else emptyList()) + ("" to "None")).forEach { (id, n) ->
-                    Column(Modifier.press(label = "Frame $n") { s.launch { s.game.updateProfile(frame = id); s.refreshProfile() } }.clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, if ((prof.card.frame ?: "") == id) p.gold else p.line, RoundedCornerShape(12.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Avatar(prof.card.name, prof.card.color, 30.dp, id.ifBlank { null }); Small(n)
+        StatRow(listOf(tr("Played") to "${prof.played}", tr("Won") to "${prof.won}", tr("Correct") to "$acc%", tr("Best streak") to "${prof.streakBest}"))
+        ShowcaseRow(show, own = true)
+        Tabs(listOf("Overview", "Games", "Badges"), tab) { tab = it }
+        when (tab) {
+            0 -> {
+                CardBox {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val tc = hex(tier.color)
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tc.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon("medal", color = tc) }
+                        Column(Modifier.weight(1f)) {
+                            Txt(tr("{0} · {1} season").replace("{0}", tr(tier.name)).replace("{1}", tr(LocalDate.now().month.name.lowercase().replaceFirstChar { it.uppercase() })), weight = FontWeight.Bold, raw = true)
+                            Small("${prof.seasonPts} pts" + if (next != null) " · ${next.from - prof.seasonPts} to ${next.name}" else " · top tier!")
+                        }
                     }
+                    if (next != null) Bar((prof.seasonPts - tier.from).toFloat() / (next.from - tier.from))
                 }
-            }
-            Btn("Save", Modifier.fillMaxWidth(), kind = "cta") { s.launch { s.game.updateProfile(name = name); s.refreshProfile(); edit = false } }
-        } else Btn("Edit name, colour and frame", Modifier.fillMaxWidth(), icon = "pen") { name = prof.card.name; edit = true }
-
-        SectionHead("Season · ${LocalDate.now().month.name.lowercase().replaceFirstChar { it.uppercase() }}")
-        CardBox {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val tc = hex(tier.color)
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(tc.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon("medal", color = tc) }
-                Column(Modifier.weight(1f)) { H2(tier.name); Small("${prof.seasonPts} pts" + if (next != null) " · ${next.from - prof.seasonPts} to ${next.name}" else " · top tier!") }
-            }
-            if (next != null) Bar((prof.seasonPts - tier.from).toFloat() / (next.from - tier.from))
-            Small("Points from matches against people this month. Each tier unlocks an avatar frame.")
-        }
-        if (top.isNotEmpty()) {
-            SectionHead("Top topics")
-            CardBox {
-                top.forEach { (id, st) ->
-                    val t = s.topic(id); val l = levelOf(st.xp)
-                    Row(Modifier.press(label = t.name) { s.go(Route.TopicPage(id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TopicBadge(t, 36.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row { Txt(t.name, Modifier.weight(1f), 13.5.sp, FontWeight.Medium, lines = 1); Small("Lv ${l.lv} · ${titleFor(l.lv, TOPIC_TITLES)}") }
-                            Bar(l.pct)
+                PlayCalendar(g?.optJSONObject("calendar"))
+                DrawingGallery(g?.optJSONArray("drawings")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList())
+                if (top.isNotEmpty()) {
+                    SectionHead("Top topics")
+                    CardBox {
+                        top.forEach { (id, st) ->
+                            val t = s.topic(id); val l = levelOf(st.xp)
+                            Row(Modifier.press(label = t.name) { s.go(Route.TopicPage(id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                TopicBadge(t, 36.dp)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row { Txt(t.name, Modifier.weight(1f), 13.5.sp, FontWeight.Medium, lines = 1); Small("Lv ${l.lv} · ${titleFor(l.lv, TOPIC_TITLES)}") }
+                                    Bar(l.pct)
+                                }
+                            }
                         }
                     }
                 }
             }
+            1 -> GamesTab(prof, g, Triple(prof.played, prof.won, acc))
+            else -> BadgesTab(prof.badges, show) { id ->
+                val nextPins = if (id in show) show - id else (show + id).takeLast(3)
+                pinned = nextPins
+                s.launch { s.game.setShowcase(nextPins) }
+            }
         }
-        SectionHead("Badges · ${got.size}/${BADGES.size}", if (all) "Less" else "All") { all = !all }
-        BadgeGrid(if (all) BADGES else got + todo.take(3), prof.badges)
-
     }
 }
 
@@ -134,11 +123,14 @@ fun Seg(label: String, opts: List<Pair<String, Boolean>>, onPick: (Int) -> Unit)
 fun PlayerScreen(id: String) {
     val s = LocalApp.current; val p = pal
     var o by remember { mutableStateOf<org.json.JSONObject?>(null) }; var h by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
+    var g by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var rel by remember { mutableStateOf("none") }          // none · friends · sent · incoming
     var muted by remember { mutableStateOf(false) }
+    var tab by remember { mutableIntStateOf(0) }
     LaunchedEffect(id) {
         try {
             o = s.game.profileOf(id)
+            g = try { s.game.profileGames(id) } catch (_: Exception) { null }
             if (id != s.me) {
                 h = s.game.h2h(id)
                 muted = try { s.game.myMutes().any { it.id == id } } catch (_: Exception) { false }
@@ -148,27 +140,26 @@ fun PlayerScreen(id: String) {
     }
     val x = o
     Page {
-        TopBar()
+        TopBar(right = if (id != s.me && x != null) ({ IconBtn("more", "More") { s.sheet = { PlayerMoreSheet(card(x), muted) { muted = it } } } }) else null)
         if (x == null) { Skeleton(); return@Page }
         val c = card(x); val L = overallLevel(c.xp)
         val badges = x.optJSONArray("badges")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LevelAvatar(c.name, c.color, c.xp, 88.dp, c.frame); H1(c.name, align = TextAlign.Center)
-            Small("@${c.username} · ${titleFor(L.lv)}", align = TextAlign.Center)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Played" to x.optInt("played"), "Won" to x.optInt("won"), "Best" to x.optInt("best_score")).forEach { (k, v) -> CardBox(Modifier.weight(1f), pad = 12.dp) { Label(k); Txt("$v", size = 22.sp, display = true) } }
-        }
-        h?.let { (w, l, d) ->
-            CardBox { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Label("You vs ${c.name}")
-                Row { Txt("$w", size = 28.sp, color = p.good, display = true); Txt(" – ", size = 28.sp, display = true); Txt("$l", size = 28.sp, color = p.bad, display = true); if (d > 0) Txt(" – $d", size = 28.sp, display = true) }
-            } }
-        }
+        ProfileHeader(c, "@${c.username} · ${tr(titleFor(L.lv))}")
+        val played = x.optInt("played"); val won = x.optInt("won")
+        StatRow(listOf(tr("Played") to "$played", tr("Won") to "$won", tr("Best") to "${x.optInt("best_score")}", tr("Best streak") to "${x.optInt("streak_best")}"))
+        ShowcaseRow(g?.optJSONArray("showcase")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(), own = false)
         if (id != s.me) when (rel) {
-            "friends" -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Btn("Friends", Modifier.weight(1f), kind = "ghost", icon = "check") { s.toast("You're friends") }
-                Btn("Draw", Modifier.weight(1f), icon = "pen") { s.launch { val g = s.game.drawOpen(id); s.go(Route.DrawGame(g.id)) } }
+            "friends" -> {
+                // everything you can play with them, one tap away
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Btn("Challenge", Modifier.weight(1f), kind = "cta", icon = "swords") { s.startChallenge("mixed", id) }
+                    Btn("Draw", Modifier.weight(1f), icon = "pen") { s.launch { val dg = s.game.drawOpen(id); s.go(Route.DrawGame(dg.id)) } }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Btn("Hum", Modifier.weight(1f), icon = "music") { s.go(Route.HumRecord(c)) }
+                    Btn("Chain", Modifier.weight(1f), icon = "link") { s.launch { val r = s.game.playInvite(id, "chain"); s.go(Route.PlayRoom(r.id)) } }
+                    Btn("Mind", Modifier.weight(1f), icon = "users") { s.launch { val m = s.game.mindStart(id); s.go(Route.MindGame(m.id)) } }
+                }
             }
             "sent" -> Btn("Request sent", Modifier.fillMaxWidth(), kind = "ghost", icon = "hourglass") { s.toast("Waiting for them to accept") }
             else -> Btn(if (rel == "incoming") "Accept request" else "Add friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
@@ -179,17 +170,32 @@ fun PlayerScreen(id: String) {
                 }
             }
         }
-        SectionHead("Badges · ${badges.size}")
-        BadgeGrid(BADGES.filter { it.id in badges }, badges)
-        if (id != s.me) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Btn("Report", Modifier.weight(1f), kind = "ghost", icon = "flagx") { s.sheet = { ReportSheet(c) } }
-            // mute: no invites, challenges or notifications from them, but you stay friends
-            Btn(if (muted) "Unmute" else "Mute", Modifier.weight(1f), kind = "ghost", icon = "bell") {
-                s.launch { s.game.mute(id, !muted); muted = !muted; s.toast(if (muted) tr("Muted {0}: no invites or notifications from them").replace("{0}", c.name) else tr("Unmuted {0}").replace("{0}", c.name)) }
+        if (id != s.me) VsCard(c, h, g?.optJSONObject("vs"))
+        Tabs(listOf("Overview", "Games", "Badges"), tab) { tab = it }
+        when (tab) {
+            0 -> {
+                if (g?.has("calendar") != true) Small("Add each other as friends to see when they play and what they draw.")
+                PlayCalendar(g?.optJSONObject("calendar"))
+                DrawingGallery(g?.optJSONArray("drawings")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList())
             }
-            Btn("Block", Modifier.weight(1f), kind = "danger", icon = "block") { s.sheet = { BlockSheet(c) } }
+            1 -> GamesTab(null, g, Triple(played, won, 0).let { Triple(it.first, it.second, 0) })
+            else -> if (badges.isEmpty()) Small("No badges yet.") else BadgesTab(badges, emptyList(), null)
         }
     }
+}
+
+/** report, mute and block live behind the ⋯ button, out of the way */
+@Composable
+private fun PlayerMoreSheet(c: Card, muted: Boolean, setMuted: (Boolean) -> Unit) {
+    val s = LocalApp.current
+    H2(c.name)
+    Btn(if (muted) "Unmute" else "Mute", Modifier.fillMaxWidth(), sub = "No invites, challenges or notifications from them", icon = "bell") {
+        s.sheet = null
+        s.launch { s.game.mute(c.id, !muted); setMuted(!muted); s.toast(if (!muted) tr("Muted {0}: no invites or notifications from them").replace("{0}", c.name) else tr("Unmuted {0}").replace("{0}", c.name)) }
+    }
+    Btn("Report", Modifier.fillMaxWidth(), icon = "flagx") { s.sheet = { ReportSheet(c) } }
+    Btn("Block", Modifier.fillMaxWidth(), kind = "danger", icon = "block") { s.sheet = { BlockSheet(c) } }
+    Btn("Cancel", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null }
 }
 
 @Composable

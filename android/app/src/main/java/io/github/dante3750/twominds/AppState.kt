@@ -31,6 +31,10 @@ sealed class Route {
     data class DrawGame(val id: String) : Route()
     data class LiveDraw(val id: String) : Route()
     data object Hum : Route()
+    data class Words(val kind: String) : Route()
+    data class PlayRoom(val id: String) : Route()
+    data object Mind : Route()
+    data class MindGame(val id: String) : Route()
     data class HumRecord(val friend: io.github.dante3750.twominds.data.Card) : Route()
     data class HumGuess(val id: Long) : Route()
     data object League : Route()
@@ -89,6 +93,10 @@ class AppState(ctx: Context) {
     /** a friend asking to draw live together */
     var roomInvite by mutableStateOf<io.github.dante3750.twominds.data.RoomInvite?>(null)
     /** drawing games where it's my move, and live-draw invites: part of the inbox */
+    var playInvite by mutableStateOf<io.github.dante3750.twominds.data.PlayInvite?>(null)
+    var playInvites by mutableStateOf<List<io.github.dante3750.twominds.data.PlayInvite>>(emptyList())
+    private val seenPlays = mutableSetOf<String>()
+    var mindWaiting by mutableStateOf<List<io.github.dante3750.twominds.data.MindGame>>(emptyList())
     var humWaiting by mutableStateOf<List<io.github.dante3750.twominds.data.HumWaiting>>(emptyList())
     var drawTurns by mutableStateOf<List<io.github.dante3750.twominds.data.DrawCard>>(emptyList())
     var roomInvites by mutableStateOf<List<io.github.dante3750.twominds.data.RoomInvite>>(emptyList())
@@ -179,6 +187,11 @@ class AppState(ctx: Context) {
                 drawTurns = game.drawList().filter { it.myTurn }
             } catch (_: Exception) { }
             if (on("hum")) try { humWaiting = game.humList().waiting } catch (_: Exception) { }
+            if (on("words")) try {
+                val pi = game.playInvites(); playInvites = pi
+                pi.firstOrNull { it.id !in seenPlays }?.let { seenPlays.add(it.id); playInvite = it }
+            } catch (_: Exception) { }
+            if (on("mind")) try { mindWaiting = game.mindList().filter { it.state == "open" && !it.answered } } catch (_: Exception) { }
         } catch (_: Exception) { }
     }
 

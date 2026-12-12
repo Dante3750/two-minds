@@ -32,6 +32,9 @@ val BADGES = listOf(
     Badge("streak30", "Unstoppable", "Play 30 days in a row", "flame"), Badge("ldw", "Long-distance win", "Win a challenge link", "send"),
     Badge("live_win", "Face to face", "Win a live match", "users"),
     Badge("squad", "Better together", "Join with a friend's code (unlocks the heart frame)", "heart"),
+    Badge("picasso", "Picasso", "10 of your drawings guessed", "palette"), Badge("sharp_eye", "Sharp eye", "Guess 10 drawings", "eye"),
+    Badge("art_duo", "Art duo", "A Draw & Guess streak of 5", "pen"), Badge("songbird", "Songbird", "10 of your hums named", "music"),
+    Badge("good_ear", "Good ear", "Name 10 hums", "mic"), Badge("in_sync", "In sync", "A 7-day couple streak", "hearts"),
 )
 
 fun initial(name: String): String {
