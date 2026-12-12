@@ -228,7 +228,8 @@ fun EditProfileSheet() {
     }
     Label("Avatar frame")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + (if ("squad" in prof.badges) listOf("heart" to "Heart") else emptyList()) + ("" to "None")).forEach { (id, n) ->
+        (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + (if ("squad" in prof.badges) listOf("heart" to "Heart") else emptyList()) +
+            (if ("festive26" in prof.badges) listOf("snow" to "Snow") else emptyList()) + ("" to "None")).forEach { (id, n) ->
             Column(Modifier.press(label = "Frame $n") { s.launch { s.game.updateProfile(frame = id); s.refreshProfile() } }.clip(RoundedCornerShape(12.dp))
                 .border(1.dp, if ((s.profile?.card?.frame ?: "") == id) p.gold else p.line, RoundedCornerShape(12.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(prof.card.name, s.profile?.card?.color ?: prof.card.color, 30.dp, id.ifBlank { null }); Small(n)

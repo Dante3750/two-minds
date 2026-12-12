@@ -486,5 +486,18 @@ fun AdminScreen() {
                 }
             }
         }
+        // questions players get wrong most: either really hard, or the "right" answer is wrong (40+ tries and under 3% right are hidden by themselves)
+        var hard by remember { mutableStateOf<org.json.JSONArray?>(null) }
+        LaunchedEffect(Unit) { hard = try { s.game.adminHardQuestions() } catch (_: Exception) { null } }
+        hard?.takeIf { it.length() > 0 }?.let { a ->
+            SectionHead("Hardest questions")
+            (0 until a.length()).map { a.getJSONObject(it) }.forEach { q ->
+                CardBox(pad = 12.dp) {
+                    Small("${s.topic(q.optString("topic")).name} · ${q.optInt("right")}/${q.optInt("seen")} right" + if (q.optString("status") == "hidden") " · hidden" else "")
+                    Txt(q.optString("q"), size = 14.sp, raw = true)
+                    Txt("✓ ${q.optString("a")}", size = 13.sp, color = p.good, raw = true)
+                }
+            }
+        }
     }
 }

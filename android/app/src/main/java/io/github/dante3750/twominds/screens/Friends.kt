@@ -34,6 +34,8 @@ fun FriendsScreen() {
     var tick by remember { mutableIntStateOf(0) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var feed by remember { mutableStateOf<List<FeedItem>?>(null) }
+    var maybe by remember { mutableStateOf<List<Pair<Card, String>>>(emptyList()) }
+    LaunchedEffect(tick, s.friendsVersion) { maybe = try { s.game.friendSuggestions() } catch (_: Exception) { maybe } }
     LaunchedEffect(tab) { if (tab == 1) feed = try { s.game.friendFeed() } catch (_: Exception) { feed ?: emptyList() } }
     LaunchedEffect(tick, s.friendsVersion) {
         while (isActive) {
@@ -137,6 +139,26 @@ fun FriendsScreen() {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn("Live", Modifier.weight(1f), icon = "zap", color = p.good.copy(alpha = 0.16f), height = 42.dp) { s.sheet = { TopicPicker("Play live with ${f.card.name} on…") { s.startLive(it, f.card.id) } } }
                         Btn("Challenge", Modifier.weight(1f), kind = "cta", icon = "send", height = 42.dp) { s.sheet = { TopicPicker("Challenge ${f.card.name} on…") { s.startChallenge(it, f.card.id) } } }
+                    }
+                }
+            }
+        }
+        // people you may know: friends of friends, and people you played lately
+        val pending = fl.map { it.card.id }.toSet()
+        val sugg = maybe.filter { it.first.id !in pending }
+        if (sugg.isNotEmpty()) {
+            SectionHead("People you may know")
+            sugg.forEach { (c, why) ->
+                CardBox(pad = 12.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.press(label = c.name) { s.go(Route.Player(c.id)) }) { Avatar(c.name, c.color, 36.dp, c.frame) }
+                        Column(Modifier.weight(1f)) {
+                            Txt(c.name, weight = FontWeight.Bold, lines = 1)
+                            Small(if (why == "played") tr("You played them lately") else tr("{0} friend in common").replace("{0}", why.substringAfter(":")).let { if (why.substringAfter(":") != "1") tr("{0} friends in common").replace("{0}", why.substringAfter(":")) else it }, lines = 1)
+                        }
+                        Btn("Add", kind = "cta", icon = "useradd", height = 38.dp) {
+                            s.launch { val r = s.game.friendRequest(c.username); s.toast(if (r == "accepted") "You are friends now!" else "Request sent"); tick++ }
+                        }
                     }
                 }
             }

@@ -263,6 +263,7 @@ fun HumGuessScreen(id: Long) {
                 Txt(if (r.right) tr("You got it! +15 XP for you both") else tr("It was {0}").replace("{0}", r.title), size = 17.sp, weight = FontWeight.Bold,
                     color = if (r.right) p.good else p.ink, raw = true)
                 Btn(tr("Hum one back for {0}").replace("{0}", h.from.name), Modifier.fillMaxWidth(), kind = "cta", icon = "mic") { s.replace(Route.HumRecord(h.from)) }
+                Btn("Hum for someone else", Modifier.fillMaxWidth(), icon = "users") { s.sheet = { FriendPicker("Hum for…") { f -> s.sheet = null; s.replace(Route.HumRecord(f)) } } }
             }
         }
     }

@@ -184,6 +184,8 @@ fun PlayScreen(match: Match) {
                     Txt(if (quitArm) "Tap again to quit" else "Quit", size = 13.sp, weight = FontWeight.Medium, color = if (quitArm) Color.White else p.ink2)
                 }
                 Spacer(Modifier.weight(1f))
+                // sound on/off without leaving the match
+                IconBtn(if (s.sound) "sound" else "soundoff", if (s.sound) "Sound off" else "Sound on") { s.sound = !s.sound; s.saveSettings() }
                 Pill(t.name, t.icon, color)
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

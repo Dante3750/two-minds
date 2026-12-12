@@ -130,6 +130,9 @@ class AppState(ctx: Context) {
     fun resetTo(r: Route) { navKind = if (stack.size > 1) "pop" else "tab"; stack.clear(); stack.add(r) }
     var backGuard: (() -> Boolean)? = null
     var sheet by mutableStateOf<(@Composable () -> Unit)?>(null)
+    /** the first-run tour, shown once to a brand-new player */
+    var tour by mutableStateOf(false)
+    val favTopics get() = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).getString("fav_topics", "")!!.split(",").filter { it.isNotBlank() }
     /** true when handled; false lets Android leave the app */
     fun back(): Boolean {
         if (sheet != null) { sheet = null; return true }

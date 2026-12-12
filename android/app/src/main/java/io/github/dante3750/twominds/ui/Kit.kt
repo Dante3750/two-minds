@@ -25,6 +25,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
@@ -193,7 +195,7 @@ fun CardBox(modifier: Modifier = Modifier, border: Color? = null, pad: Dp = 16.d
 private val FRAMES = mapOf(
     "bronze" to listOf(0xFFF1B48A, 0xFF9A5A32), "silver" to listOf(0xFFFFFFFF, 0xFF8F9BB3), "gold" to listOf(0xFFFFF2B0, 0xFFE0A400),
     "plat" to listOf(0xFFBFF7F0, 0xFF5FD3C6), "diamond" to listOf(0xFFFF7AA2, 0xFF38D6FF), "flame" to listOf(0xFFFFD166, 0xFFFF2E63),
-    "heart" to listOf(0xFFF91880, 0xFFFF8FC7),
+    "heart" to listOf(0xFFF91880, 0xFFFF8FC7), "snow" to listOf(0xFFE8F6FF, 0xFF1D9BF0),
 )
 
 @Composable
@@ -256,6 +258,14 @@ fun Empty(icon: String, title: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(icon, 32.dp, p.muted); Txt(title, size = 20.sp, weight = FontWeight.ExtraBold, align = TextAlign.Center, spacing = (-0.3).sp); Small(text, align = TextAlign.Center)
     }
+}
+
+/** swipe left or right on a tabbed screen to move between tabs */
+fun Modifier.swipeTabs(at: Int, count: Int, onPick: (Int) -> Unit): Modifier = this.pointerInput(at, count) {
+    var dx = 0f
+    detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = {
+        if (dx < -120f && at < count - 1) onPick(at + 1) else if (dx > 120f && at > 0) onPick(at - 1)
+    }) { _, d -> dx += d }
 }
 
 /** X-style underline tabs for splitting one screen into a few calm sections */

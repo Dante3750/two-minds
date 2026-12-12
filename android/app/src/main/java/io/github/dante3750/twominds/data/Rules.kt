@@ -35,6 +35,7 @@ val BADGES = listOf(
     Badge("picasso", "Picasso", "10 of your drawings guessed", "palette"), Badge("sharp_eye", "Sharp eye", "Guess 10 drawings", "eye"),
     Badge("art_duo", "Art duo", "A Draw & Guess streak of 5", "pen"), Badge("songbird", "Songbird", "10 of your hums named", "music"),
     Badge("good_ear", "Good ear", "Name 10 hums", "mic"), Badge("in_sync", "In sync", "A 7-day couple streak", "hearts"),
+    Badge("festive26", "Winter Fest 2026", "Play 5 matches during Winter Fest", "snow"),
 )
 
 fun initial(name: String): String {

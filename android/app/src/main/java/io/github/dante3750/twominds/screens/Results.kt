@@ -189,6 +189,7 @@ fun ResultsScreen(id: String) {
                 }
             }
             if (res == "w") RatePrompt()
+            GuestNudge()
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Btn("See every round", Modifier.weight(1f), icon = "eye") { s.go(Route.Detail(x.id)) }
                 Btn("Home", Modifier.weight(1f), icon = "home") { s.resetTo(Route.Home) }
@@ -268,6 +269,28 @@ private fun RatePrompt() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Not now", Modifier.weight(1f), kind = "ghost", height = 40.dp) { open = false }
             Btn("Rate", Modifier.weight(1f), kind = "cta", icon = "star", height = 40.dp) { prefs.edit().putBoolean("done", true).apply(); open = false; openStore(ctx) }
+        }
+    }
+}
+
+/** guests: after a few games, a gentle nudge to save progress before it's lost with the phone */
+@Composable
+private fun GuestNudge() {
+    val s = LocalApp.current; val p = pal; val prof = s.profile ?: return
+    if (!prof.guest || prof.played < 3) return
+    var open by remember { mutableStateOf(true) }
+    if (!open) return
+    CardBox(pad = 14.dp, border = p.gold) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon("lock", 22.dp, p.goldText)
+            Column(Modifier.weight(1f)) {
+                Txt(tr("Save your {0} games").replace("{0}", "${prof.played}"), weight = FontWeight.Bold, raw = true)
+                Small("You're playing as a guest. Add Google or your email so your level, friends and streak are never lost.")
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn("Later", Modifier.weight(1f), kind = "ghost", height = 40.dp) { open = false }
+            Btn("Save my progress", Modifier.weight(1f), kind = "cta", height = 40.dp) { s.go(Route.Settings) }
         }
     }
 }

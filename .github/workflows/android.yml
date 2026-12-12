@@ -1,7 +1,7 @@
 name: Android app
 
-# Builds the native app (Kotlin + Jetpack Compose) on every push, runs the backend tests,
-# and publishes the APK as a download.
+# Every push: unit tests + build (apk), database tests (backend), the real app on an emulator (phone).
+# The APK is published only when all three pass, and every run writes a test report (job summary + test-report.md).
 on:
   push:
     branches: [native-app, hindi]
@@ -30,7 +30,10 @@ jobs:
       - run: pip install --quiet "psycopg[binary]"
       - name: Backend tests (migrations, game rules, privacy, weekly import)
         env: { PGHOST: localhost, PGPORT: '5432', PGUSER: postgres, PGPASSWORD: postgres }
-        run: supabase/tests/run.sh
+        run: set -o pipefail; supabase/tests/run.sh 2>&1 | tee "$GITHUB_WORKSPACE/backend.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: backend-log, path: backend.log }
 
   # the real app on an Android emulator, against a throwaway backend (Postgres + PostgREST + a stand-in for sign-in emails)
   phone:
@@ -93,6 +96,9 @@ jobs:
           grep -E "^FAIL |^ERROR|FATAL|Exception|FAILED:" -A3 /tmp/drive.log 2>/dev/null | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > /tmp/msg || true
           echo "::notice title=Phone test::$(cat /tmp/msg)"
           tail -5 /tmp/fake.log /tmp/pgrst.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone-log, path: /tmp/drive.log }
       - name: Publish screenshots
         if: always()
         run: cd android/e2e && zip -q -r "$GITHUB_WORKSPACE/phone-screens.zip" shots || true
@@ -122,7 +128,7 @@ jobs:
           VERSION_NAME: 2.1.${{ github.run_number }}
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain assembleRelease bundleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
+          gradle --no-daemon --console=plain testDebugUnitTest assembleRelease bundleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/two-minds-native.apk"
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/two-minds-play.aab"
           cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/two-minds-mapping.txt" || true
@@ -134,7 +140,18 @@ jobs:
             echo "::error title=Android build failed::$msg"
           fi
       - uses: actions/upload-artifact@v4
-        with: { name: two-minds-native-apk, path: "two-minds-native.apk\ntwo-minds-play.aab" }
+        if: always()
+        with: { name: unit-results, path: android/app/build/test-results/testDebugUnitTest/*.xml, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: two-minds-native-apk, path: "two-minds-native.apk\ntwo-minds-play.aab\ntwo-minds-mapping.txt" }
+
+  # only a build that passed every test becomes the download
+  publish:
+    needs: [apk, backend, phone]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: two-minds-native-apk }
       - name: Publish the download
         uses: softprops/action-gh-release@v2
         with:
@@ -155,3 +172,32 @@ jobs:
             `two-minds-play.aab` is the same build as an app bundle, for uploading to Google Play.
 
             Build ${{ github.run_number }} from `${{ github.ref_name }}` (${{ github.sha }}).
+
+  # one report per build, pass or fail: what ran, what broke, where to look
+  report:
+    needs: [apk, backend, phone]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { path: results }
+        continue-on-error: true
+      - name: Write the test report
+        env:
+          APK: ${{ needs.apk.result }}
+          BACKEND: ${{ needs.backend.result }}
+          PHONE: ${{ needs.phone.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: python3 .github/scripts/report.py results test-report.md && cat test-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-report-${{ github.ref_name }}
+          name: Test report (${{ github.ref_name }})
+          prerelease: true
+          make_latest: false
+          files: test-report.md
+          body: The latest build's test report is attached as test-report.md. Run ${{ github.run_number }}, ${{ github.sha }}.

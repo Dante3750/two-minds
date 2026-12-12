@@ -41,6 +41,9 @@ fun HomeScreen() {
     // a missed day is covered by the weekly streak freeze, so the streak still shows
     val streak = if (prof.streakDay == today || prof.streakDay == yesterday || (prof.streakDay == dayBefore && prof.freezeReady)) prof.streakCur else 0
     var lg by remember { mutableStateOf<League?>(null) }
+    var day by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    var event by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    LaunchedEffect(prof.played, s.inbox) { day = try { s.game.myDay() } catch (_: Exception) { day }; event = try { s.game.currentEvent() } catch (_: Exception) { event } }
     LaunchedEffect(prof.weekPoints) { lg = try { s.game.league() } catch (_: Exception) { lg } }
     // tell them once when the freeze saved their streak
     LaunchedEffect(prof.freezeUsed) {
@@ -50,7 +53,7 @@ fun HomeScreen() {
             s.toast(tr("❄️ Your streak freeze saved your {0}-day streak").replace("{0}", "${prof.streakCur}"))
         }
     }
-    val mine = prof.topics.entries.sortedByDescending { it.value.xp }.map { s.topic(it.key) }.filter { it.id != "mixed" }
+    val mine = (prof.topics.entries.sortedByDescending { it.value.xp }.map { s.topic(it.key) } + s.favTopics.map { s.topic(it) }).filter { it.id != "mixed" }.distinctBy { it.id }
     val row = (mine + s.playable.filter { it.id !in prof.topics }).distinctBy { it.id }.take(10)
 
     Page(tabs = true, onRefresh = { s.refreshProfile(); s.refreshInbox(); s.refreshTopics() }) {
@@ -75,10 +78,14 @@ fun HomeScreen() {
                     val rank = l.rows.indexOfFirst { it.me } + 1
                     Chip(tr("{0} League").replace("{0}", tr(leagueName(l.tier))) + if (rank > 0) " · #$rank" else "", "trophy", leagueColor(l.tier)) { s.go(Route.League) }
                 }
-                Chip(if (streak > 0) "$streak-day streak" else "Start a streak", "flame", Color(0xFFFF9F43))
-                if (streak > 0 && prof.freezeReady) Chip("Freeze ready", "snow", Color(0xFF1D9BF0))
+                // one streak for the whole app: play any 2 games a day
+                val gs = day?.optInt("streak") ?: 0
+                Chip(if (gs > 0) tr("{0}-day streak").replace("{0}", "$gs") else tr("Start a streak"), "flame", Color(0xFFFF9F43))
             }
+            day?.let { DailyGoal(it) }
         }
+        event?.let { EventCard(it) }
+        if (java.time.LocalDate.now().dayOfWeek.value in listOf(7, 1)) WrappedCard()
 
         // what needs me right now (the full list is behind the bell)
         InboxPreview(3)

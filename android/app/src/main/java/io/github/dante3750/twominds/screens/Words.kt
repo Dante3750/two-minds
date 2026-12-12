@@ -92,11 +92,14 @@ fun PlayRoomScreen(id: String) {
     var text by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
+    // moves arrive instantly over Supabase Realtime (a "poke" says something changed); a slower poll is the safety net
+    var poke by remember { mutableIntStateOf(0) }
+    val live = remember(id) { LiveChannel(s.api, "play-$id") { ev, _ -> if (ev == "poke") poke++ } }
+    DisposableEffect(id) { live.open(); onDispose { live.close() } }
+    suspend fun pull() { try { val n = s.game.playState(id); if (r?.myTurn == false && n.myTurn) Sfx.buzz("light"); r = n } catch (_: Exception) { } }
+    LaunchedEffect(poke) { if (poke > 0) pull() }
     LaunchedEffect(id) {
-        while (isActive) {
-            try { val n = s.game.playState(id); if (r?.myTurn == false && n.myTurn) Sfx.buzz("light"); r = n } catch (_: Exception) { }
-            delay(if (r?.state == "over") 5000 else 1000)
-        }
+        while (isActive) { pull(); delay(if (r?.state == "over") 6000 else if (live.joined) 3000 else 1000) }
     }
     // a smooth countdown between polls
     var left by remember { mutableIntStateOf(0) }
@@ -105,13 +108,13 @@ fun PlayRoomScreen(id: String) {
         val t = text.trim(); if (t.isEmpty() || busy) return
         busy = true; err = null
         s.launch {
-            try { r = s.game.playMove(id, t); text = ""; Sfx.play("tap") } catch (e: Exception) { err = s.errorText(e); Sfx.buzz("light") } finally { busy = false }
+            try { r = s.game.playMove(id, t); text = ""; Sfx.play("tap"); live.send("poke", org.json.JSONObject()) } catch (e: Exception) { err = s.errorText(e); Sfx.buzz("light") } finally { busy = false }
         }
     }
     Page(scroll = false) {
         val x = r
         TopBar(kindTitle(x?.kind ?: "chain"), x?.let { tr("with {0}").replace("{0}", it.friend.name) }, right = {
-            if (x != null && x.state != "over") IconBtn("close", "Leave") { s.launch { s.game.playLeave(id); s.back() } }
+            if (x != null && x.state != "over") IconBtn("close", "Leave") { s.launch { s.game.playLeave(id); live.send("poke", org.json.JSONObject()); s.back() } }
         })
         if (x == null) { Skeleton(); return@Page }
         val color = kindColor(x.kind)
@@ -144,7 +147,7 @@ fun PlayRoomScreen(id: String) {
         }
         val last = x.moves.lastOrNull()
         if (x.kind == "chain" && x.myTurn && last != null && !last.mine && last.body != null && last.ok)
-            Btn(tr("\"{0}\" is not a word!").replace("{0}", last.body), Modifier.fillMaxWidth(), kind = "ghost", icon = "flagx") { s.launch { try { r = s.game.playReject(id) } catch (e: Exception) { s.toast(s.errorText(e)) } } }
+            Btn(tr("\"{0}\" is not a word!").replace("{0}", last.body), Modifier.fillMaxWidth(), kind = "ghost", icon = "flagx") { s.launch { try { r = s.game.playReject(id); live.send("poke", org.json.JSONObject()) } catch (e: Exception) { s.toast(s.errorText(e)) } } }
         err?.let { Txt(it, size = 13.sp, color = p.bad, raw = true) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) { Field(text, { text = it.take(if (x.kind == "chain") 24 else 140); err = null }, if (!x.myTurn) tr("Wait for your turn…") else if (x.kind == "chain") tr("Your word") else tr("Your line"), tag = "play-input", keepFocus = true, onDone = { send() }) }
@@ -212,7 +215,12 @@ private fun OverCard(x: PlayRoom, ctx: android.content.Context) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Play again", Modifier.weight(1f), kind = "cta", icon = "repeat") { s.launch { val n = s.game.playInvite(x.friend.id, x.kind); s.replace(Route.PlayRoom(n.id)) } }
-            Btn("Done", Modifier.weight(1f)) { s.back() }
+            Btn("Someone else", Modifier.weight(1f), icon = "users") {
+                s.sheet = { FriendPicker("Play with…") { f -> s.sheet = null; s.launch { val n = s.game.playInvite(f.id, x.kind); s.replace(Route.PlayRoom(n.id)) } } }
+            }
         }
+        // something not OK in what they wrote? report it (and block them if needed)
+        Txt(tr("Report what {0} wrote").replace("{0}", x.friend.name), Modifier.press(label = "Report") { s.sheet = { ReportSheet(x.friend) } }.padding(vertical = 4.dp),
+            size = 13.sp, color = p.muted, raw = true)
     }
 }

@@ -43,6 +43,11 @@ fun App(s: AppState) {
             askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }
     LaunchedEffect(s.profile?.card?.id) { if (s.profile != null && s.pendingCouple) { s.pendingCouple = false; s.go(Route.Couple) } }
+    LaunchedEffect(s.profile?.card?.id) {
+        val pr = s.profile ?: return@LaunchedEffect
+        val sp = s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        if (!sp.getBoolean("tour_done", false)) { if (pr.played == 0) s.tour = true else sp.edit().putBoolean("tour_done", true).apply() }
+    }
     LaunchedEffect(s.profile?.card?.id) { val c = s.pendingAdd; if (s.profile != null && c != null) { s.pendingAdd = null; s.addFromLink(c) } }
     LaunchedEffect(s.profile?.card?.id) { val id = s.pendingChallenge; if (s.profile != null && id != null) { s.pendingChallenge = null; s.go(Route.Challenge(id)) } }
     LaunchedEffect(s.showWhatsNew) { if (s.showWhatsNew) { s.showWhatsNew = false; s.sheet = { WhatsNewSheet() } } }
@@ -75,6 +80,7 @@ fun App(s: AppState) {
                     InvitePopup()
                     RoomInvitePopup()
                     PlayInvitePopup()
+                    if (s.tour) TourOverlay()
                 }
             }
             UndoHost(s)

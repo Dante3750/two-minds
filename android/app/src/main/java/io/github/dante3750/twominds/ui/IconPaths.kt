@@ -10,6 +10,8 @@ val ICON_PATHS: Map<String, List<Pair<String, Boolean>>> = mapOf(
     "user" to listOf(Pair("M8.0 8.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0z", false), Pair("M4 21a8 8 0 0 1 16 0", false)),
     "swords" to listOf(Pair("M14.5 17.5 3 6V3h3l11.5 11.5", false), Pair("m13 19 6-6M16 16l4 4M19 21l2-2", false), Pair("M9.5 6.5 13 3h3v3l-3.5 3.5", false), Pair("m5 14 4 4M7 17l-3 3M3 19l2 2", false)),
     "at" to listOf(Pair("M12 15.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z", false), Pair("M15.5 8.5v4.5a2.75 2.75 0 0 0 5.5 0V12a9 9 0 1 0-3.6 7.2", false)),
+    "sound" to listOf(Pair("M4 9.5h3.5L12 5.5v13l-4.5-4H4z", false), Pair("M15.5 9a4 4 0 0 1 0 6", false), Pair("M18.5 6.5a7.5 7.5 0 0 1 0 11", false)),
+    "soundoff" to listOf(Pair("M4 9.5h3.5L12 5.5v13l-4.5-4H4z", false), Pair("M16 9.5l5 5M21 9.5l-5 5", false)),
     "mic" to listOf(Pair("M12 2.5a3 3 0 0 0-3 3v6.5a3 3 0 0 0 6 0V5.5a3 3 0 0 0-3-3z", false), Pair("M18.5 10.5v1.5a6.5 6.5 0 0 1-13 0v-1.5", false), Pair("M12 18.5v3", false)),
     "stop" to listOf(Pair("M7 7h10v10H7z", true)),
     "play" to listOf(Pair("M7.5 4.8v14.4l12-7.2z", true)),

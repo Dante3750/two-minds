@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -243,19 +244,48 @@ fun openUpdate(ctx: Context) = if (AppInfo.fromPlay(ctx)) openStore(ctx) else op
 
 // ================================================================ sheets
 @Composable
-fun FeedbackSheet(kind: String) {
+fun FeedbackSheet(kind: String, shot: android.graphics.Bitmap? = null) {
     val s = LocalApp.current; val p = pal
     var k by remember { mutableStateOf(kind) }
     var body by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var withShot by remember { mutableStateOf(shot != null) }
     H2(if (k == "bug") "Report a problem" else "Send an idea")
     Seg("About", listOf("Problem" to (k == "bug"), "Idea" to (k == "idea"), "Other" to (k == "other"))) { k = listOf("bug", "idea", "other")[it] }
     Field(body, { body = it.take(2000) }, if (k == "bug") "What happened? What did you expect?" else "Tell us your idea", tag = "feedback", multi = true)
+    if (shot != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.foundation.Image(shot.asImageBitmap(), contentDescription = "Screenshot", modifier = Modifier.height(120.dp).clip(RoundedCornerShape(10.dp)))
+        Column(Modifier.weight(1f)) {
+            Txt("Screenshot attached", weight = FontWeight.SemiBold)
+            Small("Taken when you shook the phone. Check nothing private is on it.")
+            ToggleLine("Send the screenshot", withShot) { withShot = it }
+        }
+    }
     Small("Your app version and phone model are sent with it, so we can fix things faster.")
     Btn("Send", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = body.isNotBlank()) {
         busy = true
-        s.launch { try { s.game.sendFeedback(k, body.trim()); s.sheet = null; s.toast("Thanks! We read every message.") } finally { busy = false } }
+        s.launch {
+            try {
+                if (shot != null && withShot) s.game.sendFeedbackShot(k, body.trim(), shotText(shot)) else s.game.sendFeedback(k, body.trim())
+                s.sheet = null; s.toast("Thanks! We read every message.")
+            } catch (e: Exception) { s.toast(s.errorText(e)) } finally { busy = false }
+        }
     }
+}
+
+@Composable
+private fun ToggleLine(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.press(label = label) { onChange(!on) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Switch(on); Txt(label, size = 13.sp)
+    }
+}
+
+/** a small JPEG, as text, so it fits in the feedback row */
+private fun shotText(b: android.graphics.Bitmap): String {
+    val w = 540; val h = (b.height * w.toFloat() / b.width).toInt().coerceAtLeast(1)
+    val small = android.graphics.Bitmap.createScaledBitmap(b, w, h, true)
+    val out = java.io.ByteArrayOutputStream(); small.compress(android.graphics.Bitmap.CompressFormat.JPEG, 55, out)
+    return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
 }
 
 @Composable

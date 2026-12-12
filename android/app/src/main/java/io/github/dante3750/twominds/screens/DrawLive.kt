@@ -56,8 +56,10 @@ fun LiveDrawScreen(id: String) {
     val roundNow by rememberUpdatedState(room?.round ?: 0)
     val iDrawNow by rememberUpdatedState(room?.iDraw == true)
 
+    var pokeN by remember { mutableIntStateOf(0) }     // the other phone changed something (a guess, a new round): fetch now
     val chan = remember(id) {
         LiveChannel(s.api, "draw-$id") { ev, b ->
+            if (ev == "poke") { pokeN++; return@LiveChannel }
             if (!iDrawNow && b.optInt("r") == roundNow) when (ev) {
                 "set" -> { val a = b.optJSONArray("s") ?: JSONArray(); strokes.clear(); strokes.addAll((0 until a.length()).map { strokeOf(a.getJSONObject(it)) }); liveLine = null; liveRound = roundNow }
                 "cur" -> { liveLine = strokeOf(b); liveRound = roundNow }
@@ -73,6 +75,7 @@ fun LiveDrawScreen(id: String) {
         if (!r.iDraw && r.strokes != null && liveRound != r.round) { strokes.clear(); strokes.addAll(r.strokes); liveLine = null }
         room = r
     }
+    LaunchedEffect(pokeN) { if (pokeN > 0) try { show(s.game.roomState(id)) } catch (_: Exception) { } }
     LaunchedEffect(id) {
         while (isActive) {
             try { show(s.game.roomState(id)) } catch (e: Exception) { if (room == null) s.toast(s.errorText(e)) }
@@ -110,7 +113,7 @@ fun LiveDrawScreen(id: String) {
                 Small("We sent them an invite. Keep this open.", align = TextAlign.Center)
                 Btn("Cancel", Modifier.fillMaxWidth()) { s.launch { s.game.roomLeave(id) }; s.back() }
             }
-            "pick" -> if (r.iDraw) PickWords(id) { show(it) }
+            "pick" -> if (r.iDraw) PickWords(id) { show(it); chan.send("poke", JSONObject()) }
                 else Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Avatar(r.friend.name, r.friend.color, 72.dp, r.friend.frame)
                     H2(tr("{0} is picking a word…").replace("{0}", r.friend.name), align = TextAlign.Center)
@@ -166,9 +169,9 @@ fun LiveDrawScreen(id: String) {
                 }
                 // the word: blanks while guessing, the answer once it's over
                 if (!r.iDraw && r.state == "drawing") Txt((if (r.hint.size == r.size) r.hint.map { it.ifEmpty { "_" } } else List(r.size) { "_" }).joinToString(" "), Modifier.fillMaxWidth(), 22.sp, FontWeight.Bold, p.ink, align = TextAlign.Center, raw = true, spacing = 2.sp)
-                if (r.state == "reveal") RevealCard(r, if (r.iDraw) strokes.toList() else (r.strokes ?: strokes.toList())) { s.launch { show(s.game.roomNext(id)) } }
+                if (r.state == "reveal") RevealCard(r, if (r.iDraw) strokes.toList() else (r.strokes ?: strokes.toList())) { s.launch { show(s.game.roomNext(id)); chan.send("poke", JSONObject()) } }
                 else Chat(r, Modifier.weight(1f, fill = false))
-                if (!r.iDraw && r.state == "drawing") GuessBox { text -> scope.launch { try { show(s.game.roomGuess(id, text)) } catch (e: Exception) { s.toast(s.errorText(e)) } } }
+                if (!r.iDraw && r.state == "drawing") GuessBox { text -> scope.launch { try { show(s.game.roomGuess(id, text)); chan.send("poke", JSONObject()) } catch (e: Exception) { s.toast(s.errorText(e)) } } }
             }
         }
     }

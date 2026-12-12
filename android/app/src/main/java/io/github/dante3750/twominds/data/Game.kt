@@ -285,6 +285,19 @@ class Game(val api: Api) {
     suspend fun setAnniversary(day: String?) { api.rpc("set_anniversary", args("p_day" to day)) }
     suspend fun myAnniversary(): String? = api.rpc("my_anniversary").let { if (it is String && it.isNotBlank()) it else null }
     suspend fun setDrawPack(pack: String) { api.rpc("set_draw_pack", args("p_pack" to pack)) }
+    // 2.5: daily goal, your week, events, people you may know, feedback with a screenshot
+    suspend fun myDay(): JSONObject? = api.rpc("my_day") as? JSONObject
+    suspend fun myWrapped(): JSONObject? = api.rpc("my_wrapped") as? JSONObject
+    suspend fun currentEvent(): JSONObject? = api.rpc("current_event") as? JSONObject
+    suspend fun friendSuggestions(): List<Pair<Card, String>> = (api.rpc("friend_suggestions") as? JSONArray).list {
+        card(it.getJSONObject("card")) to (if (it.optBoolean("recent")) "played" else "mutual:${it.optInt("mutual")}")
+    }
+    suspend fun sendFeedbackShot(kind: String, body: String, shot: String?) {
+        api.rpc("send_feedback_shot", args("p_kind" to kind, "p_body" to body, "p_version" to "${AppInfo.versionName} (${AppInfo.versionCode})",
+            "p_device" to "${AppInfo.device} · Android ${AppInfo.android}", "p_shot" to shot))
+    }
+    suspend fun adminHardQuestions(): JSONArray = api.rpc("admin_hard_questions") as? JSONArray ?: JSONArray()
+
     // profile tabs
     suspend fun profileGames(id: String): JSONObject? = api.rpc("profile_games", args("p_user" to id)) as? JSONObject
     suspend fun setShowcase(badges: List<String>) { api.rpc("set_showcase", args("p_badges" to JSONArray(badges))) }

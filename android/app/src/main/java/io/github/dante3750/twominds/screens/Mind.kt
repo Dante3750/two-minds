@@ -95,7 +95,12 @@ fun MindGameScreen(id: String) {
                         s.launch { g = s.game.mindClaim(id, i) }
                     }
                 }
-                Btn("Play again", Modifier.fillMaxWidth(), kind = "cta", icon = "repeat") { s.launch { val n = s.game.mindStart(x.friend.id); s.replace(Route.MindGame(n.id)) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Btn("Play again", Modifier.weight(1f), kind = "cta", icon = "repeat") { s.launch { val n = s.game.mindStart(x.friend.id); s.replace(Route.MindGame(n.id)) } }
+                    Btn("Someone else", Modifier.weight(1f), icon = "users") {
+                        s.sheet = { FriendPicker("Play with…") { f -> s.sheet = null; s.launch { val n = s.game.mindStart(f.id); s.replace(Route.MindGame(n.id)) } } }
+                    }
+                }
             }
         }
     }

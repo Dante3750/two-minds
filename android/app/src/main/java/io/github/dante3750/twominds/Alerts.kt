@@ -201,7 +201,9 @@ object Alerts {
 
     private fun topicName(id: String) = when (id) { "mixed" -> "Mixed Bag"; "daily" -> "Daily Duel"; else -> id.replaceFirstChar { it.uppercase() } }
 
-    private fun post(ctx: Context, id: Int, title: String, text: String, link: String?) {
+    private const val GROUP = "two-minds"
+
+    fun post(ctx: Context, id: Int, title: String, text: String, link: String?) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val open = Intent(ctx, MainActivity::class.java).apply {
@@ -209,11 +211,50 @@ object Alerts {
             if (link != null) { action = Intent.ACTION_VIEW; data = Uri.parse(link) }
         }
         val pi = PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        // "Remind me in 1 hour": hides it now and brings it back later
+        val later = PendingIntent.getBroadcast(ctx, id, Intent(ctx, SnoozeReceiver::class.java)
+            .putExtra("id", id).putExtra("title", tr(title)).putExtra("text", tr(text)).putExtra("link", link),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat).setColor(0xFFFF4FA3.toInt())
             .setContentTitle(tr(title)).setContentText(tr(text)).setAutoCancel(true).setContentIntent(pi)
+            .addAction(0, tr("Remind me in 1 hour"), later)
+            .setGroup(GROUP)
             .setPriority(NotificationCompat.PRIORITY_HIGH).build()
-        try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) { }
+        try {
+            val nm = NotificationManagerCompat.from(ctx)
+            nm.notify(id, n)
+            // three or more waiting: bundle them under one summary instead of a wall of pings
+            val mine = (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).activeNotifications
+                .filter { it.notification.group == GROUP && it.id != SUMMARY }
+            if (mine.size >= 3) {
+                val style = NotificationCompat.InboxStyle()
+                mine.take(6).forEach { sb -> sb.notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.let { style.addLine(it) } }
+                nm.notify(SUMMARY, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat).setColor(0xFFFF4FA3.toInt())
+                    .setContentTitle(tr("{0} things waiting in Two Minds").replace("{0}", "${mine.size}")).setStyle(style)
+                    .setGroup(GROUP).setGroupSummary(true).setAutoCancel(true).setContentIntent(pi).build())
+            }
+        } catch (_: SecurityException) { }
+    }
+    private const val SUMMARY = 999
+}
+
+/** "Remind me in 1 hour" on a notification */
+class SnoozeReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(ctx: Context, i: Intent) {
+        val id = i.getIntExtra("id", 0)
+        NotificationManagerCompat.from(ctx).cancel(id)
+        val data = androidx.work.Data.Builder().putInt("id", id).putString("title", i.getStringExtra("title")).putString("text", i.getStringExtra("text"))
+            .putString("link", i.getStringExtra("link")).build()
+        androidx.work.WorkManager.getInstance(ctx).enqueue(androidx.work.OneTimeWorkRequestBuilder<SnoozeWorker>()
+            .setInitialDelay(1, java.util.concurrent.TimeUnit.HOURS).setInputData(data).build())
+    }
+}
+class SnoozeWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val d = inputData
+        Alerts.post(applicationContext, d.getInt("id", 0), d.getString("title") ?: return Result.success(), d.getString("text") ?: "", d.getString("link"))
+        return Result.success()
     }
 }
 

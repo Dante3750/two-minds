@@ -44,7 +44,7 @@ fun MeScreen() {
         StatRow(listOf(tr("Played") to "${prof.played}", tr("Won") to "${prof.won}", tr("Correct") to "$acc%", tr("Best streak") to "${prof.streakBest}"))
         ShowcaseRow(show, own = true)
         Tabs(listOf("Overview", "Games", "Badges"), tab) { tab = it }
-        when (tab) {
+        Column(Modifier.fillMaxWidth().swipeTabs(tab, 3) { tab = it }, verticalArrangement = Arrangement.spacedBy(12.dp)) { when (tab) {
             0 -> {
                 CardBox {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,7 +81,7 @@ fun MeScreen() {
                 pinned = nextPins
                 s.launch { s.game.setShowcase(nextPins) }
             }
-        }
+        } }
     }
 }
 
@@ -172,7 +172,7 @@ fun PlayerScreen(id: String) {
         }
         if (id != s.me) VsCard(c, h, g?.optJSONObject("vs"))
         Tabs(listOf("Overview", "Games", "Badges"), tab) { tab = it }
-        when (tab) {
+        Column(Modifier.fillMaxWidth().swipeTabs(tab, 3) { tab = it }, verticalArrangement = Arrangement.spacedBy(12.dp)) { when (tab) {
             0 -> {
                 if (g?.has("calendar") != true) Small("Add each other as friends to see when they play and what they draw.")
                 PlayCalendar(g?.optJSONObject("calendar"))
@@ -180,7 +180,7 @@ fun PlayerScreen(id: String) {
             }
             1 -> GamesTab(null, g, Triple(played, won, 0).let { Triple(it.first, it.second, 0) })
             else -> if (badges.isEmpty()) Small("No badges yet.") else BadgesTab(badges, emptyList(), null)
-        }
+        } }
     }
 }
 

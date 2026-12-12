@@ -32,3 +32,4 @@ python3 tests/test_polish.py
 python3 tests/test_social.py
 python3 tests/test_games_more.py
 python3 tests/test_new_games.py
+python3 tests/test_v25.py

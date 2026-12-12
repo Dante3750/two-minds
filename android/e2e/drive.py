@@ -132,6 +132,8 @@ try:
     check('setup screen after sign-in', wait('What should we call you?', 20) is not None)
     tap('name'); type_('Ananya'); time.sleep(0.5); shot('03_setup')
     press('Start playing')
+    check('first-run tour shows', wait('What do you like?', 15) is not None); shot('03b_tour')
+    if find('Skip') is not None: tap('Skip'); time.sleep(1)
     check('home after setup', wait('Find an opponent', 25) is not None); time.sleep(1.5); shot('04_home')
     scroll(); shot('05_home_scrolled')
 
@@ -447,6 +449,7 @@ try:
         tap_clear('Just try it first: play as a guest'); time.sleep(3)
         check('guest: setup after trying as a guest', wait('What should we call you?', 15) is not None)
         tap('name'); type_('Guesty'); hide_keyboard(); time.sleep(0.5); tap_clear('Start playing'); time.sleep(3)
+        if wait('Skip', 8) is not None: tap('Skip'); time.sleep(1)
         check('guest: home says you are a guest', wait("You're playing as a guest", 15) is not None); shot('70_guest_home')
         tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5); shot('71_guest_settings')
         tap_clear('Leave guest account'); time.sleep(1.2); shot('72_guest_leave')
