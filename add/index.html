@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add me on Two Minds</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Play Two Minds with me">
+<meta property="og:description" content="A quiz game for two. Tap to add me as a friend.">
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --ink:#0f1419; --muted:#536471; --line:#eff3f4; --p1:#f4212e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --ink:#e7e9ea; --muted:#71767b; --line:#2f3336; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--ink);
+         font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px 16px; text-align:center; }
+  main { max-width:380px; width:100%; }
+  h1 { font-size:30px; margin:0 0 6px; letter-spacing:-.6px; font-weight:800; }
+  p { color:var(--muted); margin:6px 0 22px; }
+  .code { display:inline-block; font-weight:800; letter-spacing:3px; font-size:22px; padding:8px 16px; border:1px solid var(--line); border-radius:14px; margin-bottom:22px; }
+  a.btn { display:block; padding:15px; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:700; text-decoration:none; font-size:16px; margin-top:10px; }
+  a.alt { background:transparent; color:var(--ink); border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two Minds</h1>
+  <p>You've been invited to play. Open the app to add your friend; if you're new, you both get the heart frame.</p>
+  <div class="code" id="code"></div>
+  <a class="btn" id="open" href="#">Open in Two Minds</a>
+  <a class="btn alt" href="https://play.google.com/store/apps/details?id=io.github.dante3750.twominds">Get it on Google Play</a>
+</main>
+<script>
+  var c = (new URLSearchParams(location.search).get('c') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16);
+  var pretty = c.toUpperCase(); if (pretty.length === 6) pretty = pretty.slice(0, 3) + ' ' + pretty.slice(3);
+  document.getElementById('code').textContent = pretty || '—';
+  // Android: hand the code to the app if it's installed, else fall back to the Play Store
+  var target = 'intent://add?c=' + encodeURIComponent(c) + '#Intent;scheme=twominds;package=io.github.dante3750.twominds;' +
+    'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=io.github.dante3750.twominds') + ';end';
+  document.getElementById('open').href = /Android/i.test(navigator.userAgent) ? target : 'twominds://add?c=' + encodeURIComponent(c);
+</script>
+</body>
+</html>
