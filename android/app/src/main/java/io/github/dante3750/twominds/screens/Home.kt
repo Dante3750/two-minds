@@ -75,13 +75,13 @@ fun HomeScreen() {
                 }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip(if (streak > 0) "$streak-day streak" else "Start a streak", "flame", Color(0xFFFF9F43))
-                Chip("${tier.name} · ${prof.seasonPts} pts", "medal", hex(tier.color))
-                if (streak > 0 && prof.freezeReady) Chip("Freeze ready", "snow", Color(0xFF1D9BF0))
                 lg?.let { l ->
                     val rank = l.rows.indexOfFirst { it.me } + 1
                     Chip(tr("{0} League").replace("{0}", tr(leagueName(l.tier))) + if (rank > 0) " · #$rank" else "", "trophy", leagueColor(l.tier)) { s.go(Route.League) }
                 }
+                Chip(if (streak > 0) "$streak-day streak" else "Start a streak", "flame", Color(0xFFFF9F43))
+                Chip("${tier.name} · ${prof.seasonPts} pts", "medal", hex(tier.color))
+                if (streak > 0 && prof.freezeReady) Chip("Freeze ready", "snow", Color(0xFF1D9BF0))
             }
         }
 

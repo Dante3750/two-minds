@@ -66,7 +66,7 @@ def tap_clear(label, tries=8, exact=True):
         n = find(label, exact)
         if n is not None:
             a = list(map(int, re.findall(r'\d+', n.get('bounds'))))
-            if a[1] > 200 and a[3] < 1850: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
+            if a[1] > 200 and a[3] < 2050: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
         scroll()
     raise RuntimeError(f'not found clear of the tab bar: {label}')
 def type_(text): dismiss_anr(); adb('shell', 'input', 'text', text.replace(' ', '%s')); time.sleep(0.5)

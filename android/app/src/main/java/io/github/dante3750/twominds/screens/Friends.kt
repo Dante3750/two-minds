@@ -76,7 +76,7 @@ fun FriendsScreen() {
             }
         }
         // new here and joined without a code? enter one now (first week only)
-        val newbie = !prof.invited && try { java.time.Duration.between(Instant.parse(prof.createdAt.replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" }), Instant.now()).toDays() < 7 } catch (_: Exception) { false }
+        val newbie = list != null && !prof.invited && friends.isEmpty() && try { java.time.Duration.between(Instant.parse(prof.createdAt.replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" }), Instant.now()).toDays() < 7 } catch (_: Exception) { false }
         if (newbie) {
             var code2 by remember { mutableStateOf("") }
             CardBox(border = p.p1.copy(alpha = 0.4f)) {
