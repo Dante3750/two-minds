@@ -57,7 +57,7 @@ fun ProfileHeader(c: Card, sub: String, right: (@Composable () -> Unit)? = null)
                     size = 13.sp, weight = FontWeight.Bold, color = accent, raw = true, lines = 1)
                 Txt(sub, size = 12.sp, color = ink.copy(alpha = 0.75f), raw = true, lines = 2)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(top = if (right != null) 30.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Emblem(st, 56.dp, "trophy")
                 if (best != null) BadgeMedal(best, true, 30.dp)
             }
