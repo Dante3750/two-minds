@@ -81,3 +81,28 @@ Don't upload anything to Play until Google approves it (a new upload restarts th
 - Word lists in English, Hindi and Malayalam (everyday things, Bollywood, cricket, food, Kerala).
 - Friends and partner only (no strangers), with Report on every drawing.
 - Later: live mode where the guess happens while you draw (needs real-time messaging).
+
+## 2.3 cleanup list (agreed 12 Dec; list first, build later)
+Your items
+1. Leave guest account (built and pushed; phone test still to check)
+2. Stop draw requests: Decline on live-draw invites (+ "Not now" declines); no invites from blocked people (database part written)
+3. Remove pending drawings (gone for both), with Undo bar or "are you sure?" (database part written)
+Same kind of gap
+4. Decline a challenge in your inbox
+5. Live quiz invite "Not now" tells the inviter
+6. Received friend request: decline + block
+7. Love notes: delete a note / turn off notes
+8. Mute a person (stop invites) without blocking
+9. Hide a match from history
+10. Per-person notification mute
+Confusing
+11. Two tier systems on Home (League vs Season): merge or explain
+12. Recap plurals ("1 matches", "1 days") in en/hi/ml
+13. Near-empty league: explain it fills up
+14. Guests: hint where friends are needed (Draw, Couple, Live)
+15. Old draw games with no turn for 14+ days disappear
+Polish
+16. Live draw: visible Leave button; the other side is told
+17. First-match tip for the 50:50
+18. Offline: friendly message on draw/live screens instead of raw errors
+19. Check the share-card picture on a real phone
