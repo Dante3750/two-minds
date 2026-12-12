@@ -53,8 +53,9 @@ fun SettingsScreen() {
             }
         }
         else Group("Account") {
-            SetRow("mail", s.api.email ?: "", "Signed in with this email", raw = true)
-            SetRow("user", "@" + (prof?.card?.username ?: ""), "Change your username (once a month)", raw = true) { s.sheet = { ChangeUsernameSheet() } }
+            // your name first; the sign-in email is just a small line under it
+            SetRow("user", prof?.card?.name ?: "", s.api.email ?: "", raw = true) { s.sheet = { EditProfileSheet() } }
+            SetRow("at", "@" + (prof?.card?.username ?: ""), "Change your username (once a month)", raw = true) { s.sheet = { ChangeUsernameSheet() } }
             SetRow("lock", "Change password", "We email you a code first") { s.sheet = { ChangePasswordSheet() } }
             SetRow("logout", "Sign out", last = true) { s.signOut() }
         }

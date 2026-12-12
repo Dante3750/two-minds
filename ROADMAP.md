@@ -156,3 +156,9 @@ New games
 10. Accessibility and performance pass (2 GB phone, large text, TalkBack)
 11. Polish: haptics on answers, sound toggle, swipe between profile tabs, confetti, dark-mode check
 12. Safety: profanity filter on Story/Word Chain text, report button on stories
+Added to the 2.5 list (top 5 of the next ideas):
+13. Rematch / "Play again" at the end of every game, plus "Play with someone else"
+14. Friend suggestions: people your friends play with, people you played recently
+17. Seasonal events (Diwali, Onam, Christmas, IPL, Valentine's): themed questions, draw words, frame, limited badge
+22. Shake to send feedback with a screenshot, to the admin inbox
+24. Guests: after 3 games, a gentle nudge to save progress with Google or email

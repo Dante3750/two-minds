@@ -9,6 +9,7 @@ val ICON_PATHS: Map<String, List<Pair<String, Boolean>>> = mapOf(
     "hearts" to listOf(Pair("M9.5 19s-6-3.7-7.4-7.5A3.9 3.9 0 0 1 9.5 7.7a3.9 3.9 0 0 1 7.4 3.8", false), Pair("M16.5 21s-4.4-2.7-5.4-5.5a2.9 2.9 0 0 1 5.4-2.3 2.9 2.9 0 0 1 5.4 2.3c-1 2.8-5.4 5.5-5.4 5.5z", false)),
     "user" to listOf(Pair("M8.0 8.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0z", false), Pair("M4 21a8 8 0 0 1 16 0", false)),
     "swords" to listOf(Pair("M14.5 17.5 3 6V3h3l11.5 11.5", false), Pair("m13 19 6-6M16 16l4 4M19 21l2-2", false), Pair("M9.5 6.5 13 3h3v3l-3.5 3.5", false), Pair("m5 14 4 4M7 17l-3 3M3 19l2 2", false)),
+    "at" to listOf(Pair("M12 15.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z", false), Pair("M15.5 8.5v4.5a2.75 2.75 0 0 0 5.5 0V12a9 9 0 1 0-3.6 7.2", false)),
     "mic" to listOf(Pair("M12 2.5a3 3 0 0 0-3 3v6.5a3 3 0 0 0 6 0V5.5a3 3 0 0 0-3-3z", false), Pair("M18.5 10.5v1.5a6.5 6.5 0 0 1-13 0v-1.5", false), Pair("M12 18.5v3", false)),
     "stop" to listOf(Pair("M7 7h10v10H7z", true)),
     "play" to listOf(Pair("M7.5 4.8v14.4l12-7.2z", true)),
