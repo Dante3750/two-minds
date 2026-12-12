@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import io.github.dante3750.twominds.data.initial
 import io.github.dante3750.twominds.data.levelOf
 
@@ -190,6 +191,7 @@ fun CardBox(modifier: Modifier = Modifier, border: Color? = null, pad: Dp = 16.d
 private val FRAMES = mapOf(
     "bronze" to listOf(0xFFF1B48A, 0xFF9A5A32), "silver" to listOf(0xFFFFFFFF, 0xFF8F9BB3), "gold" to listOf(0xFFFFF2B0, 0xFFE0A400),
     "plat" to listOf(0xFFBFF7F0, 0xFF5FD3C6), "diamond" to listOf(0xFFFF7AA2, 0xFF38D6FF), "flame" to listOf(0xFFFFD166, 0xFFFF2E63),
+    "heart" to listOf(0xFFF91880, 0xFFFF8FC7),
 )
 
 @Composable
@@ -241,7 +243,7 @@ fun Chip(label: String, icon: String? = null, iconColor: Color? = null, active: 
     Row(Modifier.then(if (onClick != null) Modifier.press(label = label, onClick = onClick) else Modifier).heightIn(min = 34.dp).clip(shape)
         .background(if (active) p.ink else p.s1).border(OUTLINE, if (active) p.ink else p.line2, shape).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (icon != null) Icon(icon, 15.dp, if (active) p.bg else p.ink2, 2.2f)
+        if (icon != null) Icon(icon, 15.dp, if (active) p.bg else iconColor ?: p.ink2, 2.2f)
         Txt(label, size = 12.5.sp, weight = FontWeight.Medium, color = if (active) p.bg else p.ink2, lines = 1)
     }
 }
@@ -302,8 +304,21 @@ fun Pill(text: String, icon: String? = null, color: Color, onDark: Boolean = fal
 }
 
 /** A scrolling page that respects the status bar, navigation bar and keyboard. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun Page(tabs: Boolean = false, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun Page(tabs: Boolean = false, scroll: Boolean = true, onRefresh: (suspend () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    if (onRefresh != null) {
+        // pull down to refresh, like every feed app
+        var refreshing by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(refreshing, onRefresh = {
+            refreshing = true; scope.launch { try { onRefresh() } catch (_: Exception) { }; refreshing = false }
+        }, Modifier.fillMaxSize()) { PageBody(tabs, scroll, content) }
+    } else PageBody(tabs, scroll, content)
+}
+
+@Composable
+private fun PageBody(tabs: Boolean, scroll: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val p = pal
     Box(Modifier.fillMaxSize().background(p.bg)) {
         Column(
@@ -316,6 +331,25 @@ fun Page(tabs: Boolean = false, scroll: Boolean = true, content: @Composable Col
     }
 }
 val ZeroBorder = BorderStroke(0.dp, Color.Transparent)
+
+/** Grey placeholder shapes while something loads (instead of "Loading…"), gently pulsing */
+@Composable
+fun Skeleton(rows: Int = 3, height: Dp = 64.dp) {
+    val p = pal
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "sk")
+    val a by t.animateFloat(0.45f, 0.9f, androidx.compose.animation.core.infiniteRepeatable(tween(800), androidx.compose.animation.core.RepeatMode.Reverse), label = "a")
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = tr("Loading…") }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        repeat(rows) {
+            Row(Modifier.fillMaxWidth().height(height).alpha(a), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(height * 0.62f).clip(CircleShape).background(p.s3))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.fillMaxWidth(0.55f).height(12.dp).clip(RoundedCornerShape(6.dp)).background(p.s3))
+                    Box(Modifier.fillMaxWidth(0.8f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(p.s3))
+                }
+            }
+        }
+    }
+}
 
 /** A faint dot grid, like notebook paper */
 fun Modifier.paperDots(color: Color): Modifier = this

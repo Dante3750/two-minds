@@ -82,7 +82,7 @@ fun TopicScreen(id: String) {
         CardBox(pad = 10.dp) {
             val b = board
             when {
-                b == null -> Small("Loading…", Modifier.padding(6.dp))
+                b == null -> Skeleton()
                 b.isEmpty() -> Small("Nobody yet. Be the first on the board.", Modifier.padding(6.dp))
                 else -> b.take(20).forEachIndexed { i, r -> BoardLine(i, r.card, r.me, "Lv ${levelOf(r.points).lv} · best ${r.best}", "${r.points}") { s.go(Route.Player(r.card.id)) } }
             }

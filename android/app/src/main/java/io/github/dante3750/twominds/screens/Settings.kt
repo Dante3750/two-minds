@@ -46,7 +46,8 @@ fun SettingsScreen() {
     Page {
         TopBar("Settings")
 
-        Group("Account") {
+        if (prof?.guest == true) KeepGuestCard()
+        else Group("Account") {
             SetRow("mail", s.api.email ?: "", "Signed in with this email", raw = true)
             SetRow("lock", "Change password", "We email you a code first") { s.sheet = { ChangePasswordSheet() } }
             SetRow("logout", "Sign out", last = true) { s.signOut() }
@@ -161,6 +162,32 @@ fun Switch(on: Boolean) {
     val p = pal
     Box(Modifier.size(48.dp, 28.dp).clip(CircleShape).background(if (on) p.good else p.s3).border(OUTLINE, p.line2, CircleShape).padding(3.dp)) {
         Box(Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).size(22.dp).clip(CircleShape).background(p.s1).border(OUTLINE, p.line2, CircleShape))
+    }
+}
+
+/** A guest keeps their account by adding an email: a 6-digit code, then a password for next time. */
+@Composable
+fun KeepGuestCard() {
+    val s = LocalApp.current; val p = pal
+    var email by remember { mutableStateOf("") }; var code by remember { mutableStateOf("") }; var pass by remember { mutableStateOf("") }
+    var step by remember { mutableIntStateOf(0) }; var busy by remember { mutableStateOf(false) }; var msg by remember { mutableStateOf<String?>(null) }
+    fun run(block: suspend () -> Unit) = s.launch { busy = true; msg = null; try { block() } catch (e: Exception) { msg = e.message } finally { busy = false } }
+    CardBox(border = p.gold) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon("user", 22.dp, p.goldText); H2("You're playing as a guest") }
+        Small("Add your email to keep your levels, friends and history, and to sign in on another phone. If you sign out or uninstall, a guest account is gone.")
+        if (step == 0) {
+            Field(email, { email = it.trim() }, "you@example.com", keyboard = androidx.compose.ui.text.input.KeyboardType.Email, tag = "keep-email")
+            Btn("Send me a code", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = email.contains("@")) { run { s.api.keepGuestEmail(email.lowercase()); step = 1 } }
+        } else {
+            Small(tr("We sent a 6-digit code to {0}.").replace("{0}", email))
+            Field(code, { code = it.filter { c -> c.isDigit() }.take(8) }, "6-digit code", keyboard = androidx.compose.ui.text.input.KeyboardType.Number, tag = "keep-code")
+            Field(pass, { pass = it }, "Choose a password (8+ characters)", keyboard = androidx.compose.ui.text.input.KeyboardType.Password, password = true, tag = "keep-pass")
+            Btn("Keep my account", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = code.length >= 6 && pass.length >= 8) {
+                run { s.api.keepGuestConfirm(email.lowercase(), code, pass); s.refreshProfile(); s.toast("Saved! Your account is yours to keep 🎉") }
+            }
+            Txt("Use a different email", Modifier.press(label = "Use a different email") { step = 0; code = "" }.padding(6.dp), 13.sp, color = p.goldText)
+        }
+        msg?.let { Txt(it, size = 13.sp, color = p.bad) }
     }
 }
 
@@ -280,7 +307,7 @@ fun BlockedScreen() {
         TopBar("Blocked players")
         val l = list
         when {
-            l == null -> Small("Loading…")
+            l == null -> Skeleton()
             l.isEmpty() -> Empty("block", "Nobody blocked", "Blocked players can't add you, challenge you or be matched with you.")
             else -> {
                 Small("They can't add you, challenge you or be matched with you.")
@@ -398,7 +425,7 @@ fun AdminInboxScreen() {
     LaunchedEffect(Unit) { load() }
     Page {
         TopBar("Admin inbox")
-        val d = data ?: run { Small("Loading…"); return@Page }
+        val d = data ?: run { Skeleton(); return@Page }
         fun arr(k: String) = d.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
         val fb = arr("feedback"); val rp = arr("reports"); val cr = arr("crashes")
         Seg("Show", listOf("Feedback · ${fb.size}" to (tab == 0), "Reports · ${rp.size}" to (tab == 1), "Crashes · ${cr.size}" to (tab == 2))) { tab = it }

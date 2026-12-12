@@ -55,7 +55,7 @@ fun MeScreen() {
             }
             Label("Avatar frame")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + ("" to "None")).forEach { (id, n) ->
+                (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + (if ("squad" in prof.badges) listOf("heart" to "Heart") else emptyList()) + ("" to "None")).forEach { (id, n) ->
                     Column(Modifier.press(label = "Frame $n") { s.launch { s.game.updateProfile(frame = id); s.refreshProfile() } }.clip(RoundedCornerShape(12.dp))
                         .border(1.dp, if ((prof.card.frame ?: "") == id) p.gold else p.line, RoundedCornerShape(12.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Avatar(prof.card.name, prof.card.color, 30.dp, id.ifBlank { null }); Small(n)
@@ -147,7 +147,7 @@ fun PlayerScreen(id: String) {
     val x = o
     Page {
         TopBar()
-        if (x == null) { Small("Loading…"); return@Page }
+        if (x == null) { Skeleton(); return@Page }
         val c = card(x); val L = overallLevel(c.xp)
         val badges = x.optJSONArray("badges")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -195,7 +195,7 @@ fun HistoryScreen() {
         TopBar("Match history")
         val l = list
         when {
-            l == null -> Small("Loading…")
+            l == null -> Skeleton()
             l.isEmpty() -> Empty("history", "No matches yet", "Play anything and it shows up here, round by round.")
             else -> { Small("Tap a match to see every question and both answers."); l.forEach { m -> MatchRow(m) { s.go(Route.Detail(m.id)) } } }
         }
@@ -210,7 +210,7 @@ fun DetailScreen(id: String) {
     LaunchedEffect(id) { try { d = s.game.detail(id) } catch (e: Exception) { s.toast(e.message ?: "") } }
     Page {
         val x = d
-        if (x == null) { TopBar("Every round"); Small("Loading…"); return@Page }
+        if (x == null) { TopBar("Every round"); Skeleton(); return@Page }
         val (m, rounds) = x; val t = s.topic(m.topic)
         val opp = m.players.firstOrNull { it.card.id != s.me && (m.mode != "challenge" || it.card.id == m.host) }
         val oppName = opp?.card?.name ?: m.bot?.name

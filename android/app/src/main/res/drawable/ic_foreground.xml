@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the artwork already has the icon's background colour, so it only needs room for the launcher's mask -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ic_art"
-    android:inset="14%" />
+<!-- the two-minds mark: two overlapping circles (you and them), inside the launcher's safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F4212E" android:pathData="M30,54 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
+    <path android:fillColor="#E67856FF" android:pathData="M50,54 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
+</vector>

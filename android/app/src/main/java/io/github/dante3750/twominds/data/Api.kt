@@ -102,6 +102,26 @@ class Api(context: Context) {
             JSONObject().put("provider", "google").put("id_token", idToken).put("nonce", rawNonce), auth = false) as JSONObject)
     }
 
+    /** A guest account (Supabase anonymous sign-in): play now, add an email later to keep it. */
+    suspend fun signInAsGuest() {
+        val o = try { post("/auth/v1/signup", JSONObject().put("data", JSONObject()), auth = false) as JSONObject } catch (e: ApiException) {
+            throw ApiException("Guest play isn't available right now. Sign in with email or Google instead.")
+        }
+        save(o)
+    }
+
+    /** Keep a guest account: step 1 emails a 6-digit code to the new address. */
+    suspend fun keepGuestEmail(address: String) {
+        send("PUT", "/auth/v1/user", JSONObject().put("email", address))
+    }
+    /** Step 2: the code from that email, then the password for next time. */
+    suspend fun keepGuestConfirm(address: String, code: String, password: String) {
+        if (password.length < 8) throw ApiException("Use a password of at least 8 characters.")
+        save(verify("email_change", address, code))
+        send("PUT", "/auth/v1/user", JSONObject().put("password", password))
+        email = address; prefs.edit().putString("email", address).apply()
+    }
+
     /** Confirms a new account with the 6-digit code from the email, and signs in. */
     suspend fun confirmWithCode(address: String, code: String) {
         save(verify("signup", address, code))

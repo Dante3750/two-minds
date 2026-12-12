@@ -85,7 +85,7 @@ fun DrawHomeScreen() {
     }
     var invites by remember { mutableStateOf<List<RoomInvite>>(emptyList()) }
     LaunchedEffect(Unit) { while (isActive) { invites = try { s.game.roomInvites() } catch (_: Exception) { invites }; delay(4000) } }
-    Page {
+    Page(onRefresh = { games = s.game.drawList(); invites = s.game.roomInvites() }) {
         TopBar("Draw & Guess", "Draw it, they guess it, each in your own language")
         invites.forEach { inv ->
             CardBox(pad = 12.dp, border = p.gold) {
@@ -98,7 +98,7 @@ fun DrawHomeScreen() {
         }
         val list = games
         when {
-            list == null -> Small("Loading…")
+            list == null -> Skeleton()
             list.isEmpty() -> Empty("pen", "Nothing drawn yet", "Pick a friend below. You draw one of three words, they guess it from the tiles. Get it right and you swap.")
             else -> list.forEach { c ->
                 CardBox(pad = 12.dp, border = if (c.myTurn) p.gold else null) {
@@ -146,7 +146,7 @@ fun DrawGameScreen(id: String) {
             delay(5000)
         }
     }
-    val c = card ?: run { Page { TopBar("Draw & Guess"); Small("Loading…") }; return }
+    val c = card ?: run { Page { TopBar("Draw & Guess"); Skeleton() }; return }
     when {
         c.myTurn && c.iDraw -> DrawTurnView(c) { card = it; tick++ }
         c.myTurn -> GuessView(c) { card = it; tick++ }
@@ -206,7 +206,7 @@ private fun DrawTurnView(c: DrawCard, done: (DrawCard) -> Unit) {
             c.last?.takeIf { it.result == "solved" && !it.byMe }?.let { HandTxt(tr("You guessed {0}! Now you draw.").replace("{0}", it.word), raw = true, color = p.goldText) }
             SerifTxt("Pick a word", size = 22.sp)
             val o = offer
-            if (o == null) Small("Loading…")
+            if (o == null) Skeleton()
             else o.forEach { ow ->
                 val pts = 10 * ow.level
                 Btn(ow.word, Modifier.fillMaxWidth().testTag("word${ow.level}"), sub = tr(listOf("easy", "medium", "hard")[(ow.level - 1).coerceIn(0, 2)]) + " · +$pts XP",
@@ -290,7 +290,7 @@ private fun GuessView(c: DrawCard, done: (DrawCard) -> Unit) {
     val s = LocalApp.current; val p = pal; val scope = rememberCoroutineScope()
     var turn by remember { mutableStateOf<DrawTurn?>(null) }
     LaunchedEffect(c.id) { try { turn = s.game.drawTurn(c.id) } catch (e: Exception) { s.toast(e.message ?: "") } }
-    val t = turn ?: run { Page { TopBar("Guess the drawing", c.friend.name); Small("Loading…") }; return }
+    val t = turn ?: run { Page { TopBar("Guess the drawing", c.friend.name); Skeleton() }; return }
 
     val total = remember(t.id) { t.strokes.sumOf { it.pts.size / 2 } }
     val progress = remember(t.id) { Animatable(0f) }

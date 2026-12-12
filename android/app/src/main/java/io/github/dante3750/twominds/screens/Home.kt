@@ -39,19 +39,32 @@ fun HomeScreen() {
 
     val lv = overallLevel(prof.card.xp); val tier = tierOf(prof.seasonPts)
     val today = LocalDate.now(ZoneOffset.UTC).toString(); val yesterday = LocalDate.now(ZoneOffset.UTC).minusDays(1).toString()
-    val streak = if (prof.streakDay == today || prof.streakDay == yesterday) prof.streakCur else 0
+    val dayBefore = LocalDate.now(ZoneOffset.UTC).minusDays(2).toString()
+    // a missed day is covered by the weekly streak freeze, so the streak still shows
+    val streak = if (prof.streakDay == today || prof.streakDay == yesterday || (prof.streakDay == dayBefore && prof.freezeReady)) prof.streakCur else 0
+    var lg by remember { mutableStateOf<League?>(null) }
+    LaunchedEffect(prof.weekPoints) { lg = try { s.game.league() } catch (_: Exception) { lg } }
+    // tell them once when the freeze saved their streak
+    LaunchedEffect(prof.freezeUsed) {
+        val sp = s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        if (prof.freezeUsed == today && sp.getString("freeze_told", null) != today) {
+            sp.edit().putString("freeze_told", today).apply()
+            s.toast(tr("❄️ Your streak freeze saved your {0}-day streak").replace("{0}", "${prof.streakCur}"))
+        }
+    }
     val mine = prof.topics.entries.sortedByDescending { it.value.xp }.map { s.topic(it.key) }.filter { it.id != "mixed" }
     val row = (mine + s.playable.filter { it.id !in prof.topics }).distinctBy { it.id }.take(10)
 
     // drawings (or live invites) waiting on me, shown as a count on the Draw button
     var drawWaiting by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { drawWaiting = try { s.game.drawList().count { it.myTurn } + s.game.roomInvites().size } catch (_: Exception) { 0 } }
-    Page(tabs = true) {
+    Page(tabs = true, onRefresh = { s.refreshProfile(); s.refreshInbox(); s.refreshTopics(); drawWaiting = s.game.drawList().count { it.myTurn } + s.game.roomInvites().size }) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Logo() }
             IconBtn("history", "Match history") { s.go(Route.History) }
         }
         HomeBanners()
+        if (prof.guest) Banner(null, "user", p.gold, "You're playing as a guest", "Add your email to keep your progress", "Keep") { s.go(Route.Settings) }
 
         CardBox(Modifier.appear(1).press(label = "Your profile") { s.go(Route.Me) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -64,7 +77,11 @@ fun HomeScreen() {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(if (streak > 0) "$streak-day streak" else "Start a streak", "flame", Color(0xFFFF9F43))
                 Chip("${tier.name} · ${prof.seasonPts} pts", "medal", hex(tier.color))
-                Chip("${prof.weekPoints} pts this week", "trophy", p.gold)
+                if (streak > 0 && prof.freezeReady) Chip("Freeze ready", "snow", Color(0xFF1D9BF0))
+                lg?.let { l ->
+                    val rank = l.rows.indexOfFirst { it.me } + 1
+                    Chip(tr("{0} League").replace("{0}", tr(leagueName(l.tier))) + if (rank > 0) " · #$rank" else "", "trophy", leagueColor(l.tier)) { s.go(Route.League) }
+                }
             }
         }
 

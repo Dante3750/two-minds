@@ -109,6 +109,9 @@ fun SignInScreen() {
                 (msg ?: s.linkError)?.let { Txt(it, size = 13.sp, color = p.bad) }
             }
         }
+        if (step == "main" && s.on("guest")) Btn("Just try it first: play as a guest", Modifier.fillMaxWidth(), kind = "ghost", busy = busy) {
+            run { s.api.signInAsGuest(); s.onSignedIn() }
+        }
         Small("Your account keeps your friends, levels and history on any phone.", Modifier.fillMaxWidth(), align = TextAlign.Center)
     }
 }
@@ -152,6 +155,7 @@ fun SetupScreen() {
     var color by remember { mutableStateOf(COLORS.random()) }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
+    var invite by remember { mutableStateOf("") }
     val suggested = java.text.Normalizer.normalize(name.lowercase(), java.text.Normalizer.Form.NFKD).filter { it in 'a'..'z' || it in '0'..'9' || it == '_' }.take(12)
     val username = if (touched) user else suggested
     val valid = name.isNotBlank() && Regex("^[a-z0-9_]{3,16}$").matches(username)
@@ -175,11 +179,18 @@ fun SetupScreen() {
                         contentAlignment = Alignment.Center) { if (c == color) Icon("check", 16.dp, Color(0xFF140D1F), 3f) }
                 }
             }
+            Label("Friend's code (optional)")
+            Field(invite, { invite = it.take(16) }, "e.g. ABC 123", tag = "invite")
+            Small("Got a code from a friend? You'll be friends straight away and you both get the heart frame.")
             msg?.let { Txt(it, size = 13.sp, color = p.bad) }
             Btn("Start playing", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = valid) {
                 scope.launch {
                     busy = true; msg = null
-                    try { s.game.createProfile(username, name.trim(), color); s.refreshProfile(); s.refreshTopics() }
+                    try {
+                        s.game.createProfile(username, name.trim(), color)
+                        if (invite.isNotBlank()) { val r = try { s.game.claimInvite(invite) } catch (_: Exception) { "" }; if (r == "ok") s.toast("You're friends now, and you both got the heart frame ❤️") else s.toast("That friend code didn't work. You can add them on the Friends tab.") }
+                        s.refreshProfile(); s.refreshTopics()
+                    }
                     catch (e: ApiException) {
                         val m = e.message ?: ""
                         if (m.contains("taken")) { msg = "@$username is taken. Try another."; touched = true; user = username + (10..99).random() } else msg = m

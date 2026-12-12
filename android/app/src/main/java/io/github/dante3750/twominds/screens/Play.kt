@@ -72,6 +72,18 @@ fun PlayScreen(match: Match) {
     var fiftyUsed by remember { mutableStateOf(false) }          // one 50-50 per match
     var hidden by remember { mutableStateOf(emptySet<Int>()) }   // the two answers it hid this round
     var fact by remember { mutableStateOf<String?>(null) }        // "did you know", after answering
+    // emoji reactions with a real opponent: theirs float up on their side, mine on mine
+    val canReact = live && opp.kind == "player"
+    var floatEmoji by remember { mutableStateOf<Pair<String, Boolean>?>(null) }   // emoji, mine?
+    var floatKey by remember { mutableIntStateOf(0) }
+    LaunchedEffect(match.id, canReact) {
+        if (!canReact) return@LaunchedEffect
+        var after = 0L
+        while (isActive) {
+            try { s.game.reactions(match.id, after).forEach { (id, e) -> after = maxOf(after, id); floatEmoji = e to false; floatKey++; Sfx.buzz("light") } } catch (_: Exception) { }
+            delay(1500)
+        }
+    }
     val scope = rememberCoroutineScope()
 
     // leaving: back once warns, twice quits (the server counts unanswered rounds as no answer)
@@ -252,9 +264,18 @@ fun PlayScreen(match: Match) {
                     }
                 }
             }
+            if (canReact) Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                listOf("😂", "🔥", "😱", "👏", "😤", "❤️").forEach { e ->
+                    Box(Modifier.size(42.dp).press(label = "React $e") {
+                        floatEmoji = e to true; floatKey++
+                        scope.launch { try { s.game.react(match.id, e) } catch (_: Exception) { } }
+                    }.clip(CircleShape).background(p.s2), contentAlignment = Alignment.Center) { Txt(e, size = 20.sp, raw = true) }
+                }
+            }
             Spacer(Modifier.height(8.dp))
         }
         if (gainKey > 0) key(gainKey) { PointsPop(gain) }
+        floatEmoji?.let { (e, mine) -> key(floatKey) { EmojiFloat(e, mine) } }
         if (phase == "finishing") Box(Modifier.fillMaxSize().background(p.bg.copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
             SerifTxt(if (live) "Waiting for the final score…" else "Adding up…", size = 24.sp, align = TextAlign.Center)
         }
@@ -330,6 +351,18 @@ private fun VsIntro(match: Match, opp: Opp, rec: String, topicName: String, topi
     }
 }
 
+
+@Composable
+private fun EmojiFloat(emoji: String, mine: Boolean) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { a.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing)) }
+    if (a.value >= 1f) return
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(top = 120.dp, start = 40.dp, end = 40.dp),
+        contentAlignment = if (mine) Alignment.TopStart else Alignment.TopEnd) {
+        Txt(emoji, Modifier.graphicsLayer { translationY = -140f * a.value; alpha = if (a.value < 0.6f) 1f else (1f - a.value) / 0.4f; scaleX = 0.6f + a.value; scaleY = 0.6f + a.value },
+            size = 44.sp, raw = true)
+    }
+}
 
 @Composable
 private fun PointsPop(points: Int) {

@@ -50,12 +50,20 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith('/auth/v1/token?grant_type=password'):
             if passwords.get(b.get('email')) != b.get('password'): return self.send(400, {'code': 400, 'error_code': 'invalid_credentials', 'msg': 'Invalid login credentials'})
             return self.send(200, session(b['email']))
+        if self.path.startswith('/auth/v1/signup') and not b.get('email'):          # a guest (anonymous sign-in)
+            with psycopg.connect(DB, autocommit=True) as c:
+                uid = str(c.execute("insert into auth.users (email, is_anonymous) values (null, true) returning id").fetchone()[0])
+            rt = uuid.uuid4().hex; refresh[rt] = (uid, None)
+            return self.send(200, {'access_token': jwt(uid, ''), 'refresh_token': rt, 'expires_in': 3600, 'token_type': 'bearer', 'user': {'id': uid, 'email': '', 'is_anonymous': True}})
         if self.path.startswith('/auth/v1/signup'):
             if b.get('email') in passwords: return self.send(422, {'code': 422, 'error_code': 'user_already_exists', 'msg': 'User already registered'})
             if len(b.get('password') or '') < 6: return self.send(422, {'code': 422, 'error_code': 'weak_password', 'msg': 'Password should be at least 6 characters.'})
             passwords[b['email']] = b['password']; return self.send(200, session(b['email']))
         if self.path.startswith('/auth/v1/token'):
             r = refresh.get(b.get('refresh_token'))
+            if r and r[1] is None:
+                rt = uuid.uuid4().hex; refresh[rt] = r
+                return self.send(200, {'access_token': jwt(r[0], ''), 'refresh_token': rt, 'expires_in': 3600, 'token_type': 'bearer', 'user': {'id': r[0], 'email': '', 'is_anonymous': True}})
             return self.send(200, session(r[1])) if r else self.send(400, {'msg': 'Invalid Refresh Token'})
         self.send(404, {'message': 'not found'})
 

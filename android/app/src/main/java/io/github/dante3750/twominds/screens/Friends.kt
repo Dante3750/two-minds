@@ -54,7 +54,7 @@ fun FriendsScreen() {
     val online = { f: Friend -> try { Instant.now().toEpochMilli() - Instant.parse(f.lastSeen.replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" }).toEpochMilli() < 5 * 60_000 } catch (_: Exception) { false } }
     val daysLeft = 8 - LocalDate.now(ZoneOffset.UTC).dayOfWeek.value
 
-    Page(tabs = true) {
+    Page(tabs = true, onRefresh = { list = s.game.friends(); board = s.game.weekly("friends"); s.refreshInbox() }) {
         H1("Friends")
         CardBox {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -68,11 +68,33 @@ fun FriendsScreen() {
                 }
             }
             Btn("Invite a friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
-                share(ctx, "Play Two Minds with me! Add me as a friend: @${prof.card.username} (code $code)\nhttps://github.com/Dante3750/two-minds/releases/tag/android-native")
+                share(ctx, "Play Two Minds with me! When you sign up, enter my code $code and we both get the heart frame ❤️ (or add @${prof.card.username})\n${io.github.dante3750.twominds.screens.ShareCard.PLAY}")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Field(who, { who = it }, "Username or friend code", Modifier.weight(1f), onDone = { add() }, tag = "add-who")
                 Btn("Add", kind = "cta", busy = busy, height = 48.dp) { add() }
+            }
+        }
+        // new here and joined without a code? enter one now (first week only)
+        val newbie = !prof.invited && try { java.time.Duration.between(Instant.parse(prof.createdAt.replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" }), Instant.now()).toDays() < 7 } catch (_: Exception) { false }
+        if (newbie) {
+            var code2 by remember { mutableStateOf("") }
+            CardBox(border = p.p1.copy(alpha = 0.4f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon("heart", 22.dp, p.p1); Txt("Joined because of a friend?", weight = FontWeight.Bold)
+                }
+                Small("Enter their friend code: you'll be friends and you both get the heart frame.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Field(code2, { code2 = it.take(16) }, "Their code", Modifier.weight(1f), tag = "invite-code")
+                    Btn("Claim", kind = "cta", height = 48.dp, enabled = code2.isNotBlank()) {
+                        s.launch {
+                            val r = s.game.claimInvite(code2)
+                            s.toast(mapOf("ok" to "You're friends now, and you both got the heart frame ❤️", "not_found" to "No player with that code", "self" to "That's your own code!",
+                                "already" to "You've already used a friend's code", "too_late" to "Codes only work in your first week")[r] ?: r)
+                            if (r == "ok") { s.refreshProfile(); tick++ }
+                        }
+                    }
+                }
             }
         }
         if (incoming.isNotEmpty()) {
@@ -98,7 +120,7 @@ fun FriendsScreen() {
         }
         SectionHead("Your friends · ${friends.size}")
         when {
-            list == null -> Small("Loading…")
+            list == null -> Skeleton()
             friends.isEmpty() -> Empty("users", "No friends yet", "Tap Invite a friend and send it, or type their username or code above. Once they accept, play live or challenge them from here.")
             else -> friends.forEach { f ->
                 CardBox(pad = 12.dp) {

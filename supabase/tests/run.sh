@@ -26,3 +26,4 @@ python3 tests/test_lang.py
 python3 tests/test_lifeline.py
 python3 tests/test_draw.py
 python3 tests/test_draw_live.py
+python3 tests/test_more.py

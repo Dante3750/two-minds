@@ -199,7 +199,19 @@ try:
     tap_scroll('Miss you'); time.sleep(1.5)
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); tap('Couple'); time.sleep(2.5); scroll(); scroll()
     check('couple: notes both ways', find('Miss you') is not None and find('Proud of you ❤️') is not None); shot('25_notes')
+    try:
+        tap_clear('Our year'); time.sleep(2.5)
+        check('couple: our year recap', wait('matches against each other', 8, exact=False) is not None); shot('25b_recap')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+    except Exception as e: check(f'couple: recap ({e})', False)
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+    # weekly league: every match's XP puts her in a group
+    try:
+        tap('Play'); time.sleep(2)
+        tap_clear(' League', exact=False); time.sleep(2.5)
+        check('league: she is in this week\'s group', wait('(you)', 8, exact=False) is not None); shot('68_league')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+    except Exception as e: check(f'league ({e})', False); shot('zz_league_error')
     tap('Profile'); time.sleep(1.5)
     tap_scroll('Match history'); time.sleep(2); shot('19_history')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)

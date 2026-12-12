@@ -107,7 +107,7 @@ fun FriendPicker(title: String, onPick: (Card) -> Unit) {
     H2(title)
     val fr = list?.filter { it.accepted }
     when {
-        fr == null -> Small("Loading…")
+        fr == null -> Skeleton()
         fr.isEmpty() -> { Small("Add a friend first: share your code from the Friends tab."); Btn("Go to Friends", Modifier.fillMaxWidth(), icon = "users") { s.sheet = null; s.go(Route.Friends) } }
         else -> fr.forEach { f ->
             Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(OUTLINE, p.line2, RoundedCornerShape(16.dp)).padding(12.dp),

@@ -23,6 +23,7 @@ data class Profile(
     val card: Card, val code: String, val played: Int, val won: Int, val lost: Int, val drawn: Int, val correct: Int, val answered: Int,
     val bestScore: Int, val streakCur: Int, val streakBest: Int, val streakDay: String?, val seasonPts: Int, val badges: List<String>,
     val isAdmin: Boolean, val weekPoints: Int, val weekGames: Int, val topics: Map<String, TopicStat>,
+    val guest: Boolean = false, val freezeReady: Boolean = true, val freezeUsed: String? = null, val invited: Boolean = false, val createdAt: String = "",
 )
 data class Friend(val card: Card, val accepted: Boolean, val incoming: Boolean, val week: Int, val lastSeen: String)
 data class Topic(val id: String, val name: String, val icon: String, val color: String, val category: String)
@@ -54,6 +55,14 @@ fun drawCard(o: JSONObject) = DrawCard(o.getString("id"), card(o.getJSONObject("
     o.optJSONObject("last")?.let { DrawLast(it.optString("result"), it.optBoolean("by_me"), it.optString("word"), it.optInt("tries")) })
 fun strokesToJson(list: List<Stroke>) = JSONArray().apply { list.forEach { st -> put(JSONObject().put("c", st.color).put("w", st.width).put("p", JSONArray(st.pts))) } }
 fun strokesOf(a: JSONArray?) = a.list { o -> val p = o.optJSONArray("p"); Stroke(o.optString("c", "#1F1B16"), o.optInt("w", 10), if (p == null) emptyList() else (0 until p.length()).map { p.optInt(it) }) }
+
+// leagues, reactions, recap
+data class LeagueRow(val card: Card, val points: Int, val me: Boolean)
+data class League(val joined: Boolean, val tier: Int, val ends: String, val up: Int, val down: Int, val rows: List<LeagueRow>)
+data class Recap(val year: Int, val partner: Card, val games: Int, val myWins: Int, val theirWins: Int, val draws: Int, val topTopic: String?, val days: Int,
+                 val streakBest: Int, val matchPct: Int, val notesMe: Int, val notesThem: Int, val drawings: Int)
+/** the seven leagues, bottom to top */
+val LEAGUES = listOf("Pebble" to "#9AA4AE", "Pearl" to "#C9B8A6", "Jade" to "#00A67E", "Sapphire" to "#1D6FF0", "Ruby" to "#E0245E", "Amethyst" to "#7856FF", "Obsidian" to "#0F1419")
 
 // live Draw & Guess
 data class RoomChat(val id: Long, val mine: Boolean, val body: String?, val right: Boolean)
@@ -101,6 +110,7 @@ class Game(val api: Api) {
             o.optInt("best_score"), o.optInt("streak_cur"), o.optInt("streak_best"), o.str("streak_day"), o.optInt("season_pts"), o.optJSONArray("badges").strings(),
             o.optBoolean("is_admin"), o.optJSONObject("week")?.optInt("points") ?: 0, o.optJSONObject("week")?.optInt("games") ?: 0,
             t.keys().asSequence().associateWith { k -> t.getJSONObject(k).let { TopicStat(it.optInt("xp"), it.optInt("played"), it.optInt("won"), it.optInt("best")) } },
+            o.optBoolean("guest"), o.optBoolean("freeze_ready", true), o.str("freeze_used"), !o.isNull("invited_by") && o.has("invited_by"), o.optString("created_at"),
         )
     }
     suspend fun friends(): List<Friend> = (api.rpc("friends_list") as? JSONArray).list { Friend(card(it), it.optString("status") == "accepted", it.optBoolean("incoming"), it.optInt("week"), it.optString("last_seen")) }
@@ -203,6 +213,22 @@ class Game(val api: Api) {
     suspend fun roomGuess(id: String, text: String) = room(api.rpc("room_guess", args("p_room" to id, "p_text" to text)) as JSONObject)
     suspend fun roomNext(id: String) = room(api.rpc("room_next", args("p_room" to id)) as JSONObject)
     suspend fun roomLeave(id: String) { api.rpc("room_leave", args("p_room" to id)) }
+
+    suspend fun league(): League {
+        val o = api.rpc("league") as JSONObject
+        return League(o.optBoolean("joined"), o.optInt("tier"), o.optString("ends"), o.optInt("up"), o.optInt("down"),
+            o.optJSONArray("rows").list { LeagueRow(card(it.getJSONObject("player")), it.optInt("points"), it.optBoolean("me")) })
+    }
+    suspend fun react(match: String, emoji: String) { api.rpc("react", args("p_match" to match, "p_emoji" to emoji)) }
+    /** reactions from the other player after [after]: (id, emoji) */
+    suspend fun reactions(match: String, after: Long): List<Pair<Long, String>> =
+        (api.rpc("reactions", args("p_match" to match, "p_after" to after)) as? JSONArray).list { it.getLong("id") to it.optString("emoji") }
+    suspend fun recap(): Recap? {
+        val o = api.rpc("couple_recap", args("p_year" to null)) as? JSONObject ?: return null
+        return Recap(o.optInt("year"), card(o.getJSONObject("partner")), o.optInt("games"), o.optInt("my_wins"), o.optInt("their_wins"), o.optInt("draws"),
+            o.str("top_topic"), o.optInt("days"), o.optInt("streak_best"), o.optInt("match_pct"), o.optInt("notes_me"), o.optInt("notes_them"), o.optInt("drawings"))
+    }
+    suspend fun claimInvite(code: String): String = api.rpc("claim_invite", args("p_code" to code)) as? String ?: ""
 
     /** the 50-50: positions (0..3) of the two wrong answers to hide */
     suspend fun fifty(match: String, round: Int): List<Int> {

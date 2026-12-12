@@ -30,6 +30,7 @@ sealed class Route {
     data object Draw : Route()
     data class DrawGame(val id: String) : Route()
     data class LiveDraw(val id: String) : Route()
+    data object League : Route()
     val isTab get() = this is Home || this is Topics || this is Friends || this is Me
 }
 
@@ -102,16 +103,18 @@ class AppState(ctx: Context) {
     // navigation: tabs are roots, everything else stacks on top
     val stack = mutableStateListOf<Route>(Route.Home)
     val route get() = stack.last()
-    fun go(r: Route) { if (r.isTab) { stack.clear(); stack.add(r) } else stack.add(r) }
-    fun replace(r: Route) { stack[stack.size - 1] = r }
-    fun resetTo(r: Route) { stack.clear(); stack.add(r) }
+    /** how the last move happened, for the screen animation: push (slide in), pop (slide back) or tab (fade) */
+    var navKind by mutableStateOf("tab")
+    fun go(r: Route) { if (r.isTab) { navKind = "tab"; stack.clear(); stack.add(r) } else { navKind = "push"; stack.add(r) } }
+    fun replace(r: Route) { navKind = "tab"; stack[stack.size - 1] = r }
+    fun resetTo(r: Route) { navKind = if (stack.size > 1) "pop" else "tab"; stack.clear(); stack.add(r) }
     var backGuard: (() -> Boolean)? = null
     var sheet by mutableStateOf<(@Composable () -> Unit)?>(null)
     /** true when handled; false lets Android leave the app */
     fun back(): Boolean {
         if (sheet != null) { sheet = null; return true }
         backGuard?.let { if (it()) return true }
-        if (stack.size > 1) { stack.removeAt(stack.size - 1); return true }
+        if (stack.size > 1) { navKind = "pop"; stack.removeAt(stack.size - 1); return true }
         if (route != Route.Home) { resetTo(Route.Home); return true }
         return false
     }

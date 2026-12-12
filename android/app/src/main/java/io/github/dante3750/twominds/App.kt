@@ -62,8 +62,13 @@ fun App(s: AppState) {
                 else -> {
                     val r = s.route
                     AnimatedContent(r, transitionSpec = {
-                        if (s.reduceMotion) fadeIn(tween(0)).togetherWith(fadeOut(tween(0)))
-                        else (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 24 }).togetherWith(fadeOut(tween(120)))
+                        when {
+                            s.reduceMotion -> fadeIn(tween(0)).togetherWith(fadeOut(tween(0)))
+                            // opening a screen slides it in from the right; going back slides it away; tabs just cross-fade
+                            s.navKind == "push" -> (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(200))).togetherWith(slideOutHorizontally(tween(260)) { -it / 10 } + fadeOut(tween(160)))
+                            s.navKind == "pop" -> (slideInHorizontally(tween(260)) { -it / 10 } + fadeIn(tween(200))).togetherWith(slideOutHorizontally(tween(260)) { it / 4 } + fadeOut(tween(160)))
+                            else -> fadeIn(tween(180)).togetherWith(fadeOut(tween(120)))
+                        }
                     }, label = "screen", contentKey = { it.toString() }) { route -> Screen(route) }
                     if (r.isTab) TabBar(s)
                     InvitePopup()
@@ -101,6 +106,7 @@ private fun Screen(r: Route) = when (r) {
     Route.Draw -> DrawHomeScreen()
     is Route.DrawGame -> DrawGameScreen(r.id)
     is Route.LiveDraw -> LiveDrawScreen(r.id)
+    Route.League -> LeagueScreen()
 }
 
 @Composable

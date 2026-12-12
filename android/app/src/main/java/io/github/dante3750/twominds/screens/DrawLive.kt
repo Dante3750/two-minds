@@ -90,7 +90,7 @@ fun LiveDrawScreen(id: String) {
     var secs by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (isActive) { secs = (((deadline - System.currentTimeMillis()).coerceAtLeast(0) + 999) / 1000).toInt(); delay(250) } }
 
-    val r = room ?: run { Page { TopBar("Draw live"); Small("Loading…") }; return }
+    val r = room ?: run { Page { TopBar("Draw live"); Skeleton() }; return }
     fun sendAll() { chan.send("set", JSONObject().put("r", r.round).put("s", JSONArray().apply { strokes.forEach { put(strokeJson(it)) } })); dirty = true }
 
     Page(scroll = false) {
@@ -180,7 +180,7 @@ private fun PickWords(id: String, picked: (Room) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Small("You have 80 seconds. The faster they guess, the more you both score.")
         val o = offer
-        if (o == null) Small("Loading…")
+        if (o == null) Skeleton()
         else o.forEach { w ->
             Btn(w.word, Modifier.fillMaxWidth().testTag("word${w.level}"), sub = tr(listOf("easy", "medium", "hard")[(w.level - 1).coerceIn(0, 2)]), kind = if (w.level == 2) "cta" else "plain") {
                 s.launch { picked(s.game.roomPick(id, w.id)) }

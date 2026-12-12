@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,12 +44,13 @@ fun CoupleScreen() {
         val cp = c
         when {
             failed != null && cp == null -> Small(failed!!)
-            cp == null -> Small("Loading…")
+            cp == null -> Skeleton()
             cp.partner == null -> PickPartner(cp) { c = it }
             else -> {
                 val pt: Card = cp.partner
                 PartnerHeader(cp, pt)
                 cp.today?.let { day -> UsToday(day, pt) { c = it } }
+                RecapCard(pt)
                 Notes(cp, pt) { c = it }
             }
         }
@@ -125,6 +127,54 @@ private fun Stat(modifier: Modifier, icon: String, color: Color, value: String, 
     val p = pal; val shape = RoundedCornerShape(16.dp)
     Column(modifier.clip(shape).background(p.bg).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Icon(icon, 20.dp, color); Txt(value, size = 20.sp, display = true); Txt(label, size = 11.sp, color = p.muted)
+    }
+}
+
+/** "Our year": a look back at everything you two did in the app this year, to keep or share */
+@Composable
+private fun RecapCard(partner: Card) {
+    val s = LocalApp.current; val p = pal
+    val shape = RoundedCornerShape(16.dp); val year = java.time.LocalDate.now().year
+    Row(Modifier.fillMaxWidth().press(label = "Our year") { s.sheet = { RecapSheet() } }.clip(shape).background(p.p1.copy(alpha = 0.08f)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(p.p1.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) { Icon("calendar", 22.dp, p.p1, 2f) }
+        Column(Modifier.weight(1f)) {
+            Txt(tr("Our {0}").replace("{0}", "$year"), weight = FontWeight.Bold, raw = true)
+            Small(tr("Your year with {0} in Two Minds").replace("{0}", partner.name), lines = 1)
+        }
+        Icon("next", 18.dp, p.muted)
+    }
+}
+
+@Composable
+private fun RecapSheet() {
+    val s = LocalApp.current; val p = pal; val ctx = LocalContext.current
+    var r by remember { mutableStateOf<Recap?>(null) }
+    LaunchedEffect(Unit) { r = try { s.game.recap() } catch (e: Exception) { s.toast(e.message ?: ""); null } }
+    val x = r ?: run { Skeleton(4); return }
+    val me = s.profile?.card
+    Txt(tr("Our {0}").replace("{0}", "${x.year}"), size = 28.sp, weight = FontWeight.ExtraBold, raw = true, spacing = (-0.5).sp)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (me != null) Avatar(me.name, me.color, 48.dp, me.frame)
+        Avatar(x.partner.name, x.partner.color, 48.dp, x.partner.frame)
+    }
+    val topic = x.topTopic?.let { tr(s.topic(it).name) }
+    val lines = listOf(
+        "swords" to tr("{0} matches against each other").replace("{0}", "${x.games}"),
+        "trophy" to tr("You won {0}, {1} won {2}").replace("{0}", "${x.myWins}").replace("{1}", x.partner.name).replace("{2}", "${x.theirWins}"),
+        "sun" to tr("{0} days of questions about each other").replace("{0}", "${x.days}"),
+        "flame" to tr("Best streak together: {0} days").replace("{0}", "${x.streakBest}"),
+        "heart" to tr("You know each other {0}% of the time").replace("{0}", "${x.matchPct}"),
+        "mail" to tr("{0} love notes sent, {1} received").replace("{0}", "${x.notesMe}").replace("{1}", "${x.notesThem}"),
+        "pen" to tr("{0} drawings guessed").replace("{0}", "${x.drawings}"),
+    ) + (if (topic != null) listOf("star" to tr("Your topic: {0}").replace("{0}", topic)) else emptyList())
+    lines.forEach { (icon, text) ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(icon, 20.dp, p.p1, 2f); Txt(text, size = 15.sp, raw = true)
+        }
+    }
+    Btn("Share our year", Modifier.fillMaxWidth(), kind = "cta", icon = "share") {
+        share(ctx, tr("Our {0} in Two Minds ❤️").replace("{0}", "${x.year}") + "\n" + lines.joinToString("\n") { "• " + it.second } + "\n" + ShareCard.PLAY)
     }
 }
 
@@ -372,7 +422,7 @@ fun AdminScreen() {
         TopBar("Review questions")
         val l = queue
         when {
-            l == null -> Small("Loading…")
+            l == null -> Skeleton()
             l.isEmpty() -> Empty("check", "All clear", "No suggested questions waiting.")
             else -> l.forEach { sub ->
                 CardBox {

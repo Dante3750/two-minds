@@ -31,6 +31,7 @@ val BADGES = listOf(
     Badge("daily1", "Early bird", "Finish a Daily Duel", "sun"), Badge("streak7", "Week of fire", "Play 7 days in a row", "flame"),
     Badge("streak30", "Unstoppable", "Play 30 days in a row", "flame"), Badge("ldw", "Long-distance win", "Win a challenge link", "send"),
     Badge("live_win", "Face to face", "Win a live match", "users"),
+    Badge("squad", "Better together", "Join with a friend's code (unlocks the heart frame)", "heart"),
 )
 
 fun initial(name: String): String {
