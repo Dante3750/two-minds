@@ -213,6 +213,8 @@ class Game(val api: Api) {
     suspend fun roomGuess(id: String, text: String) = room(api.rpc("room_guess", args("p_room" to id, "p_text" to text)) as JSONObject)
     suspend fun roomNext(id: String) = room(api.rpc("room_next", args("p_room" to id)) as JSONObject)
     suspend fun roomLeave(id: String) { api.rpc("room_leave", args("p_room" to id)) }
+    suspend fun roomDecline(id: String) { api.rpc("room_decline", args("p_room" to id)) }
+    suspend fun drawEnd(game: String) { api.rpc("draw_end", args("p_game" to game)) }
 
     suspend fun league(): League {
         val o = api.rpc("league") as JSONObject

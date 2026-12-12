@@ -106,3 +106,34 @@ Polish
 17. First-match tip for the 50:50
 18. Offline: friendly message on draw/live screens instead of raw errors
 19. Check the share-card picture on a real phone
+Gameplay
+20. Live games: both agree on 10 or 15 seconds
+21. Head-to-head record between two players ("You lead Rohan 5–3")
+22. Daily Duel: your rank among everyone today
+23. Wrong-question reports: tell the reporter when it's fixed
+24. Small topics: "You've seen all of this topic" + a suggestion
+Social
+25. Friend activity feed (level ups, beaten scores)
+(26 dropped: find friends from contacts)
+27. Your record against a friend on their profile
+28. "Invite all online friends"
+Couple
+29. Anniversary date: reminder + special questions on the day
+30. Couple streak at risk: evening nudge
+Draw & Guess
+31. Live draw hints: a letter at 40s and 60s
+32. More words + themed packs (Bollywood, Kerala, food)
+33. Save/share a drawing as a picture
+Settings and account
+34. Change username
+35. Download my data
+36. Theme follows the phone by default
+Quality
+37. Crash/ANR check before every Play upload
+38. Debug symbols upload
+39. Slow network: retry quietly
+40. Accessibility labels + big-text checks
+Growth
+41. New Play Store screenshots (clean look, en/hi/ml)
+42. Rate-the-app prompt after a win, max once a month
+43. Invite links that open the app on the friend's profile

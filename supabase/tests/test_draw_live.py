@@ -63,5 +63,15 @@ r2 = rpc(A, 'room_invite', B); r3 = rpc(A, 'room_invite', B)
 check('a new invite closes the old one', len(rpc(B, 'room_invites')) == 1)
 check('tables closed to direct reads', err(B, 'room_state', '00000000-0000-0000-0000-000000000000') is not None)
 
+# saying no
+r4 = rpc(A, 'room_invite', B)
+rpc(B, 'room_decline', r4['id'])
+check('declining closes the invite', rpc(B, 'room_invites') == [] and rpc(A, 'room_state', r4['id'])['state'] == 'over')
+g = rpc(A, 'draw_open', B)
+rpc(B, 'draw_end', g['id'])
+check('ending a game removes it for both', all(x['id'] != g['id'] for x in rpc(A, 'draw_list')))
+rpc(A, 'room_invite', B); rpc(B, 'block_player', A)
+check('no invites from someone you blocked', rpc(B, 'room_invites') == [])
+
 print('FAILED:', ', '.join(fails) if fails else 'none')
 raise SystemExit(1 if fails else 0)
