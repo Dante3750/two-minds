@@ -49,7 +49,7 @@ fun MeScreen() {
                 CardBox {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val tc = hex(tier.color)
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tc.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon("medal", color = tc) }
+                        Emblem(seasonEmblem(tier.id), 60.dp, "medal")
                         Column(Modifier.weight(1f)) {
                             Txt(tr("{0} · {1} season").replace("{0}", tr(tier.name)).replace("{1}", tr(LocalDate.now().month.name.lowercase().replaceFirstChar { it.uppercase() })), weight = FontWeight.Bold, raw = true)
                             Small("${prof.seasonPts} pts" + if (next != null) " · ${next.from - prof.seasonPts} to ${next.name}" else " · top tier!")

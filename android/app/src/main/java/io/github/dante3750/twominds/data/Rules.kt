@@ -25,6 +25,13 @@ val COLORS = listOf("#ff6b5a", "#38d6ff", "#ffc53d", "#3ddc84", "#c77dff", "#ff8
 data class Badge(val id: String, val name: String, val text: String, val icon: String) {
     /** each badge has its own two-colour medal */
     val colors: Pair<Long, Long> get() = BADGE_COLORS[id] ?: (0xFFFFC53DL to 0xFFF59E0BL)
+    /** how hard it is to get: decides the emblem (hexagon → shield → wings → crown) */
+    val rarity: String get() = when (id) {
+        "streak30", "festive26" -> "legendary"
+        "score140", "topics12", "streak7", "picasso", "songbird", "art_duo", "in_sync" -> "epic"
+        "win10", "streak3", "perfect", "ldw", "live_win", "sharp_eye", "good_ear" -> "rare"
+        else -> "common"
+    }
 }
 private val BADGE_COLORS = mapOf(
     "first_win" to (0xFFFFD54FL to 0xFFF59E0BL), "win10" to (0xFF7DD3FCL to 0xFF2563EBL), "streak3" to (0xFFFDE68AL to 0xFFD97706L),

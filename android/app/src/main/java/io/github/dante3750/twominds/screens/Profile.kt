@@ -27,22 +27,10 @@ import java.time.LocalDate
 
 // ---------------------------------------------------------------------------------------------- shared by your profile and other people's
 
-/** a badge as a colourful medal: its own gradient and a white icon when earned, grey with a lock until then */
+/** a badge as an emblem: its rarity sets the shape (hexagon, shield, wings, crown), its own colours fill it */
 @Composable
-fun BadgeMedal(b: Badge, on: Boolean, size: androidx.compose.ui.unit.Dp = 52.dp) {
-    val p = pal
-    val (a, z) = b.colors
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(size).clip(CircleShape).background(
-            if (on) androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(a), Color(z)))
-            else androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.s2, p.line2))))
-        // a soft inner ring, like a minted medal
-        Box(Modifier.size(size * 0.8f).clip(CircleShape).border(1.5.dp, if (on) Color.White.copy(alpha = 0.45f) else p.line, CircleShape))
-        Icon(b.icon, size * 0.42f, if (on) Color.White else p.muted, 2.2f)
-        if (!on) Box(Modifier.align(Alignment.BottomEnd).size(size * 0.36f).clip(CircleShape).background(p.bg).border(1.dp, p.line2, CircleShape), contentAlignment = Alignment.Center) {
-            Icon("lock", size * 0.2f, p.muted, 2.2f)
-        }
-    }
+fun BadgeMedal(b: Badge, on: Boolean, size: androidx.compose.ui.unit.Dp = 64.dp) {
+    Emblem(rarityEmblem(b.rarity, Color(b.colors.first), Color(b.colors.second)), size, b.icon, locked = !on)
 }
 
 /** avatar on the left, name and handle beside it, an optional action on the right */
@@ -79,7 +67,7 @@ fun ShowcaseRow(ids: List<String>, own: Boolean) {
         list.forEach { b ->
             Row(Modifier.weight(1f).clip(RoundedCornerShape(999.dp)).background(Color(b.colors.second).copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                BadgeMedal(b, true, 26.dp); Txt(b.name, size = 12.5.sp, weight = FontWeight.SemiBold, lines = 1)
+                BadgeMedal(b, true, 30.dp); Txt(b.name, size = 12.5.sp, weight = FontWeight.SemiBold, lines = 1)
             }
         }
         repeat(3 - list.size) { Spacer(Modifier.weight(1f)) }
@@ -227,6 +215,7 @@ fun BadgesTab(have: List<String>, pinned: List<String>, onPin: ((String) -> Unit
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         BadgeMedal(b, on)
                         Txt(b.name, size = 12.5.sp, weight = FontWeight.Medium, color = if (on) p.ink else p.ink2, align = TextAlign.Center, lines = 2)
+                        Txt(tr(b.rarity.replaceFirstChar { it.uppercase() }).uppercase(), size = 9.5.sp, weight = FontWeight.ExtraBold, color = rarityColor(b.rarity), raw = true, spacing = 0.8.sp)
                         Txt(if (pin) tr("📌 Pinned") else tr(b.text), size = 11.sp, color = if (pin) Color(b.colors.second) else p.muted, align = TextAlign.Center, lines = 3, raw = true)
                     }
                 }

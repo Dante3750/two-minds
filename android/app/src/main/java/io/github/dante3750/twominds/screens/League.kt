@@ -40,10 +40,7 @@ fun LeagueScreen() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             LEAGUES.indices.forEach { i ->
                 val on = i == l.tier; val c = leagueColor(i)
-                Box(Modifier.size(if (on) 40.dp else 28.dp).clip(CircleShape).background(if (i <= l.tier) c else p.s3)
-                    .then(if (on) Modifier.border(3.dp, c.copy(alpha = 0.35f), CircleShape) else Modifier), contentAlignment = Alignment.Center) {
-                    Icon(if (i < l.tier) "check" else "trophy", if (on) 20.dp else 14.dp, if (i <= l.tier) Color.White else p.muted, 2.2f)
-                }
+                Emblem(leagueEmblem(i), if (on) 58.dp else 34.dp, if (on) "trophy" else null, locked = i > l.tier)
             }
         }
         Small(if (l.tier < 6) "Finish in the top 5 this week to move up a league. Every match's XP counts." else "This is the top league. Stay in the top half to keep your place.", align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
