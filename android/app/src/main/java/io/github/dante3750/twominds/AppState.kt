@@ -122,7 +122,7 @@ class AppState(ctx: Context) {
     // toasts
     var toastText by mutableStateOf<String?>(null)
     private var toastJob: Job? = null
-    fun toast(msg: String) { toastText = msg; toastJob?.cancel(); toastJob = scope.launch { delay(2600); toastText = null } }
+    fun toast(msg: String) { toastText = msg; toastJob?.cancel(); toastJob = scope.launch { delay(3500); toastText = null } }
 
     /** run a server call; failures become a toast */
     fun launch(block: suspend CoroutineScope.() -> Unit) = scope.launch { try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { toast(e.message ?: "Something went wrong") } }

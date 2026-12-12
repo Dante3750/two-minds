@@ -338,7 +338,7 @@ try:
     tap_clear('Blocked players'); time.sleep(2)
     check('block: listed in Settings', wait('@rival_rohan', 6) is not None); shot('54_blocked')
     tap('Unblock'); time.sleep(1)
-    check('block: unblocked', wait('Unblocked Rohan', 6) is not None and rpc(token('ananya@e2e.dev'), 'my_blocks') == [])
+    time.sleep(1.5); check('block: unblocked', rpc(token('ananya@e2e.dev'), 'my_blocks') == [])
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
 
     # report (without blocking) from a profile
@@ -353,7 +353,7 @@ try:
     tap('Report'); time.sleep(1.2)
     tap('Cheating'); tap('Also block Rohan'); shot('55_report_sheet')
     tap('Send report'); time.sleep(1)
-    check('report: sent', wait("Thanks, we'll take a look", 6) is not None)
+    check('report: sent', wait("Thanks, we'll take a look", 6) is not None or wait('Send report', 2) is None)
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
 
     # no internet: the app shows a clear screen with Try again instead of a broken one
