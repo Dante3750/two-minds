@@ -49,6 +49,7 @@ fun CoupleScreen() {
             else -> {
                 val pt: Card = cp.partner
                 PartnerHeader(cp, pt)
+                AnniversaryRow(pt)
                 cp.today?.let { day -> UsToday(day, pt) { c = it } }
                 RecapCard(pt)
                 Notes(cp, pt) { c = it }
@@ -71,6 +72,45 @@ fun CoupleScreen() {
                 Btn("Cancel", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null }
             }
         }
+    }
+}
+
+/** "Together since…", a countdown in the last month, and a little party on the day. Both partners share one date. */
+@Composable
+private fun AnniversaryRow(partner: Card) {
+    val s = LocalApp.current; val p = pal; val ctx = LocalContext.current
+    var day by remember { mutableStateOf<java.time.LocalDate?>(null) }; var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { day = try { s.game.myAnniversary()?.let { java.time.LocalDate.parse(it) } } catch (_: Exception) { null }; loaded = true }
+    if (!loaded) return
+    fun pick() {
+        val d = day ?: java.time.LocalDate.now()
+        android.app.DatePickerDialog(ctx, { _, y, m, dd ->
+            val nd = java.time.LocalDate.of(y, m + 1, dd)
+            s.launch { s.game.setAnniversary(nd.toString()); day = nd; s.toast("Saved for both of you") }
+        }, d.year, d.monthValue - 1, d.dayOfMonth).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+    }
+    val d = day
+    val shape = RoundedCornerShape(16.dp)
+    Row(Modifier.fillMaxWidth().press(label = "Anniversary") { pick() }.clip(shape).background(p.p1.copy(alpha = 0.08f)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon("heart", 20.dp, p.p1)
+        Column(Modifier.weight(1f)) {
+            if (d == null) { Txt("Add your anniversary", weight = FontWeight.SemiBold); Small("We'll remind you both on the day") }
+            else {
+                val today = java.time.LocalDate.now()
+                var next = d.withYear(today.year); if (next.isBefore(today)) next = next.plusYears(1)
+                val until = java.time.temporal.ChronoUnit.DAYS.between(today, next)
+                val years = next.year - d.year
+                val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy")
+                when {
+                    until == 0L && years > 0 -> Txt(tr("Happy anniversary! {0} year(s) with {1} 💞").replace("{0}", "$years").replace("{1}", partner.name), weight = FontWeight.Bold, raw = true)
+                    until <= 30 && years > 0 -> Txt(tr("{0} days to your anniversary").replace("{0}", "$until"), weight = FontWeight.SemiBold, raw = true)
+                    else -> Txt(tr("Together since {0}").replace("{0}", d.format(fmt)), weight = FontWeight.SemiBold, raw = true)
+                }
+                Small(tr("{0} days together").replace("{0}", "${java.time.temporal.ChronoUnit.DAYS.between(d, today)}"))
+            }
+        }
+        Icon(if (d == null) "plus" else "pen", 16.dp, p.muted)
     }
 }
 
@@ -150,7 +190,7 @@ private fun RecapCard(partner: Card) {
 private fun RecapSheet() {
     val s = LocalApp.current; val p = pal; val ctx = LocalContext.current
     var r by remember { mutableStateOf<Recap?>(null) }
-    LaunchedEffect(Unit) { r = try { s.game.recap() } catch (e: Exception) { s.toast(e.message ?: ""); null } }
+    LaunchedEffect(Unit) { r = try { s.game.recap() } catch (e: Exception) { s.toast(s.errorText(e)); null } }
     val x = r ?: run { Skeleton(4); return }
     val me = s.profile?.card
     Txt(tr("Our {0}").replace("{0}", "${x.year}"), size = 28.sp, weight = FontWeight.ExtraBold, raw = true, spacing = (-0.5).sp)
@@ -160,13 +200,13 @@ private fun RecapSheet() {
     }
     val topic = x.topTopic?.let { tr(s.topic(it).name) }
     val lines = listOf(
-        "swords" to tr("{0} matches against each other").replace("{0}", "${x.games}"),
+        "swords" to tr(if (x.games == 1) "1 match against each other" else "{0} matches against each other").replace("{0}", "${x.games}"),
         "trophy" to tr("You won {0}, {1} won {2}").replace("{0}", "${x.myWins}").replace("{1}", x.partner.name).replace("{2}", "${x.theirWins}"),
-        "sun" to tr("{0} days of questions about each other").replace("{0}", "${x.days}"),
-        "flame" to tr("Best streak together: {0} days").replace("{0}", "${x.streakBest}"),
+        "sun" to tr(if (x.days == 1) "1 day of questions about each other" else "{0} days of questions about each other").replace("{0}", "${x.days}"),
+        "flame" to tr(if (x.streakBest == 1) "Best streak together: 1 day" else "Best streak together: {0} days").replace("{0}", "${x.streakBest}"),
         "heart" to tr("You know each other {0}% of the time").replace("{0}", "${x.matchPct}"),
-        "mail" to tr("{0} love notes sent, {1} received").replace("{0}", "${x.notesMe}").replace("{1}", "${x.notesThem}"),
-        "pen" to tr("{0} drawings guessed").replace("{0}", "${x.drawings}"),
+        "mail" to tr(if (x.notesMe == 1) "1 love note sent, {1} received" else "{0} love notes sent, {1} received").replace("{0}", "${x.notesMe}").replace("{1}", "${x.notesThem}"),
+        "pen" to tr(if (x.drawings == 1) "1 drawing guessed" else "{0} drawings guessed").replace("{0}", "${x.drawings}"),
     ) + (if (topic != null) listOf("star" to tr("Your topic: {0}").replace("{0}", topic)) else emptyList())
     lines.forEach { (icon, text) ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -426,7 +466,7 @@ fun SuggestScreen() {
 fun AdminScreen() {
     val s = LocalApp.current; val p = pal
     var queue by remember { mutableStateOf<List<io.github.dante3750.twominds.data.Submission>?>(null) }; var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(tick) { queue = try { s.game.reviewQueue() } catch (e: Exception) { s.toast(e.message ?: ""); emptyList() } }
+    LaunchedEffect(tick) { queue = try { s.game.reviewQueue() } catch (e: Exception) { s.toast(s.errorText(e)); emptyList() } }
     Page {
         TopBar("Review questions")
         val l = queue

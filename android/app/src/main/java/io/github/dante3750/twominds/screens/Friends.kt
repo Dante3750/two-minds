@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +32,9 @@ fun FriendsScreen() {
     var board by remember { mutableStateOf<List<BoardRow>>(emptyList()) }
     var who by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var feed by remember { mutableStateOf<List<FeedItem>?>(null) }
+    LaunchedEffect(tab) { if (tab == 1) feed = try { s.game.friendFeed() } catch (_: Exception) { feed ?: emptyList() } }
     LaunchedEffect(tick, s.friendsVersion) {
         while (isActive) {
             try { list = s.game.friends(); board = s.game.weekly("friends"); s.refreshInbox() } catch (e: Exception) { if (list == null) list = emptyList() }
@@ -39,7 +43,7 @@ fun FriendsScreen() {
     }
     val code = prof.code.uppercase().let { if (it.length == 6) it.substring(0, 3) + " " + it.substring(3) else it }
     val fl = list.orEmpty()
-    val incoming = fl.filter { !it.accepted && it.incoming }; val outgoing = fl.filter { !it.accepted && !it.incoming }; val friends = fl.filter { it.accepted }
+    val incoming = fl.filter { !it.accepted && it.incoming }; val outgoing = fl.filter { !it.accepted && !it.incoming }; val friends0 = fl.filter { it.accepted }
     fun add() {
         if (who.isBlank()) return; busy = true
         s.launch {
@@ -52,10 +56,19 @@ fun FriendsScreen() {
         }
     }
     val online = { f: Friend -> try { Instant.now().toEpochMilli() - Instant.parse(f.lastSeen.replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" }).toEpochMilli() < 5 * 60_000 } catch (_: Exception) { false } }
+    val friends = friends0.sortedByDescending { online(it) }        // who's around right now comes first
     val daysLeft = 8 - LocalDate.now(ZoneOffset.UTC).dayOfWeek.value
 
-    Page(tabs = true, onRefresh = { list = s.game.friends(); board = s.game.weekly("friends"); s.refreshInbox() }) {
+    Page(tabs = true, onRefresh = { list = s.game.friends(); board = s.game.weekly("friends"); s.refreshInbox(); if (tab == 1) feed = s.game.friendFeed() }) {
         H1("Friends")
+        Tabs(listOf("People", "Activity"), tab) { tab = it }
+        if (tab == 1) { ActivityTab(feed, board, friends.isNotEmpty(), daysLeft); return@Page }
+        if (prof.guest) Row(Modifier.fillMaxWidth().press(label = "Keep your account") { s.go(Route.Settings) }.clip(RoundedCornerShape(14.dp)).background(p.gold.copy(alpha = 0.10f)).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon("user", 20.dp, p.goldText)
+            Small("You're a guest. Add your email so your friends don't lose you.", Modifier.weight(1f), color = p.ink)
+            Icon("next", 16.dp, p.muted)
+        }
         CardBox {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Avatar(prof.card.name, prof.card.color, 60.dp, prof.card.frame)
@@ -68,7 +81,7 @@ fun FriendsScreen() {
                 }
             }
             Btn("Invite a friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
-                share(ctx, "Play Two Minds with me! When you sign up, enter my code $code and we both get the heart frame ❤️ (or add @${prof.card.username})\n${io.github.dante3750.twominds.screens.ShareCard.PLAY}")
+                share(ctx, tr("Play Two Minds with me! Tap to add me (we both get the heart frame ❤️), or enter my code {0}\n{1}").replace("{0}", code).replace("{1}", "${WEB_BASE}add/?c=${prof.code}"))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Field(who, { who = it }, "Username or friend code", Modifier.weight(1f), onDone = { add() }, tag = "add-who")
@@ -110,14 +123,6 @@ fun FriendsScreen() {
                 }
             }
         }
-        if (friends.isNotEmpty()) {
-            SectionHead("This week · $daysLeft day${if (daysLeft > 1) "s" else ""} left")
-            CardBox(pad = 10.dp) {
-                if (board.isEmpty()) Small("Play a match against anyone (not a bot) to get on the board.", Modifier.padding(6.dp))
-                board.forEachIndexed { i, r -> BoardLine(i, r.card, r.me, "${r.games} game${if (r.games == 1) "" else "s"}", "${r.points}") }
-                Small("Points from every match this week. Resets Monday.", Modifier.padding(horizontal = 6.dp))
-            }
-        }
         SectionHead("Your friends · ${friends.size}")
         when {
             list == null -> Skeleton()
@@ -146,6 +151,38 @@ fun FriendsScreen() {
                         Btn("Cancel", kind = "ghost", height = 38.dp) { s.launch { s.game.friendRemove(f.card.id); tick++ } }
                     }
                 }
+            }
+        }
+    }
+}
+@Composable
+private fun ActivityTab(feed: List<FeedItem>?, board: List<BoardRow>, hasFriends: Boolean, daysLeft: Int) {
+    val s = LocalApp.current; val p = pal
+    if (!hasFriends) { Empty("users", "Nothing here yet", "Add friends and you'll see their best games here, and how you all rank this week."); return }
+    SectionHead("This week · $daysLeft day${if (daysLeft > 1) "s" else ""} left")
+    CardBox(pad = 10.dp) {
+        if (board.isEmpty()) Small("Play a match against anyone (not a bot) to get on the board.", Modifier.padding(6.dp))
+        board.forEachIndexed { i, r -> BoardLine(i, r.card, r.me, "${r.games} game${if (r.games == 1) "" else "s"}", "${r.points}") }
+        Small("Points from every match this week. Resets Monday.", Modifier.padding(horizontal = 6.dp))
+    }
+    SectionHead("Lately")
+    when {
+        feed == null -> Skeleton()
+        feed.isEmpty() -> Small("When a friend wins a match, gets all 7 right or scores big, it shows up here.", Modifier.padding(horizontal = 6.dp))
+        else -> feed.forEach { e ->
+            val t = s.topic(e.topic)
+            val what = when (e.kind) {
+                "perfect" -> tr("{0} got all 7 right in {1}").replace("{0}", e.who.name).replace("{1}", tr(t.name))
+                "win" -> tr("{0} won a match in {1}").replace("{0}", e.who.name).replace("{1}", tr(t.name))
+                else -> tr("{0} scored {1} in {2}").replace("{0}", e.who.name).replace("{1}", "${e.score}").replace("{2}", tr(t.name))
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.press(label = e.who.name) { s.go(Route.Player(e.who.id)) }) { Avatar(e.who.name, e.who.color, 40.dp, e.who.frame) }
+                Column(Modifier.weight(1f)) {
+                    Txt(what, size = 14.sp, raw = true, lines = 2)
+                    Txt("${e.score} pts · ${ago(e.at)}", size = 12.sp, color = p.muted, raw = true)
+                }
+                if (e.topic != "daily") Btn("Beat it", kind = "plain", height = 36.dp) { s.startChallenge(e.topic, e.who.id) }
             }
         }
     }

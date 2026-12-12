@@ -134,7 +134,7 @@ object Alerts {
         Lang.init(ctx)
         val kind = d["kind"] ?: return
         val key = d["key"]
-        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live" -> "challenges"; "result" -> "results"; else -> "partner" }
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result" -> "challenges"; "fixed" -> "results"; "result" -> "results"; else -> "partner" }
         val p = seen(ctx)
         if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
         if (foreground) { onPushInApp?.invoke(); return }
@@ -152,8 +152,11 @@ object Alerts {
             }
             "note" -> post(ctx, ("n" + key).hashCode(), "💌 $name", d["body"] ?: "", COUPLE_LINK)
             "draw_live" -> post(ctx, ("r" + key).hashCode(), "$name wants to draw live with you ✏️", "Open Two Minds to join", DRAW_LINK)
+            "fixed" -> post(ctx, ("f" + key).hashCode(), "Thanks for reporting ✅", "A question you reported has been taken out of the game", null)
             "drawing" -> post(ctx, ("d" + key).hashCode(), "$name drew something for you ✏️", "Can you guess it?", DRAW_LINK)
             "guessed" -> post(ctx, ("g" + key).hashCode(), "$name guessed your drawing!", "Now they draw one for you", DRAW_LINK)
+            "hum" -> post(ctx, ("h" + key).hashCode(), "$name hummed a song for you 🎵", "Can you name it?", null)
+            "hum_result" -> post(ctx, ("hr" + key).hashCode(), if (d["right"] == "true") "$name named your song! 🎵" else "$name couldn't name your song", "Hum another one", null)
             "partner_answered" -> post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK)
             else -> return
         }
@@ -172,6 +175,24 @@ object Alerts {
         if (prof.streakCur < 2 || prof.streakDay != utcYesterday.toString()) return     // played today already, or no streak
         p.edit().putString("streak_nudge", today).apply()
         post(ctx, 9, "Keep your ${prof.streakCur}-day streak 🔥", "One match today keeps it going", null)
+    }
+
+    /** the couple corner: an evening nudge if today's questions are still open with a streak going, and a note on your anniversary */
+    suspend fun coupleReminder(ctx: Context, game: Game) {
+        if (!wants(ctx, "partner") || quietNow(ctx)) return
+        val p = seen(ctx); val today = java.time.LocalDate.now()
+        val c = game.couple(); val partner = c.partner ?: return
+        val ann = try { game.myAnniversary()?.let { java.time.LocalDate.parse(it) } } catch (_: Exception) { null }
+        if (ann != null && ann.monthValue == today.monthValue && ann.dayOfMonth == today.dayOfMonth && ann.year < today.year && p.getString("ann_nudge", null) != today.toString()) {
+            p.edit().putString("ann_nudge", today.toString()).apply()
+            val years = today.year - ann.year
+            post(ctx, 11, "Happy anniversary 💞", "$years year${if (years > 1) "s" else ""} with ${partner.name} today", null)
+        }
+        val h = java.time.LocalTime.now().hour
+        if (h < 19 || h > 21 || p.getString("couple_nudge", null) == today.toString()) return
+        if (c.streak < 2 || c.today == null || c.today.answered) return
+        p.edit().putString("couple_nudge", today.toString()).apply()
+        post(ctx, 10, tr("Your {0}-day streak with {1}").replace("{0}", "${c.streak}").replace("{1}", partner.name), "Answer today's questions to keep it going", null)
     }
 
     private fun topicName(id: String) = when (id) { "mixed" -> "Mixed Bag"; "daily" -> "Daily Duel"; else -> id.replaceFirstChar { it.uppercase() } }
@@ -202,6 +223,7 @@ class InboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             val game = Game(api)
             Alerts.notifyNew(ctx, game.inbox(), api.userId)
             try { Alerts.streakReminder(ctx, game) } catch (_: Exception) { }
+            try { Alerts.coupleReminder(ctx, game) } catch (_: Exception) { }
             Result.success()
         } catch (_: Exception) { Result.retry() }
     }

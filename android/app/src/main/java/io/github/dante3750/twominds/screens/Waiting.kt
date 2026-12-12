@@ -114,7 +114,7 @@ fun LobbyScreen(match: Match) {
 fun ChallengeScreen(id: String) {
     val s = LocalApp.current; val p = pal
     var m by remember { mutableStateOf<Match?>(null) }; var busy by remember { mutableStateOf(false) }
-    LaunchedEffect(id) { try { m = s.game.get(id) } catch (e: Exception) { s.toast(e.message ?: ""); s.back() } }
+    LaunchedEffect(id) { try { m = s.game.get(id) } catch (e: Exception) { s.toast(s.errorText(e)); s.back() } }
     val x = m
     if (x == null) { Page { Spacer(Modifier.height(200.dp)); H2("Opening the challenge…", Modifier.fillMaxWidth(), align = TextAlign.Center) }; return }
     val host = x.player(x.host) ?: return; val t = s.topic(x.topic); val own = host.card.id == s.me; val mine = x.player(s.me)

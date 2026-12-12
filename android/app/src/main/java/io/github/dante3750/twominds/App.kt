@@ -43,6 +43,7 @@ fun App(s: AppState) {
             askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }
     LaunchedEffect(s.profile?.card?.id) { if (s.profile != null && s.pendingCouple) { s.pendingCouple = false; s.go(Route.Couple) } }
+    LaunchedEffect(s.profile?.card?.id) { val c = s.pendingAdd; if (s.profile != null && c != null) { s.pendingAdd = null; s.addFromLink(c) } }
     LaunchedEffect(s.profile?.card?.id) { val id = s.pendingChallenge; if (s.profile != null && id != null) { s.pendingChallenge = null; s.go(Route.Challenge(id)) } }
     LaunchedEffect(s.showWhatsNew) { if (s.showWhatsNew) { s.showWhatsNew = false; s.sheet = { WhatsNewSheet() } } }
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -107,6 +108,9 @@ private fun Screen(r: Route) = when (r) {
     Route.Draw -> DrawHomeScreen()
     is Route.DrawGame -> DrawGameScreen(r.id)
     is Route.LiveDraw -> LiveDrawScreen(r.id)
+    is Route.Hum -> HumHomeScreen()
+    is Route.HumRecord -> HumRecordScreen(r.friend)
+    is Route.HumGuess -> HumGuessScreen(r.id)
     Route.League -> LeagueScreen()
     Route.Inbox -> InboxScreen()
 }
@@ -234,6 +238,7 @@ private fun InvitePopup() {
                 if (host != null) Avatar(host.card.name, host.card.color, 72.dp, host.card.frame)
                 H2("${host?.card?.name ?: "A friend"} wants to play live", align = TextAlign.Center)
                 Pill(t.name, t.icon, hex(t.color))
+                Small(tr("{0} seconds per question").replace("{0}", "${inv.timeMs / 1000}"))
                 Btn("Join now", Modifier.fillMaxWidth(), kind = "cta", icon = "zap") {
                     s.invite = null
                     s.launch { val m = s.game.join(inv.id); Sfx.play("vs"); Sfx.buzz("success"); s.go(Route.Play(m)) }

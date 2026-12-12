@@ -23,7 +23,7 @@ def direct(u, sql):
             return db.execute(sql).fetchall()
     except psycopg.Error as e: return 'denied'
 
-check('90 words loaded', db.execute("select count(*) from draw_words").fetchone()[0] == 90)
+check('words loaded (90 everyday + 52 in packs)', db.execute("select count(*) filter (where pack = 'everyday'), count(*) from draw_words").fetchone() == (90, 142))
 A, B, C = new_user('a@draw.dev'), new_user('b@draw.dev'), new_user('c@draw.dev')
 rpc(A, 'create_profile', 'asha_draw', 'Asha', '#ff6b5a'); rpc(B, 'create_profile', 'ben_draw', 'Ben', '#ff6b5a'); rpc(C, 'create_profile', 'cy_draw', 'Cy', '#ff6b5a')
 rpc(B, 'set_lang', 'hi')

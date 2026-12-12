@@ -54,6 +54,7 @@ fun SettingsScreen() {
         }
         else Group("Account") {
             SetRow("mail", s.api.email ?: "", "Signed in with this email", raw = true)
+            SetRow("user", "@" + (prof?.card?.username ?: ""), "Change your username (once a month)", raw = true) { s.sheet = { ChangeUsernameSheet() } }
             SetRow("lock", "Change password", "We email you a code first") { s.sheet = { ChangePasswordSheet() } }
             SetRow("logout", "Sign out", last = true) { s.signOut() }
         }
@@ -107,7 +108,8 @@ fun SettingsScreen() {
         }
 
         Group("Privacy & safety") {
-            SetRow("block", "Blocked players") { s.go(Route.Blocked) }
+            SetRow("block", "Blocked and muted") { s.go(Route.Blocked) }
+            SetRow("download", "Download my data", "Your profile, friends, matches and notes as a file") { exportMyData(ctx, s) }
             SetRow("eye", "Privacy policy", last = true) { openUrl(ctx, PRIVACY_URL) }
         }
 
@@ -214,7 +216,10 @@ fun ThemePicker() {
     val s = LocalApp.current; val p = pal
     Small("Theme")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        THEMES.forEach { th ->
+        // Auto follows the phone; Light and Dark stay put
+        val auto = Palette("system", "Auto", s.systemDark, THEMES[0].bg, THEMES[0].bg2, THEMES[0].s1, THEMES[0].s2, THEMES[0].s3, THEMES[0].ink, THEMES[0].ink2, THEMES[0].muted,
+            THEMES[0].line, THEMES[0].line2, THEMES[1].bg, THEMES[0].p2, THEMES[0].gold, THEMES[0].goldInk, THEMES[0].goldText, THEMES[0].good, THEMES[0].bad, THEMES[0].scrim)
+        (listOf(auto) + THEMES).forEach { th ->
             val on = s.theme == th.id; val shape = RoundedCornerShape(16.dp)
             Column(Modifier.weight(1f).press(label = th.name) { s.theme = th.id; s.saveSettings() }.clip(shape).background(p.s1).border(if (on) 2.5.dp else OUTLINE, if (on) p.gold else p.outline, shape).padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -276,6 +281,40 @@ fun ChangePasswordSheet() {
 }
 
 @Composable
+fun ChangeUsernameSheet() {
+    val s = LocalApp.current; val p = pal
+    var name by remember { mutableStateOf(s.profile?.card?.username ?: "") }
+    var busy by remember { mutableStateOf(false) }; var msg by remember { mutableStateOf<String?>(null) }
+    H2("Change username")
+    Small("3 to 16 letters, numbers or _. Friends find you by it, and you can change it once a month.")
+    Field(name, { name = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' }.take(16); msg = null }, "username", tag = "new-username")
+    Btn("Save", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = name.length >= 3 && name != s.profile?.card?.username) {
+        busy = true
+        s.launch {
+            try {
+                when (val r = s.game.changeUsername(name)) {
+                    "ok" -> { s.refreshProfile(); s.sheet = null; s.toast(tr("You're @{0} now").replace("{0}", name)) }
+                    "taken" -> msg = tr("Someone already has that one")
+                    "too_soon" -> msg = tr("You changed it less than a month ago")
+                    else -> msg = tr("Use 3 to 16 letters, numbers or _")
+                }
+            } catch (e: Exception) { msg = s.errorText(e) } finally { busy = false }
+        }
+    }
+    msg?.let { Txt(it, size = 13.sp, color = p.bad, raw = true) }
+}
+
+/** Everything we keep about you, as a JSON file you can save or send anywhere */
+fun exportMyData(ctx: Context, s: io.github.dante3750.twominds.AppState) = s.launch {
+    val json = s.game.exportData()
+    val dir = java.io.File(ctx.cacheDir, "share").apply { mkdirs() }
+    val f = java.io.File(dir, "two-minds-my-data.json"); f.writeText(json)
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
+    val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(Intent.createChooser(send, tr("Save or send your data")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+@Composable
 fun WhatsNewSheet() {
     val s = LocalApp.current; val p = pal
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -321,7 +360,7 @@ fun BlockedScreen() {
     val s = LocalApp.current
     var list by remember { mutableStateOf<List<Card>?>(null) }
     var mutes by remember { mutableStateOf<List<Card>>(emptyList()) }
-    LaunchedEffect(Unit) { list = try { s.game.blocks() } catch (e: Exception) { s.toast(e.message ?: ""); emptyList() }; mutes = try { s.game.myMutes() } catch (_: Exception) { emptyList() } }
+    LaunchedEffect(Unit) { list = try { s.game.blocks() } catch (e: Exception) { s.toast(s.errorText(e)); emptyList() }; mutes = try { s.game.myMutes() } catch (_: Exception) { emptyList() } }
     Page {
         TopBar("Blocked and muted")
         if (mutes.isNotEmpty()) {
@@ -454,7 +493,7 @@ fun AdminInboxScreen() {
     val s = LocalApp.current; val p = pal
     var data by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var tab by remember { mutableStateOf(0) }
-    suspend fun load() { data = try { s.game.adminInbox() } catch (e: Exception) { s.toast(e.message ?: ""); org.json.JSONObject() } }
+    suspend fun load() { data = try { s.game.adminInbox() } catch (e: Exception) { s.toast(s.errorText(e)); org.json.JSONObject() } }
     LaunchedEffect(Unit) { load() }
     Page {
         TopBar("Admin inbox")

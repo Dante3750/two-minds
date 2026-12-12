@@ -257,6 +257,21 @@ fun Empty(icon: String, title: String, text: String) {
     }
 }
 
+/** X-style underline tabs for splitting one screen into a few calm sections */
+@Composable
+fun Tabs(names: List<String>, at: Int, onPick: (Int) -> Unit) {
+    val p = pal
+    Row(Modifier.fillMaxWidth().drawBehind { drawRect(p.line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }) {
+        names.forEachIndexed { i, n ->
+            Column(Modifier.weight(1f).press(label = n) { onPick(i) }.heightIn(min = 46.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                Txt(n, size = 14.5.sp, weight = if (i == at) FontWeight.Bold else FontWeight.Medium, color = if (i == at) p.ink else p.muted, lines = 1)
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (i == at) p.p1 else Color.Transparent))
+            }
+        }
+    }
+}
+
 @Composable
 fun SectionHead(title: String, action: String? = null, onAction: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

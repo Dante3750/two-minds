@@ -30,6 +30,9 @@ sealed class Route {
     data object Draw : Route()
     data class DrawGame(val id: String) : Route()
     data class LiveDraw(val id: String) : Route()
+    data object Hum : Route()
+    data class HumRecord(val friend: io.github.dante3750.twominds.data.Card) : Route()
+    data class HumGuess(val id: Long) : Route()
     data object League : Route()
     data object Inbox : Route()
     val isTab get() = this is Home || this is Topics || this is Friends || this is Me
@@ -47,7 +50,9 @@ class AppState(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     // settings
-    var theme by mutableStateOf(themeFor(prefs.getString("theme", "paper") ?: "paper").id)
+    /** "system" follows the phone's light/dark setting (the default); "light" or "dark" stick */
+    var theme by mutableStateOf(prefs.getString("theme", null)?.let { if (it == "system") it else themeFor(it).id } ?: "system")
+    var systemDark by mutableStateOf(false)
     var relaxed by mutableStateOf(prefs.getBoolean("relaxed", false))
     var bot by mutableStateOf(prefs.getInt("bot", 1))
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
@@ -63,7 +68,7 @@ class AppState(ctx: Context) {
     /** tells the server which language this player wants questions in */
     fun syncLang() { prefs.edit().putBoolean("q_lang", qLang).apply(); if (profile != null) launch { game.setLang(if (qLang) Lang.lang else "en") } }
     val fontScale get() = when (textSize) { 1 -> 1.12f; 2 -> 1.25f; else -> 1f }
-    val palette get() = themeFor(theme)
+    val palette get() = if (theme == "system") (if (systemDark) THEMES[1] else THEMES[0]) else themeFor(theme)
     val timeMs get() = if (relaxed) 15000 else 10000
     fun saveSettings() {
         prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify)
@@ -84,6 +89,7 @@ class AppState(ctx: Context) {
     /** a friend asking to draw live together */
     var roomInvite by mutableStateOf<io.github.dante3750.twominds.data.RoomInvite?>(null)
     /** drawing games where it's my move, and live-draw invites: part of the inbox */
+    var humWaiting by mutableStateOf<List<io.github.dante3750.twominds.data.HumWaiting>>(emptyList())
     var drawTurns by mutableStateOf<List<io.github.dante3750.twominds.data.DrawCard>>(emptyList())
     var roomInvites by mutableStateOf<List<io.github.dante3750.twominds.data.RoomInvite>>(emptyList())
     /** inbox items removed with Undo still pending, kept off screen meanwhile */
@@ -148,7 +154,9 @@ class AppState(ctx: Context) {
     fun toast(msg: String) { toastText = msg; toastJob?.cancel(); toastJob = scope.launch { delay(3500); toastText = null } }
 
     /** run a server call; failures become a toast */
-    fun launch(block: suspend CoroutineScope.() -> Unit) = scope.launch { try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { toast(e.message ?: "Something went wrong") } }
+    fun launch(block: suspend CoroutineScope.() -> Unit) = scope.launch { try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { toast(errorText(e)) } }
+    /** what to tell the player: our own messages as they are, anything technical as a plain "try again" */
+    fun errorText(e: Exception): String = if (e is io.github.dante3750.twominds.data.ApiException) (e.message ?: "Something went wrong") else "Something went wrong. Try again."
 
     suspend fun refreshProfile(): Profile? = try { game.me().also { profile = it; offline = false } } catch (e: ApiException) {
         if (e.code == "network") { if (profile == null) offline = true } else if (!api.signedIn) signedIn = false
@@ -170,6 +178,7 @@ class AppState(ctx: Context) {
                 ri.firstOrNull { it.id !in seenRooms }?.let { seenRooms.add(it.id); roomInvite = it }
                 drawTurns = game.drawList().filter { it.myTurn }
             } catch (_: Exception) { }
+            if (on("hum")) try { humWaiting = game.humList().waiting } catch (_: Exception) { }
         } catch (_: Exception) { }
     }
 
@@ -209,6 +218,15 @@ class AppState(ctx: Context) {
     // a challenge link that arrived before sign-in
     var pendingChallenge: String? = null
     var pendingCouple = false
+    var pendingAdd: String? = null
+    /** an "add me" link (https://…/two-minds/add/?c=CODE or twominds://add?c=CODE): new players claim it (both get the heart frame), others send a friend request */
+    fun addFromLink(code: String) = launch {
+        val p = profile ?: return@launch
+        val fresh = !p.invited && try { java.time.Duration.between(io.github.dante3750.twominds.screens.parseTs(p.createdAt), java.time.Instant.now()).toDays() < 7 } catch (_: Exception) { false }
+        val r = if (fresh) game.claimInvite(code).let { if (it == "ok") "accepted" else game.friendRequest(code) } else game.friendRequest(code)
+        toast(mapOf("sent" to "Request sent", "accepted" to "You are friends now!", "already" to "Already friends", "pending" to "Request already sent", "self" to "That's your own link", "not_found" to "That link didn't match anyone")[r] ?: r)
+        friendsVersion++; resetTo(Route.Friends)
+    }
     var linkError by mutableStateOf<String?>(null)
     fun openLink(text: String?) {
         if (text == Alerts.COUPLE_LINK) { if (profile != null) go(Route.Couple) else pendingCouple = true; return }
@@ -220,6 +238,8 @@ class AppState(ctx: Context) {
             }
             return
         }
+        val add = text?.let { Regex("(?:/add/?|twominds://add/?)\\?c=([A-Za-z0-9]{4,16})").find(it)?.groupValues?.get(1) }
+        if (add != null) { if (profile == null) pendingAdd = add else addFromLink(add); return }
         val id = text?.let { Regex("[?&#]m=([0-9a-fA-F-]{36})").find(it)?.groupValues?.get(1) } ?: return
         if (profile == null) pendingChallenge = id else go(Route.Challenge(id))
     }

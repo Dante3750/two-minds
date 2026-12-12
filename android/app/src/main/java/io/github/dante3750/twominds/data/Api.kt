@@ -231,11 +231,15 @@ class Api(context: Context) {
 
     private fun execute(req: Request): Pair<Int, String> {
         if (!configured) throw ApiException("This build isn't connected to the game server yet.")
-        try {
-            http.newCall(req).execute().use { r -> return r.code to (r.body?.string() ?: "") }
-        } catch (e: IOException) {
-            throw ApiException("Can't reach the server. Check your internet.", "network")
+        // a dropped connection gets one quiet retry before the player sees anything
+        repeat(2) { attempt ->
+            try {
+                http.newCall(req).execute().use { r -> return r.code to (r.body?.string() ?: "") }
+            } catch (e: IOException) {
+                if (attempt == 0) Thread.sleep(700) else throw ApiException("Can't reach the server. Check your internet.", "network")
+            }
         }
+        throw ApiException("Can't reach the server. Check your internet.", "network")
     }
 
     private fun parse(res: Pair<Int, String>): Any? {

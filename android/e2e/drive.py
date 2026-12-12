@@ -173,6 +173,7 @@ try:
     tap_scroll('Home'); time.sleep(1)
 
     tap('Friends'); time.sleep(2); shot('14_friends')
+    tap('Activity'); time.sleep(2); shot('14b_friends_activity'); tap('People'); time.sleep(1)
     tap('Profile'); time.sleep(2); shot('15_profile'); scroll(); shot('16_profile_scrolled'); scroll(); shot('17_profile_bottom')
     tap('Play'); time.sleep(1); tap_clear('Couple corner'); time.sleep(1.5)
     tap('Their name'); type_('Rohan'); hide_keyboard(); shot('18_couple')
@@ -284,6 +285,26 @@ try:
     except Exception as e:
         check(f'live draw: flow ({e})', False); shot('zz_live_error')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+
+    # Hum & Guess: Rohan hums one for her, she picks it out of four; then she records one back
+    try:
+        hs = rpc(tb, 'hum_offer'); song = hs[0]
+        rpc(tb, 'hum_send', p_friend=me_a['id'], p_song=song['id'], p_audio='A' * 2000, p_ms=6000)
+        tap('Play'); time.sleep(1.5); tap_clear('Hum & Guess'); time.sleep(2)
+        check('hum: his hum waits for her', wait('Rohan hummed a song', 10) is not None); shot('68_hum_list')
+        tap('Listen'); time.sleep(3); shot('69_hum_guess')
+        tap(song['title'], 8); time.sleep(2)
+        check('hum: right pick', wait('You got it! +15 XP for you both', 8) is not None); shot('70_hum_right')
+        check('hum: Rohan sees she named it', rpc(tb, 'hum_list')['sent'][0]['state'] == 'right')
+        adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO')
+        tap('Hum one back for Rohan'); time.sleep(2); shot('71_hum_pick')
+        n = wait('Easy', 8)
+        if n is not None: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(1.5)
+        tap('Record', 8); time.sleep(3.5); tap('Stop', 5); time.sleep(1.5); shot('72_hum_recorded')
+        tap('Send to Rohan', 8); time.sleep(3)
+        check('hum: Rohan gets her hum', len(rpc(tb, 'hum_list')['waiting']) == 1)
+    except Exception as e:
+        check(f'hum: flow ({e})', False); shot('zz_hum_error')
     tap('Profile'); time.sleep(1.5)
 
     # Settings: everything that used to crowd the profile
@@ -348,7 +369,7 @@ try:
     check('block: saved on the server', blocked == ['rival_rohan'])
     check('block: Rohan cannot re-add her', rpc(token('rival@e2e.dev'), 'friend_request', p_who='@' + me_a['username']) == 'not_found')
     tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5)
-    tap_clear('Blocked players'); time.sleep(2)
+    tap_clear('Blocked and muted'); time.sleep(2)
     check('block: listed in Settings', wait('@rival_rohan', 6) is not None); shot('54_blocked')
     tap('Unblock'); time.sleep(1)
     time.sleep(1.5); check('block: unblocked', rpc(token('ananya@e2e.dev'), 'my_blocks') == [])

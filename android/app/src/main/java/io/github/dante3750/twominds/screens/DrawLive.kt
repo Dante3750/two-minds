@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.dante3750.twominds.LocalApp
+import androidx.compose.ui.platform.LocalContext
 import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.*
 import kotlinx.coroutines.delay
@@ -74,7 +75,7 @@ fun LiveDrawScreen(id: String) {
     }
     LaunchedEffect(id) {
         while (isActive) {
-            try { show(s.game.roomState(id)) } catch (e: Exception) { if (room == null) s.toast(e.message ?: "") }
+            try { show(s.game.roomState(id)) } catch (e: Exception) { if (room == null) s.toast(s.errorText(e)) }
             if (room?.state == "over") break
             delay(1000)
         }
@@ -164,10 +165,10 @@ fun LiveDrawScreen(id: String) {
                     }
                 }
                 // the word: blanks while guessing, the answer once it's over
-                if (!r.iDraw && r.state == "drawing") Txt(List(r.size) { "_" }.joinToString(" "), Modifier.fillMaxWidth(), 22.sp, FontWeight.Bold, p.ink, align = TextAlign.Center, raw = true, spacing = 2.sp)
-                if (r.state == "reveal") RevealCard(r) { s.launch { show(s.game.roomNext(id)) } }
+                if (!r.iDraw && r.state == "drawing") Txt((if (r.hint.size == r.size) r.hint.map { it.ifEmpty { "_" } } else List(r.size) { "_" }).joinToString(" "), Modifier.fillMaxWidth(), 22.sp, FontWeight.Bold, p.ink, align = TextAlign.Center, raw = true, spacing = 2.sp)
+                if (r.state == "reveal") RevealCard(r, if (r.iDraw) strokes.toList() else (r.strokes ?: strokes.toList())) { s.launch { show(s.game.roomNext(id)) } }
                 else Chat(r, Modifier.weight(1f, fill = false))
-                if (!r.iDraw && r.state == "drawing") GuessBox { text -> scope.launch { try { show(s.game.roomGuess(id, text)) } catch (e: Exception) { s.toast(e.message ?: "") } } }
+                if (!r.iDraw && r.state == "drawing") GuessBox { text -> scope.launch { try { show(s.game.roomGuess(id, text)) } catch (e: Exception) { s.toast(s.errorText(e)) } } }
             }
         }
     }
@@ -177,7 +178,7 @@ fun LiveDrawScreen(id: String) {
 private fun PickWords(id: String, picked: (Room) -> Unit) {
     val s = LocalApp.current
     var offer by remember { mutableStateOf<List<DrawWord>?>(null) }
-    LaunchedEffect(id) { try { offer = s.game.roomOffer(id) } catch (e: Exception) { s.toast(e.message ?: "") } }
+    LaunchedEffect(id) { try { offer = s.game.roomOffer(id) } catch (e: Exception) { s.toast(s.errorText(e)) } }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Small("You have 80 seconds. The faster they guess, the more you both score.")
         val o = offer
@@ -191,8 +192,8 @@ private fun PickWords(id: String, picked: (Room) -> Unit) {
 }
 
 @Composable
-private fun RevealCard(r: Room, next: () -> Unit) {
-    val p = pal
+private fun RevealCard(r: Room, drawing: List<Stroke>, next: () -> Unit) {
+    val p = pal; val s = LocalApp.current; val ctx = LocalContext.current
     CardBox(border = if (r.solvedMs != null) p.good else null) {
         val secs = ((r.solvedMs ?: 0) + 999) / 1000
         Txt(when {
@@ -200,7 +201,10 @@ private fun RevealCard(r: Room, next: () -> Unit) {
             r.iDraw -> tr("{0} got it in {1}s!").replace("{0}", r.friend.name).replace("{1}", "$secs")
             else -> tr("You got it in {1}s!").replace("{1}", "$secs")
         }, size = 15.sp, weight = FontWeight.SemiBold, color = if (r.solvedMs != null) p.good else p.muted, raw = true)
-        Txt(r.word ?: "", size = 28.sp, weight = FontWeight.ExtraBold, raw = true, spacing = (-0.5).sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt(r.word ?: "", Modifier.weight(1f), size = 28.sp, weight = FontWeight.ExtraBold, raw = true, spacing = (-0.5).sp)
+            if (drawing.isNotEmpty()) IconBtn("download", "Save drawing") { if (SaveDrawing.save(ctx, drawing, r.word)) s.toast("Saved to your photos") }
+        }
         Btn(if (r.iDraw) tr("Next: {0} draws").replace("{0}", r.friend.name) else "Next: your turn to draw", Modifier.fillMaxWidth(), kind = "cta", onClick = next)
     }
 }

@@ -29,7 +29,7 @@ fun leagueColor(tier: Int) = hex(LEAGUES.getOrElse(tier) { LEAGUES[0] }.second)
 fun LeagueScreen() {
     val s = LocalApp.current; val p = pal
     var lg by remember { mutableStateOf<League?>(null) }
-    LaunchedEffect(Unit) { lg = try { s.game.league() } catch (e: Exception) { s.toast(e.message ?: ""); null } }
+    LaunchedEffect(Unit) { lg = try { s.game.league() } catch (e: Exception) { s.toast(s.errorText(e)); null } }
     Page(onRefresh = { lg = s.game.league() }) {
         val l = lg
         val days = l?.let { try { ChronoUnit.DAYS.between(LocalDate.now(java.time.ZoneOffset.UTC), LocalDate.parse(it.ends)).toInt().coerceAtLeast(0) } catch (_: Exception) { 0 } } ?: 0
@@ -52,6 +52,7 @@ fun LeagueScreen() {
             Btn("Play now", Modifier.fillMaxWidth(), kind = "cta", icon = "zap") { s.sheet = { TopicPicker("Quick match on…") { s.startQuick(it) } } }
             return@Page
         }
+        if (l.rows.size < 10) Small(tr("Your group has {0} so far. It fills up as more people play this week.").replace("{0}", "${l.rows.size}"), Modifier.fillMaxWidth(), align = TextAlign.Center)
         CardBox(pad = 6.dp) {
             l.rows.forEachIndexed { i, r ->
                 val n = l.rows.size

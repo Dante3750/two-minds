@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -140,7 +142,26 @@ fun DrawHomeScreen() {
                 }
             }
         } else if (friends.isEmpty() && list != null) Small("Draw & Guess is for friends. Add someone on the Friends tab first.")
+        PackPicker()
     }
+}
+
+/** which words you get to draw: everything, or one themed pack */
+@Composable
+private fun PackPicker() {
+    val s = LocalApp.current; val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("draw", android.content.Context.MODE_PRIVATE) }
+    var pack by remember { mutableStateOf(prefs.getString("pack", "") ?: "") }
+    SectionHead("Words you draw")
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("" to "All words", "everyday" to "Everyday", "food" to "Food", "animals" to "Animals", "india" to "India", "fun" to "Fun stuff").forEach { (k, n) ->
+            Chip(n, active = pack == k) {
+                pack = k; prefs.edit().putString("pack", k).apply()
+                s.launch { s.game.setDrawPack(k) }
+            }
+        }
+    }
+    Small("New word offers come from this pack.")
 }
 
 // ---------------------------------------------------------------------------------------------- one game
@@ -207,7 +228,7 @@ private fun DrawTurnView(c: DrawCard, done: (DrawCard) -> Unit) {
     val s = LocalApp.current; val p = pal
     var offer by remember { mutableStateOf<List<DrawWord>?>(null) }
     var word by remember { mutableStateOf<DrawWord?>(null) }
-    LaunchedEffect(c.id) { try { offer = s.game.drawOffer(c.id) } catch (e: Exception) { s.toast(e.message ?: "") } }
+    LaunchedEffect(c.id) { try { offer = s.game.drawOffer(c.id) } catch (e: Exception) { s.toast(s.errorText(e)) } }
     val w = word
     if (w == null) {
         Page {
@@ -297,9 +318,9 @@ private fun DrawTurnView(c: DrawCard, done: (DrawCard) -> Unit) {
 // ---------------------------------------------------------------------------------------------- guessing
 @Composable
 private fun GuessView(c: DrawCard, done: (DrawCard) -> Unit) {
-    val s = LocalApp.current; val p = pal; val scope = rememberCoroutineScope()
+    val s = LocalApp.current; val p = pal; val scope = rememberCoroutineScope(); val ctx = androidx.compose.ui.platform.LocalContext.current
     var turn by remember { mutableStateOf<DrawTurn?>(null) }
-    LaunchedEffect(c.id) { try { turn = s.game.drawTurn(c.id) } catch (e: Exception) { s.toast(e.message ?: "") } }
+    LaunchedEffect(c.id) { try { turn = s.game.drawTurn(c.id) } catch (e: Exception) { s.toast(s.errorText(e)) } }
     val t = turn ?: run { Page { TopBar("Guess the drawing", c.friend.name); Skeleton() }; return }
 
     val total = remember(t.id) { t.strokes.sumOf { it.pts.size / 2 } }
@@ -324,7 +345,7 @@ private fun GuessView(c: DrawCard, done: (DrawCard) -> Unit) {
                 val r = s.game.drawGuess(c.id, guess)
                 if (r.right) { solved = r; Sfx.play("win"); Sfx.buzz("medium") }
                 else { Sfx.play("wrong"); Sfx.buzz("light"); wrong++; delay(450); picked = emptyList(); wrong++ }
-            } catch (e: Exception) { s.toast(e.message ?: "") } finally { busy = false }
+            } catch (e: Exception) { s.toast(s.errorText(e)) } finally { busy = false }
         }
     }
 
@@ -339,7 +360,10 @@ private fun GuessView(c: DrawCard, done: (DrawCard) -> Unit) {
         if (r != null) {
             CardBox(border = p.good) {
                 HandTxt("you got it!", size = 24.sp, color = p.good)
-                SerifTxt(r.word ?: "", size = 28.sp, raw = true, heavy = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SerifTxt(r.word ?: "", Modifier.weight(1f), size = 28.sp, raw = true, heavy = true)
+                    IconBtn("download", "Save drawing") { if (SaveDrawing.save(ctx, t.strokes, r.word)) s.toast("Saved to your photos") }
+                }
                 Small(tr("+{0} XP for you and {1} · streak {2}").replace("{0}", "${r.xp}").replace("{1}", c.friend.name).replace("{2}", "${r.game?.streak ?: 0}"))
                 Btn("Your turn to draw", Modifier.fillMaxWidth(), kind = "cta", icon = "pen") { r.game?.let(done) }
             }

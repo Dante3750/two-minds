@@ -68,13 +68,15 @@ val LEAGUES = listOf("Pebble" to "#9AA4AE", "Pearl" to "#C9B8A6", "Jade" to "#00
 // live Draw & Guess
 data class RoomChat(val id: Long, val mine: Boolean, val body: String?, val right: Boolean)
 data class Room(val id: String, val state: String, val round: Int, val iDraw: Boolean, val friend: Card, val mePts: Int, val friendPts: Int, val leftMs: Int?,
-                val word: String?, val size: Int, val level: Int, val solvedMs: Int?, val friendHere: Boolean, val chat: List<RoomChat>, val strokes: List<Stroke>?)
+                val word: String?, val size: Int, val level: Int, val solvedMs: Int?, val friendHere: Boolean, val chat: List<RoomChat>, val strokes: List<Stroke>?,
+                val hint: List<String> = emptyList())
 data class RoomInvite(val id: String, val from: Card)
 fun room(o: JSONObject) = Room(o.getString("id"), o.optString("state"), o.optInt("round"), o.optBoolean("i_draw"), card(o.getJSONObject("friend")),
     o.optInt("me_pts"), o.optInt("friend_pts"), if (o.isNull("left_ms")) null else o.optInt("left_ms"), o.str("word"), o.optInt("size"), o.optInt("level"),
     if (o.isNull("solved_ms")) null else o.optInt("solved_ms"), o.optBoolean("friend_here"),
     o.optJSONArray("chat").list { RoomChat(it.optLong("id"), it.optBoolean("mine"), it.str("body"), it.optBoolean("right")) },
-    if (o.has("strokes")) strokesOf(o.optJSONArray("strokes")) else null)
+    if (o.has("strokes")) strokesOf(o.optJSONArray("strokes")) else null,
+    o.optJSONArray("hint").let { a -> if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) } })
 
 data class Submission(val id: Long, val topic: String, val q: String, val a: String, val w: List<String>, val by: Card)
 
@@ -82,6 +84,14 @@ private fun JSONObject.str(k: String): String? = if (isNull(k)) null else optStr
 private fun <T> JSONArray?.list(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else (0 until length()).map { f(getJSONObject(it)) }
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
 
+data class HumSong(val id: Int, val title: String, val film: String, val level: Int)
+data class HumWaiting(val id: Long, val from: Card, val ms: Int, val at: String)
+data class HumSent(val id: Long, val to: Card, val title: String, val state: String, val at: String)
+data class HumScore(val friend: Card, val mine: Int, val theirs: Int)
+data class HumList(val waiting: List<HumWaiting>, val sent: List<HumSent>, val score: List<HumScore>)
+data class HumTurn(val id: Long, val from: Card, val audio: String?, val ms: Int, val state: String, val choices: List<HumSong>)
+data class HumResult(val right: Boolean, val title: String, val film: String)
+data class FeedItem(val who: Card, val topic: String, val mode: String, val kind: String, val score: Int, val at: String)
 fun card(o: JSONObject) = Card(o.getString("id"), o.optString("username"), o.optString("name"), o.optString("color", "#ff6b5a"), o.str("frame"), o.optInt("xp"))
 fun match(o: JSONObject) = Match(
     o.getString("id"), o.getString("mode"), o.getString("topic"), o.optInt("time_ms", 10000), o.getString("status"), o.getString("host"),
@@ -232,6 +242,8 @@ class Game(val api: Api) {
         return Recap(o.optInt("year"), card(o.getJSONObject("partner")), o.optInt("games"), o.optInt("my_wins"), o.optInt("their_wins"), o.optInt("draws"),
             o.str("top_topic"), o.optInt("days"), o.optInt("streak_best"), o.optInt("match_pct"), o.optInt("notes_me"), o.optInt("notes_them"), o.optInt("drawings"))
     }
+    /** where my Daily Duel score ranks today: (rank, of) */
+    suspend fun dailyRank(match: String): Pair<Int, Int>? = (api.rpc("daily_rank", args("p_match" to match)) as? JSONObject)?.let { it.optInt("rank") to it.optInt("of") }
     suspend fun claimInvite(code: String): String = api.rpc("claim_invite", args("p_code" to code)) as? String ?: ""
 
     /** the 50-50: positions (0..3) of the two wrong answers to hide */
@@ -250,6 +262,30 @@ class Game(val api: Api) {
     suspend fun unblock(user: String) { api.rpc("unblock_player", args("p_user" to user)) }
     // saying no
     suspend fun mute(user: String, on: Boolean) { api.rpc("mute_player", args("p_user" to user, "p_on" to on)) }
+    suspend fun friendFeed(): List<FeedItem> = (api.rpc("friend_feed") as? JSONArray).list {
+        FeedItem(card(it.getJSONObject("who")), it.optString("topic"), it.optString("mode"), it.optString("kind"), it.optInt("score"), it.optString("at"))
+    }
+    /** ok · too_soon · taken · invalid */
+    suspend fun changeUsername(name: String): String = api.rpc("change_username", args("p_username" to name)) as? String ?: ""
+    suspend fun exportData(): String = (api.rpc("export_my_data") as? JSONObject)?.toString(2) ?: "{}"
+    suspend fun setAnniversary(day: String?) { api.rpc("set_anniversary", args("p_day" to day)) }
+    suspend fun myAnniversary(): String? = api.rpc("my_anniversary").let { if (it is String && it.isNotBlank()) it else null }
+    suspend fun setDrawPack(pack: String) { api.rpc("set_draw_pack", args("p_pack" to pack)) }
+    // hum & guess
+    suspend fun humOffer(): List<HumSong> = (api.rpc("hum_offer") as? JSONArray).list { HumSong(it.getInt("id"), it.optString("title"), it.optString("film"), it.optInt("level")) }
+    suspend fun humSend(friend: String, song: Int, audio: String, ms: Int) { api.rpc("hum_send", args("p_friend" to friend, "p_song" to song, "p_audio" to audio, "p_ms" to ms)) }
+    suspend fun humList(): HumList {
+        val o = api.rpc("hum_list") as? JSONObject ?: return HumList(emptyList(), emptyList(), emptyList())
+        return HumList(
+            o.optJSONArray("waiting").list { HumWaiting(it.getLong("id"), card(it.getJSONObject("from")), it.optInt("ms"), it.optString("at")) },
+            o.optJSONArray("sent").list { HumSent(it.getLong("id"), card(it.getJSONObject("to")), it.optString("title"), it.optString("state"), it.optString("at")) },
+            o.optJSONArray("score").list { HumScore(card(it.getJSONObject("friend")), it.optInt("mine"), it.optInt("theirs")) })
+    }
+    suspend fun humOpen(id: Long): HumTurn? = (api.rpc("hum_open", args("p_turn" to id)) as? JSONObject)?.let { o ->
+        HumTurn(o.getLong("id"), card(o.getJSONObject("from")), o.optString("audio").takeIf { it.isNotBlank() && it != "null" }, o.optInt("ms"), o.optString("state"),
+            o.optJSONArray("choices").list { HumSong(it.getInt("id"), it.optString("title"), it.optString("film"), 0) })
+    }
+    suspend fun humGuess(id: Long, song: Int): HumResult = (api.rpc("hum_guess", args("p_turn" to id, "p_song" to song)) as JSONObject).let { HumResult(it.optBoolean("right"), it.optString("title"), it.optString("film")) }
     suspend fun myMutes(): List<Card> = (api.rpc("my_mutes") as? JSONArray).list { card(it) }
     suspend fun declineChallenge(match: String) { api.rpc("decline_challenge", args("p_match" to match)) }
     suspend fun hideMatch(match: String, hide: Boolean = true) { api.rpc("hide_match", args("p_match" to match, "p_hide" to hide)) }

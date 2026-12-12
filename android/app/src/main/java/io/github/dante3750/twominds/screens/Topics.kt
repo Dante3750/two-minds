@@ -46,6 +46,7 @@ fun TopicsScreen() {
         // the other games
         SectionHead("Games")
         if (s.on("draw")) GameCard("pen", Color(0xFFE8A200), "Draw & Guess", "Draw it, they guess it, turn by turn or live", s.drawTurns.size + s.roomInvites.size) { s.go(Route.Draw) }
+        if (s.on("hum")) GameCard("music", HUM_COLOR, "Hum & Guess", "Hum a song, they name it from four", s.humWaiting.size) { s.go(Route.Hum) }
         if (s.on("couple")) GameCard("heart", Color(0xFFF91880), "Couple corner", "Daily questions about each other, notes, games for two", 0) { s.go(Route.Couple) }
         // every quiz topic
         SectionHead(if (fresh > 0) tr("Topics · {0} new this week").replace("{0}", "$fresh") else "Topics")
@@ -93,6 +94,14 @@ fun TopicScreen(id: String) {
                 }
                 Txt("Lv ${L.lv} · ${titleFor(L.lv, TOPIC_TITLES)}", size = 12.5.sp, weight = FontWeight.Bold, color = p.ink2)
                 Bar(L.pct, track = p.line)
+            }
+        }
+        if (c != null && c.total > 0 && c.fresh == 0) {
+            val other = s.playable.filter { it.id != id }.maxByOrNull { s.counts[it.id]?.fresh ?: 0 }
+            CardBox(border = p.gold.copy(alpha = 0.5f)) {
+                Txt("You've seen every question here", weight = FontWeight.Bold)
+                Small("Matches still work: the ones you saw longest ago come back first. New questions arrive every week.")
+                if (other != null) Btn(tr("Try {0}").replace("{0}", tr(other.name)), Modifier.fillMaxWidth(), icon = "shuffle") { s.replace(Route.TopicPage(other.id)) }
             }
         }
         Btn("Play", Modifier.fillMaxWidth(), sub = "Quick match with anyone playing now", kind = "cta", icon = "zap", height = 68.dp) { s.startQuick(id) }

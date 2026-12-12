@@ -144,7 +144,7 @@ fun PlayerScreen(id: String) {
                 muted = try { s.game.myMutes().any { it.id == id } } catch (_: Exception) { false }
                 rel = s.game.friends().find { it.card.id == id }?.let { f -> if (f.accepted) "friends" else if (f.incoming) "incoming" else "sent" } ?: "none"
             }
-        } catch (e: Exception) { s.toast(e.message ?: "") }
+        } catch (e: Exception) { s.toast(s.errorText(e)) }
     }
     val x = o
     Page {
@@ -196,7 +196,7 @@ fun PlayerScreen(id: String) {
 fun HistoryScreen() {
     val s = LocalApp.current
     var list by remember { mutableStateOf<List<Match>?>(null) }
-    LaunchedEffect(Unit) { list = try { s.game.history() } catch (e: Exception) { s.toast(e.message ?: ""); emptyList() } }
+    LaunchedEffect(Unit) { list = try { s.game.history() } catch (e: Exception) { s.toast(s.errorText(e)); emptyList() } }
     Page {
         TopBar("Match history")
         val l = list
@@ -213,7 +213,7 @@ fun DetailScreen(id: String) {
     val s = LocalApp.current; val p = pal
     var d by remember { mutableStateOf<Pair<Match, List<DetailRound>>?>(null) }
     val reported = remember { mutableStateListOf<Int>() }
-    LaunchedEffect(id) { try { d = s.game.detail(id) } catch (e: Exception) { s.toast(e.message ?: "") } }
+    LaunchedEffect(id) { try { d = s.game.detail(id) } catch (e: Exception) { s.toast(s.errorText(e)) } }
     Page {
         val x = d
         if (x == null) { TopBar("Every round"); Skeleton(); return@Page }

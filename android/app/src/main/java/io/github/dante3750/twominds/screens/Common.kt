@@ -28,6 +28,14 @@ import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.*
 
 const val WEB_BASE = "https://dante3750.github.io/two-minds/"
+/** Postgres timestamps ("2026-01-02 10:00:00+00" or ISO) to an Instant */
+fun parseTs(ts: String): java.time.Instant? = try { java.time.Instant.parse(ts.replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it.replace(Regex("\\+00(:00)?$"), "Z") else it + "Z" }) } catch (_: Exception) { try { java.time.OffsetDateTime.parse(ts.replace(" ", "T")).toInstant() } catch (_: Exception) { null } }
+/** "now", "5m", "3h", "2d" */
+fun ago(ts: String): String {
+    val t = parseTs(ts) ?: return ""
+    val m = java.time.Duration.between(t, java.time.Instant.now()).toMinutes()
+    return when { m < 1 -> tr("now"); m < 60 -> "${m}m"; m < 60 * 24 -> "${m / 60}h"; else -> "${m / 60 / 24}d" }
+}
 fun challengeUrl(id: String) = "${WEB_BASE}app/?m=$id"
 
 fun share(ctx: Context, text: String) {
@@ -105,15 +113,17 @@ fun FriendPicker(title: String, onPick: (Card) -> Unit) {
     var list by remember { mutableStateOf<List<Friend>?>(null) }
     LaunchedEffect(Unit) { list = try { s.game.friends() } catch (_: Exception) { emptyList() } }
     H2(title)
-    val fr = list?.filter { it.accepted }
+    // friends who are around right now first, with a green dot, so live invites go to someone who'll see them
+    val online = { f: Friend -> parseTs(f.lastSeen)?.let { java.time.Duration.between(it, java.time.Instant.now()).toMinutes() < 5 } == true }
+    val fr = list?.filter { it.accepted }?.sortedByDescending { online(it) }
     when {
         fr == null -> Skeleton()
         fr.isEmpty() -> { Small("Add a friend first: share your code from the Friends tab."); Btn("Go to Friends", Modifier.fillMaxWidth(), icon = "users") { s.sheet = null; s.go(Route.Friends) } }
         else -> fr.forEach { f ->
             Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(OUTLINE, p.line2, RoundedCornerShape(16.dp)).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
-                Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("@${f.card.username}") }
+                Box { Avatar(f.card.name, f.card.color, 36.dp, f.card.frame); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(p.good).border(2.dp, p.bg, CircleShape)) }
+                Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small(if (online(f)) "online now" else "@${f.card.username}") }
                 Icon("next", 18.dp, p.muted)
             }
         }

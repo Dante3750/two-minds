@@ -28,3 +28,6 @@ python3 tests/test_draw.py
 python3 tests/test_draw_live.py
 python3 tests/test_more.py
 python3 tests/test_say_no.py
+python3 tests/test_polish.py
+python3 tests/test_social.py
+python3 tests/test_games_more.py

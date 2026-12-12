@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import android.graphics.Color as AColor
 import io.github.dante3750.twominds.ui.Sfx
@@ -20,7 +21,9 @@ class MainActivity : ComponentActivity() {
         state = (application as? TwoMindsApp)?.state ?: AppState(this)
         setContent {
             val s = remember { state }
-            LaunchedEffect(s.theme) {
+            val sysDark = androidx.compose.foundation.isSystemInDarkTheme()
+            SideEffect { s.systemDark = sysDark }
+            LaunchedEffect(s.theme, sysDark) {
                 val light = !s.palette.dark
                 enableEdgeToEdge(
                     if (light) SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT) else SystemBarStyle.dark(AColor.TRANSPARENT),

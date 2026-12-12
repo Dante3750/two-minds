@@ -35,7 +35,7 @@ fun inboxItems(s: AppState): List<InboxItem> {
     val out = mutableListOf<InboxItem>()
     ib?.invites?.forEach { m ->
         val h = m.player(m.host) ?: return@forEach
-        out += InboxItem("live:${m.id}", h.card, "zap", tr("{0} wants to play live").replace("{0}", h.card.name), tr(s.topic(m.topic).name), "Join", {
+        out += InboxItem("live:${m.id}", h.card, "zap", tr("{0} wants to play live").replace("{0}", h.card.name), "${tr(s.topic(m.topic).name)} · ${m.timeMs / 1000}s", "Join", {
             s.launch { val j = s.game.join(m.id); Sfx.play("vs"); s.go(Route.Play(j)) }
         }, "Decline", "Invite declined", { s.game.leave(m.id) })
     }
@@ -61,6 +61,9 @@ fun inboxItems(s: AppState): List<InboxItem> {
     s.drawTurns.forEach { c ->
         out += InboxItem("draw:${c.id}", c.friend, "pen", if (c.state == "pick") tr("Your turn to draw for {0}").replace("{0}", c.friend.name) else tr("Guess {0}'s drawing").replace("{0}", c.friend.name),
             tr("Draw & Guess"), "Open", { s.go(Route.DrawGame(c.id)) }, "Remove", tr("Game with {0} removed").replace("{0}", c.friend.name), { s.game.drawEnd(c.id) })
+    }
+    s.humWaiting.forEach { h ->
+        out += InboxItem("hum:${h.id}", h.from, "music", tr("{0} hummed a song").replace("{0}", h.from.name), tr("Hum & Guess"), "Listen", { s.go(Route.HumGuess(h.id)) })
     }
     ib?.notes?.forEach { n ->
         out += InboxItem("note:${n.id}", n.from, "heart", tr("Note from {0}").replace("{0}", n.from.name), n.body, "Open", { s.go(Route.Couple) },

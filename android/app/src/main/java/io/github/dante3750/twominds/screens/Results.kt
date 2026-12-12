@@ -51,7 +51,7 @@ fun ResultsScreen(id: String) {
             var tries = 0
             // live: the result is settled when the other player finishes (or goes quiet)
             while ((x!!.mode == "live" || x.mode == "quick") && x.player(me)?.result == null && tries++ < 120) { m = x; delay(2500); x = s.game.finish(id) }
-        } catch (e: Exception) { s.toast(e.message ?: "") }
+        } catch (e: Exception) { s.toast(s.errorText(e)) }
         val done = x ?: return@LaunchedEffect
         m = done
         val r = done.player(me)?.result
@@ -105,6 +105,27 @@ fun ResultsScreen(id: String) {
                     val close = kotlin.math.abs(c0.red - c1.red) + kotlin.math.abs(c0.green - c1.green) + kotlin.math.abs(c0.blue - c1.blue) < 0.35f
                     Race(rs, me, opp?.card?.id, c0, if (close) p.gold else c1)
                 }
+            }
+            // the running record with a real person, and where a Daily Duel score ranks today
+            val oppId = opp?.card?.id
+            var h2h by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
+            var rank by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+            LaunchedEffect(res, oppId) {
+                if (res != null && oppId != null && x.bot == null) h2h = try { s.game.h2h(oppId) } catch (_: Exception) { null }
+                if (res != null && x.mode == "daily" && !x.practice) rank = try { s.game.dailyRank(x.id) } catch (_: Exception) { null }
+            }
+            h2h?.let { (w, l, d) ->
+                if (w + l + d > 1) Small(when {
+                    w > l -> tr("You lead {0} {1}–{2}")
+                    l > w -> tr("{0} leads you {2}–{1}")
+                    else -> tr("You and {0} are level {1}–{2}")
+                }.replace("{0}", oppName).replace("{1}", "$w").replace("{2}", "$l"), Modifier.fillMaxWidth(), align = TextAlign.Center)
+            }
+            rank?.let { (r, of) ->
+                CardBox { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon("trophy", 22.dp, p.goldText)
+                    Txt(tr("#{0} of {1} who played today").replace("{0}", "$r").replace("{1}", "$of"), weight = FontWeight.Bold, raw = true)
+                } }
             }
             if (x.practice) CardBox { Small("Practice: no XP. Today's Daily score is already in.") }
             else if (tl != null) CardBox(border = if (levelUp != null) p.gold.copy(alpha = 0.5f) else null) {
@@ -167,6 +188,7 @@ fun ResultsScreen(id: String) {
                     Btn("Write my own in Couple corner", Modifier.fillMaxWidth(), kind = "ghost") { s.sheet = null; s.go(Route.Couple) }
                 }
             }
+            if (res == "w") RatePrompt()
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Btn("See every round", Modifier.weight(1f), icon = "eye") { s.go(Route.Detail(x.id)) }
                 Btn("Home", Modifier.weight(1f), icon = "home") { s.resetTo(Route.Home) }
@@ -222,6 +244,30 @@ private fun LevelUp(lv: Int, topic: String, color: Color, onClose: () -> Unit) {
             HandTxt("level up!", size = 30.sp, color = TILE_INK)
             SerifTxt("$lv", size = 130.sp, color = TILE_INK, heavy = true, raw = true)
             Txt(if (Lang.hi) "${tr(topic)} में ${tr(titleFor(lv, TOPIC_TITLES))}" else if (Lang.ml) "${tr(topic)}: ${tr(titleFor(lv, TOPIC_TITLES))}" else "${titleFor(lv, TOPIC_TITLES)} in $topic", size = 16.sp, weight = FontWeight.Bold, color = TILE_INK)
+        }
+    }
+}
+
+/** After a win, at most once a month and only once someone has played a while: a small, skippable ask to rate the app */
+@Composable
+private fun RatePrompt() {
+    val ctx = LocalContext.current; val p = pal
+    val prefs = remember { ctx.getSharedPreferences("rate", android.content.Context.MODE_PRIVATE) }
+    val show = remember {
+        val wins = prefs.getInt("wins", 0) + 1; prefs.edit().putInt("wins", wins).apply()
+        !prefs.getBoolean("done", false) && wins >= 5 && System.currentTimeMillis() - prefs.getLong("asked", 0) > 30L * 24 * 3600 * 1000
+    }
+    var open by remember { mutableStateOf(show) }
+    LaunchedEffect(show) { if (show) prefs.edit().putLong("asked", System.currentTimeMillis()).apply() }
+    if (!open) return
+    CardBox(pad = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon("star", 22.dp, p.gold)
+            Column(Modifier.weight(1f)) { Txt("Enjoying Two Minds?", weight = FontWeight.Bold); Small("A quick rating helps other people find us.") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn("Not now", Modifier.weight(1f), kind = "ghost", height = 40.dp) { open = false }
+            Btn("Rate", Modifier.weight(1f), kind = "cta", icon = "star", height = 40.dp) { prefs.edit().putBoolean("done", true).apply(); open = false; openStore(ctx) }
         }
     }
 }

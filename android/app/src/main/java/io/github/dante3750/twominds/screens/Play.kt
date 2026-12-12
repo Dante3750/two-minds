@@ -98,7 +98,7 @@ fun PlayScreen(match: Match) {
     suspend fun loadRound(r: Int) {
         pick = null; ans = null; oppAnswered = false; answering = false; showOptions = false; started = 0L; hidden = emptySet(); fact = null
         var data: Round? = null
-        repeat(3) { if (data == null) try { data = s.game.round(match.id, r) } catch (e: Exception) { if (it == 2) s.toast(e.message ?: "") else delay(800) } }
+        repeat(3) { if (data == null) try { data = s.game.round(match.id, r) } catch (e: Exception) { if (it == 2) s.toast(s.errorText(e)) else delay(800) } }
         val d = data ?: return
         q = d; round = r; left = T; phase = "question"
         delay(1100)                                    // a moment to read before the options and the clock
@@ -137,7 +137,7 @@ fun PlayScreen(match: Match) {
         val r = round
         scope.launch {
             var a: Answer? = null
-            repeat(3) { if (a == null) try { a = s.game.answer(match.id, r, option, ms) } catch (e: Exception) { if (it == 2) s.toast(e.message ?: "") else delay(600) } }
+            repeat(3) { if (a == null) try { a = s.game.answer(match.id, r, option, ms) } catch (e: Exception) { if (it == 2) s.toast(s.errorText(e)) else delay(600) } }
             var res = a ?: return@launch
             if (live && res.opp == null) {
                 // the other phone hasn't answered yet: they still have the rest of their own clock
@@ -228,10 +228,16 @@ fun PlayScreen(match: Match) {
                     val sh = RoundedCornerShape(999.dp)
                     Row(Modifier.padding(top = 12.dp).press(label = "50-50") {
                         fiftyUsed = true; val r = round
-                        scope.launch { try { val h = s.game.fifty(match.id, r); if (round == r) { hidden = h.toSet(); Sfx.play("tap") } } catch (e: Exception) { s.toast(e.message ?: "") } }
+                        scope.launch { try { val h = s.game.fifty(match.id, r); if (round == r) { hidden = h.toSet(); Sfx.play("tap") } } catch (e: Exception) { s.toast(s.errorText(e)) } }
                     }.clip(sh).border(OUTLINE, p.line2, sh).padding(horizontal = 14.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Txt("50:50", size = 14.sp, weight = FontWeight.Bold, raw = true); Txt("once a match", size = 13.sp, color = p.muted)
+                    }
+                    val tips = remember { s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+                    val shown = remember { tips.getInt("fifty_tip", 0) }
+                    if (shown < 3) {
+                        LaunchedEffect(Unit) { tips.edit().putInt("fifty_tip", shown + 1).apply() }
+                        Small("Tip: 50:50 hides two wrong answers. You get one per match.", Modifier.padding(top = 6.dp), align = TextAlign.Center)
                     }
                 }
                 // did you know: after answering
