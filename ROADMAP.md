@@ -145,3 +145,14 @@ New games
 - Bring over the approach from the other repo that writes and runs test cases, so new features come with tests.
 - One pipeline: unit tests → database tests → phone (emulator) test → only then publish the APK.
 - A test report for every build (what passed and failed, with screenshots), so if something breaks it's clear what and where.
+
+## 2.5 list (picked 13 Dec; 5 group play, 7 offline practice, 8 widget dropped)
+1. First-run tour: pick topics, add a friend or play a bot, try one game
+2. One daily goal ("play any 2 games") and one streak flame on Home
+3. Weekly Wrapped card every Sunday, shareable
+4. Supabase Realtime instead of 1-second polling for live draw, Word Chain, Story
+6. Smarter questions: track hard ones, harder ones in higher leagues, auto-retire broken ones, "Why?" after answers
+9. Better notifications: grouped, "remind me in 1 hour", nudge only when a friend is online
+10. Accessibility and performance pass (2 GB phone, large text, TalkBack)
+11. Polish: haptics on answers, sound toggle, swipe between profile tabs, confetti, dark-mode check
+12. Safety: profanity filter on Story/Word Chain text, report button on stories
