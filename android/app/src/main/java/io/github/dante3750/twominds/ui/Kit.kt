@@ -96,7 +96,8 @@ fun Txt(
 @Composable
 fun SerifTxt(text: String, modifier: Modifier = Modifier, size: TextUnit = 20.sp, color: Color = pal.ink, align: TextAlign? = null, lines: Int = Int.MAX_VALUE,
              lineHeight: TextUnit = TextUnit.Unspecified, raw: Boolean = false, heavy: Boolean = false) {
-    androidx.compose.foundation.text.BasicText(if (raw) text else tr(text), modifier,
+    // small accent labels ("Quick match", "Did you know?") start with a capital, like every other label in the app
+    androidx.compose.foundation.text.BasicText((if (raw) text else tr(text)).replaceFirstChar { it.uppercase() }, modifier,
         style = TextStyle(fontFamily = Inter, fontWeight = if (heavy) FontWeight.ExtraBold else FontWeight.Bold, fontSize = size * 0.92f, color = color,
             textAlign = align ?: TextAlign.Unspecified, lineHeight = if (lineHeight == TextUnit.Unspecified) lineHeight else lineHeight * 0.92f, letterSpacing = (-0.3).sp),
         maxLines = lines, overflow = TextOverflow.Ellipsis)

@@ -243,7 +243,7 @@ try:
         turn = rpc(ta, 'draw_turn', p_game=gb['id']); left = list(range(len(turn['tiles'])))
         for ch in ob[0]['word'].upper().replace(' ', ''):
             i = next(j for j in left if turn['tiles'][j] == ch); left.remove(i); tap(f'tile{i}', 5); time.sleep(0.2)
-        check('draw: right guess', wait('you got it!', 10) is not None); shot('59_draw_right')
+        check('draw: right guess', wait('You got it!', 10) is not None); shot('59_draw_right')
         tap('Your turn to draw'); time.sleep(2)
         check('draw: three words to pick from', wait('Pick a word', 8) is not None); shot('60_draw_pick')
         tap('word2'); time.sleep(1.5)

@@ -148,10 +148,9 @@ private fun Hero(onQuick: () -> Unit, onAny: () -> Unit) {
     val p = pal; val shape = RoundedCornerShape(20.dp)
     Box(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().clip(shape).background(p.s2)) {
-            Canvas(Modifier.align(Alignment.TopEnd).padding(18.dp).size(52.dp, 34.dp)) {
-                val r = size.height / 2
-                drawCircle(p.p1, r, Offset(r, r)); drawCircle(p.p2.copy(alpha = 0.9f), r, Offset(size.width - r, r))
-            }
+            // the app's logo, the same art as the icon on the phone and in the Play Store
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.dante3750.twominds.R.drawable.ic_art), contentDescription = null,
+                modifier = Modifier.align(Alignment.TopEnd).padding(18.dp).size(44.dp).clip(RoundedCornerShape(12.dp)))
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.press(label = "Quick match", onClick = onQuick).padding(end = 70.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     HandTxt("quick match", size = 19.sp, color = p.goldText)
