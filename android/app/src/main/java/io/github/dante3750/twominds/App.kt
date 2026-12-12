@@ -122,13 +122,11 @@ private fun Splash() {
 
 @Composable
 fun Logo(big: Boolean = false) {
-    // the two-circles mark (you and them) and the name in Inter
-    val p = pal; val sz = if (big) 40.sp else 24.sp; val dot = if (big) 26.dp else 17.dp
+    // the app icon (same art as the Play Store icon) and the name
+    val sz = if (big) 40.sp else 24.sp; val dot = if (big) 44.dp else 30.dp
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (big) 12.dp else 8.dp)) {
-        Box(Modifier.size(dot * 1.6f, dot)) {
-            Box(Modifier.size(dot).clip(CircleShape).background(p.p1))
-            Box(Modifier.align(Alignment.CenterEnd).size(dot).clip(CircleShape).background(p.p2.copy(alpha = 0.9f)))
-        }
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_art), contentDescription = null,
+            modifier = Modifier.size(dot).clip(androidx.compose.foundation.shape.RoundedCornerShape(dot * 0.26f)))
         SerifTxt("Two Minds", size = sz, heavy = true, raw = true, lines = 1)
     }
 }
