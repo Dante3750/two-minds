@@ -400,7 +400,7 @@ fun BlockedScreen() {
             mutes.forEach { c ->
                 CardBox {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Avatar(c.name, c.color, 40.dp, c.frame)
+                        CardAvatar(c, 40.dp)
                         Column(Modifier.weight(1f)) { Txt(c.name, weight = FontWeight.Bold, lines = 1, raw = true); Small("@${c.username}") }
                         Btn("Unmute", height = 40.dp) { s.launch { s.game.mute(c.id, false); mutes = mutes - c; s.toast(tr("Unmuted {0}").replace("{0}", c.name)) } }
                     }
@@ -417,7 +417,7 @@ fun BlockedScreen() {
                 l.forEach { c ->
                     CardBox {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Avatar(c.name, c.color, 40.dp, c.frame)
+                            CardAvatar(c, 40.dp)
                             Column(Modifier.weight(1f)) { Txt(c.name, weight = FontWeight.Bold, lines = 1, raw = true); Small("@${c.username}") }
                             Btn("Unblock", height = 40.dp) { s.launch { s.game.unblock(c.id); list = l - c; s.toast("Unblocked ${c.name}") } }
                         }

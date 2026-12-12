@@ -148,7 +148,7 @@ fun ResultsScreen(id: String) {
                     if (others.isEmpty()) Small("Anyone with the link plays the same 7 questions. Their score shows up here.")
                     others.forEach { o ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Avatar(o.card.name, o.card.color, 32.dp, o.card.frame); Txt(o.card.name, Modifier.weight(1f), weight = FontWeight.Medium, lines = 1)
+                            CardAvatar(o.card, 32.dp); Txt(o.card.name, Modifier.weight(1f), weight = FontWeight.Medium, lines = 1)
                             Txt("${o.score}", size = 18.sp, display = true, color = if (o.score > mine.score) p.bad else if (o.score < mine.score) p.good else p.goldText)
                         }
                     }

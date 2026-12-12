@@ -100,7 +100,7 @@ fun LobbyScreen(match: Match) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) { Avatar(s.profile?.card?.name ?: "You", s.profile?.card?.color ?: "#ff6b5a", 76.dp, s.profile?.card?.frame); Txt("You", weight = FontWeight.Medium) }
                 Txt("VS", size = 30.sp, color = hex(t.color), display = true)
                 val inf = rememberInfiniteTransition(label = "wait"); val a by inf.animateFloat(0.25f, 0.65f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "a")
-                Column(Modifier.alpha(if (declined) 0.3f else a), horizontalAlignment = Alignment.CenterHorizontally) { Avatar(friend.card.name, friend.card.color, 76.dp, friend.card.frame); Txt(friend.card.name, weight = FontWeight.Medium, lines = 1) }
+                Column(Modifier.alpha(if (declined) 0.3f else a), horizontalAlignment = Alignment.CenterHorizontally) { CardAvatar(friend.card, 76.dp); Txt(friend.card.name, weight = FontWeight.Medium, lines = 1) }
             }
             Small(if (declined) "They said not now. Try later, or send a challenge they can play anytime." else "${friend.card.name} gets an invite in the app. Level ${overallLevel(friend.card.xp).lv} · ${t.name}", align = TextAlign.Center)
             if (declined) Btn("Send a challenge instead", Modifier.fillMaxWidth(), kind = "cta", icon = "send") { s.back(); s.startChallenge(match.topic, friend.card.id) }
@@ -121,7 +121,7 @@ fun ChallengeScreen(id: String) {
     Page {
         Spacer(Modifier.height(40.dp))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Avatar(host.card.name, host.card.color, 90.dp, host.card.frame)
+            CardAvatar(host.card, 90.dp)
             H1(if (own) "Your challenge" else "${host.card.name} challenged you", align = TextAlign.Center)
             Pill(t.name, t.icon, hex(t.color))
             Txt(if (host.state == "done") "Same 7 questions, ${x.timeMs / 1000} seconds each. Score to beat: ${host.score}" else "They haven't finished playing yet.", color = p.ink2, align = TextAlign.Center, lineHeight = 22.sp)

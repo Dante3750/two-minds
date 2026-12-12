@@ -122,8 +122,8 @@ fun FriendPicker(title: String, onPick: (Card) -> Unit) {
         else -> fr.forEach { f ->
             Row(Modifier.fillMaxWidth().press(label = f.card.name) { s.sheet = null; onPick(f.card) }.clip(RoundedCornerShape(16.dp)).background(p.bg).border(OUTLINE, p.line2, RoundedCornerShape(16.dp)).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box { Avatar(f.card.name, f.card.color, 36.dp, f.card.frame); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(p.good).border(2.dp, p.bg, CircleShape)) }
-                Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small(if (online(f)) "online now" else "@${f.card.username}") }
+                Box { CardAvatar(f.card, 36.dp); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(p.good).border(2.dp, p.bg, CircleShape)) }
+                Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(f.card.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(f.card.league) }; Small(if (online(f)) "online now" else "@${f.card.username}") }
                 Icon("next", 18.dp, p.muted)
             }
         }

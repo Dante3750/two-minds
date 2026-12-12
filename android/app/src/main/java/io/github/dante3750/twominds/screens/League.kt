@@ -60,7 +60,7 @@ fun LeagueScreen() {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val zc = when { l.up > 0 && i < l.up -> p.good; l.down > 0 && i >= n - l.down -> p.bad; else -> p.muted }
                     Txt("${i + 1}", Modifier.width(24.dp), 15.sp, FontWeight.Bold, zc, align = TextAlign.Center, raw = true)
-                    Avatar(r.card.name, r.card.color, 36.dp, r.card.frame)
+                    CardAvatar(r.card, 36.dp)
                     Txt(if (r.me) tr("{0} (you)").replace("{0}", r.card.name) else r.card.name, Modifier.weight(1f), 15.sp, if (r.me) FontWeight.Bold else FontWeight.Medium, lines = 1, raw = true)
                     Txt("${r.points} XP", size = 14.sp, weight = FontWeight.SemiBold, color = p.ink2, raw = true)
                 }

@@ -81,7 +81,7 @@ fun HumHomeScreen() {
         d.waiting.filter { "hum:${it.id}" !in s.inboxHidden }.forEach { w ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Avatar(w.from.name, w.from.color, 40.dp, w.from.frame)
+                    CardAvatar(w.from, 40.dp)
                     Column(Modifier.weight(1f)) {
                         Txt(tr("{0} hummed a song").replace("{0}", w.from.name), weight = FontWeight.Bold, lines = 1, raw = true)
                         Small(tr("{0} seconds · can you name it?").replace("{0}", "${(w.ms + 999) / 1000}"), color = p.goldText)
@@ -103,7 +103,7 @@ fun HumHomeScreen() {
             CardBox(pad = 10.dp) {
                 d.score.forEach { r ->
                     Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Avatar(r.friend.name, r.friend.color, 32.dp, r.friend.frame)
+                        CardAvatar(r.friend, 32.dp)
                         Txt(r.friend.name, Modifier.weight(1f), weight = FontWeight.SemiBold, lines = 1, raw = true)
                         Txt(tr("you {0} · {1} {2}").replace("{0}", "${r.mine}").replace("{1}", r.friend.name).replace("{2}", "${r.theirs}"), size = 13.sp, color = p.muted, raw = true)
                     }

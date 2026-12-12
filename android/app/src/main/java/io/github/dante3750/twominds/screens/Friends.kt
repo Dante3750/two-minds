@@ -73,7 +73,7 @@ fun FriendsScreen() {
         }
         CardBox {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Avatar(prof.card.name, prof.card.color, 60.dp, prof.card.frame)
+                CardAvatar(prof.card, 60.dp)
                 Column(Modifier.weight(1f)) {
                     H2(prof.card.name); Small("@${prof.card.username}")
                     Row(Modifier.padding(top = 6.dp).press(label = "Copy friend code") { copy(ctx, prof.code); s.toast("Friend code copied") }.clip(RoundedCornerShape(12.dp)).background(p.bg).border(OUTLINE, p.line2, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -117,8 +117,8 @@ fun FriendsScreen() {
             incoming.forEach { f ->
                 CardBox(pad = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
-                        Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("@${f.card.username}") }
+                        CardAvatar(f.card, 36.dp)
+                        Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(f.card.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(f.card.league) }; Small("@${f.card.username}") }
                         Btn("Decline", height = 40.dp) { s.launch { s.game.friendRespond(f.card.id, false); tick++ } }
                         Btn("Accept", kind = "cta", height = 40.dp) { s.launch { s.game.friendRespond(f.card.id, true); s.toast("You and ${f.card.name} are friends now"); tick++ } }
                     }
@@ -132,8 +132,8 @@ fun FriendsScreen() {
             else -> friends.forEach { f ->
                 CardBox(pad = 12.dp) {
                     Row(Modifier.press(label = f.card.name) { s.go(Route.Player(f.card.id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box { Avatar(f.card.name, f.card.color, 40.dp, f.card.frame); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CircleShape).background(p.good).border(2.dp, p.s1, CircleShape)) }
-                        Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small("Lv ${overallLevel(f.card.xp).lv} · ${if (online(f)) "online now" else "@" + f.card.username}", lines = 1) }
+                        Box { CardAvatar(f.card, 40.dp); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CircleShape).background(p.good).border(2.dp, p.s1, CircleShape)) }
+                        Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(f.card.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(f.card.league) }; Small("Lv ${overallLevel(f.card.xp).lv} · ${if (online(f)) "online now" else "@" + f.card.username}", lines = 1) }
                         Icon("next", 18.dp, p.muted)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -151,9 +151,9 @@ fun FriendsScreen() {
             sugg.forEach { (c, why) ->
                 CardBox(pad = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.press(label = c.name) { s.go(Route.Player(c.id)) }) { Avatar(c.name, c.color, 36.dp, c.frame) }
+                        Box(Modifier.press(label = c.name) { s.go(Route.Player(c.id)) }) { CardAvatar(c, 36.dp) }
                         Column(Modifier.weight(1f)) {
-                            Txt(c.name, weight = FontWeight.Bold, lines = 1)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(c.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(c.league) }
                             Small(if (why == "played") tr("You played them lately") else tr("{0} friend in common").replace("{0}", why.substringAfter(":")).let { if (why.substringAfter(":") != "1") tr("{0} friends in common").replace("{0}", why.substringAfter(":")) else it }, lines = 1)
                         }
                         Btn("Add", kind = "cta", icon = "useradd", height = 38.dp) {
@@ -168,7 +168,7 @@ fun FriendsScreen() {
             outgoing.forEach { f ->
                 CardBox(pad = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Avatar(f.card.name, f.card.color, 32.dp, f.card.frame)
+                        CardAvatar(f.card, 32.dp)
                         Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Medium, lines = 1); Small("Waiting for them to accept") }
                         Btn("Cancel", kind = "ghost", height = 38.dp) { s.launch { s.game.friendRemove(f.card.id); tick++ } }
                     }
@@ -199,7 +199,7 @@ private fun ActivityTab(feed: List<FeedItem>?, board: List<BoardRow>, hasFriends
                 else -> tr("{0} scored {1} in {2}").replace("{0}", e.who.name).replace("{1}", "${e.score}").replace("{2}", tr(t.name))
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.press(label = e.who.name) { s.go(Route.Player(e.who.id)) }) { Avatar(e.who.name, e.who.color, 40.dp, e.who.frame) }
+                Box(Modifier.press(label = e.who.name) { s.go(Route.Player(e.who.id)) }) { CardAvatar(e.who, 40.dp) }
                 Column(Modifier.weight(1f)) {
                     Txt(what, size = 14.sp, raw = true, lines = 2)
                     Txt("${e.score} pts · ${ago(e.at)}", size = 12.sp, color = p.muted, raw = true)

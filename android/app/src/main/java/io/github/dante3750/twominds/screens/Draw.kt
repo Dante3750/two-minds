@@ -92,8 +92,8 @@ fun DrawHomeScreen() {
         invites.filter { "room:${it.id}" !in s.inboxHidden }.forEach { inv ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Avatar(inv.from.name, inv.from.color, 40.dp, inv.from.frame)
-                    Column(Modifier.weight(1f)) { Txt(inv.from.name, weight = FontWeight.Bold, lines = 1); Small("wants to draw live now", color = p.goldText) }
+                    CardAvatar(inv.from, 40.dp)
+                    Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(inv.from.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(inv.from.league) }; Small("wants to draw live now", color = p.goldText) }
                     Btn("Join", kind = "cta", height = 40.dp) { s.roomInvite = null; s.launch { val r = s.game.roomJoin(inv.id); s.go(Route.LiveDraw(r.id)) } }
                     IconBtn("close", "Decline") {
                         val k = "room:${inv.id}"; s.inboxHidden.add(k)
@@ -109,7 +109,7 @@ fun DrawHomeScreen() {
             else -> list.filter { "draw:${it.id}" !in s.inboxHidden }.forEach { c ->
                 CardBox(pad = 12.dp, border = if (c.myTurn) p.gold else null) {
                     Row(Modifier.press(label = c.friend.name) { s.go(Route.DrawGame(c.id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Avatar(c.friend.name, c.friend.color, 40.dp, c.friend.frame)
+                        CardAvatar(c.friend, 40.dp)
                         Column(Modifier.weight(1f)) {
                             Txt(c.friend.name, weight = FontWeight.Bold, lines = 1)
                             Small(tr(statusOf(c)).replace("{0}", c.friend.name), lines = 1, color = if (c.myTurn) p.goldText else p.muted)
@@ -134,7 +134,7 @@ fun DrawHomeScreen() {
             fresh.forEach { f ->
                 CardBox(pad = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Avatar(f.card.name, f.card.color, 36.dp, f.card.frame)
+                        CardAvatar(f.card, 36.dp)
                         Txt(f.card.name, Modifier.weight(1f), weight = FontWeight.Bold, lines = 1)
                         Btn("Live", icon = "zap", height = 40.dp) { s.launch { val r = s.game.roomInvite(f.card.id); s.go(Route.LiveDraw(r.id)) } }
                         Btn("Draw", kind = "cta", icon = "pen", height = 40.dp) { s.launch { val c = s.game.drawOpen(f.card.id); s.go(Route.DrawGame(c.id)) } }
@@ -202,7 +202,7 @@ private fun WaitView(c: DrawCard) {
         TopBar("Draw & Guess", c.friend.name)
         CardBox {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Avatar(c.friend.name, c.friend.color, 52.dp, c.friend.frame)
+                CardAvatar(c.friend, 52.dp)
                 Column(Modifier.weight(1f)) { SerifTxt(tr(statusOf(c)).replace("{0}", c.friend.name), size = 20.sp, raw = true); StreakLine(c) }
             }
             HandTxt("we'll tell you when it's your turn", color = p.muted)

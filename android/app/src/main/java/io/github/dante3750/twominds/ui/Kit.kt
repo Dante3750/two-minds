@@ -25,6 +25,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import io.github.dante3750.twominds.data.*
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
@@ -200,10 +203,21 @@ private val FRAMES = mapOf(
 
 @Composable
 fun Avatar(name: String, color: String, size: Dp = 44.dp, frame: String? = null, ring: Boolean = true) {
-    val c = hex(color); val fr = frame?.let { FRAMES[it] }; val pad = if (fr != null) maxOf(3.dp, size * 0.07f) else 0.dp
+    val c = hex(color)
+    // frames: season tiers and specials by id, or "b:<badge>" in that badge's colours (legendary ones shimmer)
+    val badge = frame?.takeIf { it.startsWith("b:") }?.let { id -> BADGES.firstOrNull { it.id == id.removePrefix("b:") } }
+    val fr = badge?.let { listOf(it.colors.first, it.colors.second, it.colors.first) } ?: frame?.let { FRAMES[it] }
+    val pad = if (fr != null) maxOf(3.dp, size * (if (badge != null) 0.09f else 0.07f)) else 0.dp
+    val spin = if (badge?.rarity == "legendary") {
+        val t = rememberInfiniteTransition(label = "shimmer")
+        t.animateFloat(0f, 360f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "spin").value
+    } else 0f
     Box(Modifier.size(size + pad * 2), contentAlignment = Alignment.Center) {
         if (fr != null) Canvas(Modifier.matchParentSize()) {
-            drawCircle(Brush.linearGradient(fr.map { Color(it) }), radius = (this.size.minDimension - pad.toPx()) / 2, style = Stroke(pad.toPx()))
+            val r = (this.size.minDimension - pad.toPx()) / 2
+            if (badge?.rarity == "legendary") rotate(spin) {
+                drawCircle(Brush.sweepGradient(listOf(Color(fr[0]), Color.White, Color(fr[1]), Color(0xFFFFD54F), Color(fr[0]))), radius = r, style = Stroke(pad.toPx()))
+            } else drawCircle(Brush.linearGradient(fr.map { Color(it) }), radius = r, style = Stroke(pad.toPx()))
         }
         val lightBg = (c.red * 0.299f + c.green * 0.587f + c.blue * 0.114f) > 0.62f
         Box(Modifier.size(size).clip(CircleShape).background(c),
@@ -212,6 +226,22 @@ fun Avatar(name: String, color: String, size: Dp = 44.dp, frame: String? = null,
         }
     }
 }
+
+/** someone's avatar with their best badge on the corner, the same everywhere in the app */
+@Composable
+fun CardAvatar(c: Card, size: Dp = 44.dp) {
+    Box {
+        Avatar(c.name, c.color, size, c.frame)
+        val b = c.best?.let { id -> BADGES.firstOrNull { it.id == id } }
+        if (b != null && size >= 30.dp) Box(Modifier.align(Alignment.BottomEnd).offset(x = size * 0.08f, y = size * 0.06f)) {
+            Emblem(rarityEmblem(b.rarity, Color(b.colors.first), Color(b.colors.second)), size * 0.5f, null)
+        }
+    }
+}
+
+/** the little league emblem that sits next to a name */
+@Composable
+fun LeagueTag(tier: Int, size: Dp = 18.dp) = Emblem(leagueEmblem(tier), size, null)
 
 // avatar with the level progress drawn around it
 @Composable

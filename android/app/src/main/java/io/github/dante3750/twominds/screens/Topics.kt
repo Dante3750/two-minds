@@ -146,8 +146,13 @@ fun BoardLine(i: Int, c: Card, me: Boolean, sub: String, value: String, onClick:
         .background(if (me) p.bg else Color.Transparent).then(if (me) Modifier.border(1.5.dp, p.gold, shape) else Modifier).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Txt("${i + 1}", Modifier.width(22.dp), 14.sp, color = if (i == 0) p.goldText else p.muted, display = true, align = TextAlign.Center)
-        Avatar(c.name, c.color, 32.dp, c.frame)
-        Column(Modifier.weight(1f)) { Txt(c.name + if (me) " (you)" else "", weight = FontWeight.Medium, lines = 1); Small(sub, lines = 1) }
+        CardAvatar(c, 32.dp)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Txt(c.name + if (me) " (you)" else "", Modifier.weight(1f, fill = false), weight = FontWeight.Medium, lines = 1); LeagueTag(c.league, 18.dp)
+            }
+            Small(sub, lines = 1)
+        }
         Txt(value, size = 17.sp, display = true)
     }
 }

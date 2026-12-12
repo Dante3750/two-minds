@@ -128,7 +128,7 @@ private fun Banner(who: Card?, icon: String?, color: Color, title: String, sub: 
     val p = pal; val shape = RoundedCornerShape(16.dp)
     Row(Modifier.fillMaxWidth().press(label = title, onClick = onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (who != null) Avatar(who.name, who.color, 34.dp, who.frame)
+        if (who != null) CardAvatar(who, 34.dp)
         else Box(Modifier.size(34.dp).clip(CircleShape).background(p.s3), contentAlignment = Alignment.Center) { Icon(icon ?: "bell", 18.dp, p.ink) }
         Column(Modifier.weight(1f)) { Txt(title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(sub, lines = 1) }
         Box(Modifier.clip(RoundedCornerShape(999.dp)).background(p.ink).padding(horizontal = 14.dp, vertical = 8.dp)) { Txt(action, size = 13.sp, weight = FontWeight.Bold, color = p.bg) }

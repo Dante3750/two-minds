@@ -4,7 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // ---------------------------------------------------------------- models (what the server sends)
-data class Card(val id: String, val username: String, val name: String, val color: String, val frame: String?, val xp: Int)
+data class Card(val id: String, val username: String, val name: String, val color: String, val frame: String?, val xp: Int,
+                val league: Int = 0, val best: String? = null)
 data class Player(val card: Card, val seat: Int, val state: String, val score: Int, val result: String?, val xpGained: Int)
 /** A bot, or (replay = true) a real player's recorded game played back. */
 data class BotInfo(val name: String, val level: Int, val lv: Int, val replay: Boolean = false, val xp: Int = 0,
@@ -106,7 +107,8 @@ data class HumList(val waiting: List<HumWaiting>, val sent: List<HumSent>, val s
 data class HumTurn(val id: Long, val from: Card, val audio: String?, val ms: Int, val state: String, val choices: List<HumSong>)
 data class HumResult(val right: Boolean, val title: String, val film: String)
 data class FeedItem(val who: Card, val topic: String, val mode: String, val kind: String, val score: Int, val at: String)
-fun card(o: JSONObject) = Card(o.getString("id"), o.optString("username"), o.optString("name"), o.optString("color", "#ff6b5a"), o.str("frame"), o.optInt("xp"))
+fun card(o: JSONObject) = Card(o.getString("id"), o.optString("username"), o.optString("name"), o.optString("color", "#ff6b5a"), o.str("frame"), o.optInt("xp"),
+    o.optInt("league", o.optInt("league_tier", 0)), o.str("best") ?: o.str("best_badge"))
 fun match(o: JSONObject) = Match(
     o.getString("id"), o.getString("mode"), o.getString("topic"), o.optInt("time_ms", 10000), o.getString("status"), o.getString("host"),
     o.optBoolean("practice"), o.optString("created_at"),
@@ -205,7 +207,7 @@ class Game(val api: Api) {
         }
         return match(o) to rounds
     }
-    suspend fun profileOf(id: String): JSONObject? = api.select("profiles?id=eq.$id&select=id,username,name,color,frame,xp,played,won,lost,drawn,best_score,streak_best,badges,created_at").optJSONObject(0)
+    suspend fun profileOf(id: String): JSONObject? = api.select("profiles?id=eq.$id&select=id,username,name,color,frame,xp,played,won,lost,drawn,best_score,streak_best,badges,created_at,league_tier,best_badge").optJSONObject(0)
     suspend fun suggest(topic: String, q: String, a: String, w: List<String>) { api.rpc("suggest_question", args("p_topic" to topic, "p_q" to q, "p_a" to a, "p_w" to JSONArray(w))) }
     suspend fun reviewQueue(): List<Submission> = (api.rpc("review_queue") as? JSONArray).list { Submission(it.getLong("id"), it.optString("topic_id"), it.optString("q"), it.optString("a"), it.optJSONArray("w").strings(), card(it.getJSONObject("by"))) }
     suspend fun review(id: Long, approve: Boolean) { api.rpc("review_submission", args("p_id" to id, "p_approve" to approve)) }

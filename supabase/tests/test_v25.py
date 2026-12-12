@@ -77,5 +77,13 @@ check('event: festive questions exist', db.execute("select count(*) from questio
 db.execute("update profiles set name = 'babydantecoc@gmail.com' where id = %s", (D,))
 check('names: an email becomes just the name part', db.execute("select name from profiles where id = %s", (D,)).fetchone()[0] == 'babydantecoc')
 
+# flex: best badge and league travel with the card
+db.execute("update profiles set badges = array['first_win','streak30','win10'], showcase = '{}' where id = %s", (D,))
+check('flex: rarest badge is the best one', db.execute("select best_badge from profiles where id = %s", (D,)).fetchone()[0] == 'streak30')
+db.execute("update profiles set showcase = array['win10'] where id = %s", (D,))
+check('flex: a pinned badge wins', db.execute("select best_badge from profiles where id = %s", (D,)).fetchone()[0] == 'win10')
+c = db.execute("select game.player_card(%s)", (D,)).fetchone()[0]
+check('flex: card carries league and best badge', c['best'] == 'win10' and 'league' in c, c)
+
 print('FAILED:', ', '.join(fails) if fails else 'none')
 raise SystemExit(1 if fails else 0)

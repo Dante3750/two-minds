@@ -41,7 +41,7 @@ fun MindHomeScreen() {
                 }
                 CardBox(pad = 12.dp, border = if (g.state == "open" && !g.answered) p.gold else null) {
                     Row(Modifier.press(label = g.friend.name) { s.go(Route.MindGame(g.id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Avatar(g.friend.name, g.friend.color, 40.dp, g.friend.frame)
+                        CardAvatar(g.friend, 40.dp)
                         Column(Modifier.weight(1f)) { Txt(g.friend.name, weight = FontWeight.Bold, lines = 1); Small(status, color = if (g.state == "open" && !g.answered) p.goldText else p.muted, lines = 1) }
                         if (g.state == "done") Box(Modifier.size(38.dp).clip(CircleShape).background(MIND_COLOR.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { Txt("${g.matched}/5", size = 12.sp, weight = FontWeight.Bold, color = MIND_COLOR, raw = true) }
                         // remove: an open game goes for both of you, a finished one just leaves your list

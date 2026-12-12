@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,16 +35,34 @@ fun BadgeMedal(b: Badge, on: Boolean, size: androidx.compose.ui.unit.Dp = 64.dp)
     Emblem(rarityEmblem(b.rarity, Color(b.colors.first), Color(b.colors.second)), size, b.icon, locked = !on)
 }
 
-/** avatar on the left, name and handle beside it, an optional action on the right */
+/** the profile banner: painted in your league's colours, with your league emblem, your best badge and a title built from them */
 @Composable
 fun ProfileHeader(c: Card, sub: String, right: (@Composable () -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        LevelAvatar(c.name, c.color, c.xp, 72.dp, c.frame)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Txt(c.name, size = 22.sp, weight = FontWeight.ExtraBold, raw = true, lines = 1, spacing = (-0.4).sp)
-            Small(sub, lines = 2)
+    val st = leagueEmblem(c.league); val top = c.league >= 6
+    val ink = if (c.league >= 2) Color.White else PAPER_INK
+    val accent = if (top) Color(0xFFFFD54F) else ink.copy(alpha = 0.85f)
+    val best = c.best?.let { id -> BADGES.firstOrNull { it.id == id } }
+    val shape = RoundedCornerShape(22.dp)
+    Box(Modifier.fillMaxWidth().clip(shape)
+        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(st.face.first(), st.face.last(), st.face.last().copy(alpha = 0.92f))))
+        .border(if (top) 2.dp else 1.dp, androidx.compose.ui.graphics.Brush.linearGradient(st.rim), shape)) {
+        // a big faint emblem in the corner, like a crest on a banner
+        Box(Modifier.align(Alignment.CenterEnd).offset(x = 28.dp).graphicsLayer { alpha = 0.18f }) { Emblem(st, 150.dp, null) }
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LevelAvatar(c.name, c.color, c.xp, 70.dp, c.frame)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Txt(c.name, size = 22.sp, weight = FontWeight.ExtraBold, color = ink, raw = true, lines = 1, spacing = (-0.4).sp)
+                // the title: your league, then your best badge
+                Txt(tr("{0} League").replace("{0}", tr(leagueName(c.league))) + (best?.let { " · " + tr(it.name) } ?: ""),
+                    size = 13.sp, weight = FontWeight.Bold, color = accent, raw = true, lines = 1)
+                Txt(sub, size = 12.sp, color = ink.copy(alpha = 0.75f), raw = true, lines = 2)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Emblem(st, 56.dp, "trophy")
+                if (best != null) BadgeMedal(best, true, 30.dp)
+            }
         }
-        right?.invoke()
+        if (right != null) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f))) { right() }
     }
 }
 
@@ -236,9 +256,11 @@ fun EditProfileSheet() {
         COLORS.forEach { c -> Box(Modifier.size(34.dp).press(label = "Colour $c") { s.launch { s.game.updateProfile(color = c); s.refreshProfile() } }.clip(CircleShape).background(hex(c)).then(if (s.profile?.card?.color == c) Modifier.border(3.dp, p.ink, CircleShape) else Modifier)) }
     }
     Label("Avatar frame")
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + (if ("squad" in prof.badges) listOf("heart" to "Heart") else emptyList()) +
-            (if ("festive26" in prof.badges) listOf("snow" to "Snow") else emptyList()) + ("" to "None")).forEach { (id, n) ->
+            (if ("festive26" in prof.badges) listOf("snow" to "Snow") else emptyList()) +
+            // every Epic or Legendary badge you've earned is a frame too (Legendary ones shimmer)
+            BADGES.filter { it.id in prof.badges && it.rarity in listOf("epic", "legendary") }.map { "b:${it.id}" to it.name } + ("" to "None")).forEach { (id, n) ->
             Column(Modifier.press(label = "Frame $n") { s.launch { s.game.updateProfile(frame = id); s.refreshProfile() } }.clip(RoundedCornerShape(12.dp))
                 .border(1.dp, if ((s.profile?.card?.frame ?: "") == id) p.gold else p.line, RoundedCornerShape(12.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(prof.card.name, s.profile?.card?.color ?: prof.card.color, 30.dp, id.ifBlank { null }); Small(n)

@@ -108,14 +108,14 @@ fun LiveDrawScreen(id: String) {
             })
         when (r.state) {
             "lobby" -> Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Avatar(r.friend.name, r.friend.color, 88.dp, r.friend.frame)
+                CardAvatar(r.friend, 88.dp)
                 H2(tr("Waiting for {0} to join…").replace("{0}", r.friend.name), align = TextAlign.Center)
                 Small("We sent them an invite. Keep this open.", align = TextAlign.Center)
                 Btn("Cancel", Modifier.fillMaxWidth()) { s.launch { s.game.roomLeave(id) }; s.back() }
             }
             "pick" -> if (r.iDraw) PickWords(id) { show(it); chan.send("poke", JSONObject()) }
                 else Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Avatar(r.friend.name, r.friend.color, 72.dp, r.friend.frame)
+                    CardAvatar(r.friend, 72.dp)
                     H2(tr("{0} is picking a word…").replace("{0}", r.friend.name), align = TextAlign.Center)
                     Small("Get ready to guess. Type as many guesses as you like.", align = TextAlign.Center)
                 }

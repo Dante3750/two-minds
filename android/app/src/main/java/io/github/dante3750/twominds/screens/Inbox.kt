@@ -92,7 +92,7 @@ fun inboxItems(s: AppState): List<InboxItem> {
 fun InboxRow(it: InboxItem) {
     val s = LocalApp.current; val p = pal
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (it.who != null) Avatar(it.who.name, it.who.color, 44.dp, it.who.frame)
+        if (it.who != null) CardAvatar(it.who, 44.dp)
         else Box(Modifier.size(44.dp).clip(CircleShape).background(p.p1.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) { Icon(it.icon, 20.dp, p.p1) }
         Column(Modifier.weight(1f)) {
             Txt(it.title, size = 14.5.sp, weight = FontWeight.SemiBold, lines = 2, raw = true)

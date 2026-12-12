@@ -47,8 +47,8 @@ fun WordsHomeScreen(kind: String) {
         invites.forEach { inv ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Avatar(inv.from.name, inv.from.color, 40.dp, inv.from.frame)
-                    Column(Modifier.weight(1f)) { Txt(inv.from.name, weight = FontWeight.Bold, lines = 1); Small("wants to play now", color = p.goldText) }
+                    CardAvatar(inv.from, 40.dp)
+                    Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(inv.from.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(inv.from.league) }; Small("wants to play now", color = p.goldText) }
                     Btn("Join", kind = "cta", height = 40.dp) { s.launch { val r = s.game.playJoin(inv.id); s.go(Route.PlayRoom(r.id)) } }
                     IconBtn("close", "Decline") { s.launch { s.game.playDecline(inv.id); invites = invites - inv } }
                 }
@@ -65,8 +65,8 @@ fun WordsHomeScreen(kind: String) {
                 list.sortedByDescending { online(it) }.forEach { f ->
                     CardBox(pad = 12.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box { Avatar(f.card.name, f.card.color, 38.dp, f.card.frame); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(p.good).border(2.dp, p.bg, CircleShape)) }
-                            Column(Modifier.weight(1f)) { Txt(f.card.name, weight = FontWeight.Bold, lines = 1); Small(if (online(f)) "online now" else "@${f.card.username}") }
+                            Box { CardAvatar(f.card, 38.dp); if (online(f)) Box(Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(p.good).border(2.dp, p.bg, CircleShape)) }
+                            Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Txt(f.card.name, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, lines = 1); LeagueTag(f.card.league) }; Small(if (online(f)) "online now" else "@${f.card.username}") }
                             Btn("Play", kind = "cta", icon = kindIcon(kind), height = 40.dp) { s.launch { val r = s.game.playInvite(f.card.id, kind); s.go(Route.PlayRoom(r.id)) } }
                         }
                     }
@@ -120,7 +120,7 @@ fun PlayRoomScreen(id: String) {
         val color = kindColor(x.kind)
         if (x.state == "lobby") {
             Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Avatar(x.friend.name, x.friend.color, 72.dp, x.friend.frame)
+                CardAvatar(x.friend, 72.dp)
                 H2(tr("Waiting for {0} to join…").replace("{0}", x.friend.name), align = TextAlign.Center)
                 Small("They got a notification. The game starts as soon as they join.", align = TextAlign.Center)
             }

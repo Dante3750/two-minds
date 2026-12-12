@@ -225,7 +225,7 @@ private fun PlayInvitePopup() {
     Box(Modifier.fillMaxSize().background(p.scrim).windowInsetsPadding(WindowInsets.systemBars).padding(12.dp), contentAlignment = Alignment.BottomCenter) {
         CardBox(Modifier.widthIn(max = 560.dp), pad = 22.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Avatar(inv.from.name, inv.from.color, 72.dp, inv.from.frame)
+                CardAvatar(inv.from, 72.dp)
                 H2((if (inv.kind == "chain") tr("{0} wants to play Word Chain") else tr("{0} wants to write a story with you")).replace("{0}", inv.from.name), align = TextAlign.Center)
                 Btn("Join", Modifier.fillMaxWidth(), kind = "cta", icon = if (inv.kind == "chain") "link" else "book") {
                     s.playInvite = null
@@ -244,7 +244,7 @@ private fun RoomInvitePopup() {
     Box(Modifier.fillMaxSize().background(p.scrim).windowInsetsPadding(WindowInsets.systemBars).padding(12.dp), contentAlignment = Alignment.BottomCenter) {
         CardBox(Modifier.widthIn(max = 560.dp), pad = 22.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Avatar(inv.from.name, inv.from.color, 72.dp, inv.from.frame)
+                CardAvatar(inv.from, 72.dp)
                 H2(tr("{0} wants to draw live with you").replace("{0}", inv.from.name), align = TextAlign.Center)
                 Small("One draws, the other guesses as fast as they can. Then you swap.", align = TextAlign.Center)
                 Btn("Join", Modifier.fillMaxWidth(), kind = "cta", icon = "pen") {
@@ -265,7 +265,7 @@ private fun InvitePopup() {
     Box(Modifier.fillMaxSize().background(p.scrim).windowInsetsPadding(WindowInsets.systemBars).padding(12.dp), contentAlignment = Alignment.BottomCenter) {
         CardBox(Modifier.widthIn(max = 560.dp), pad = 22.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (host != null) Avatar(host.card.name, host.card.color, 72.dp, host.card.frame)
+                if (host != null) CardAvatar(host.card, 72.dp)
                 H2("${host?.card?.name ?: "A friend"} wants to play live", align = TextAlign.Center)
                 Pill(t.name, t.icon, hex(t.color))
                 Small(tr("{0} seconds per question").replace("{0}", "${inv.timeMs / 1000}"))

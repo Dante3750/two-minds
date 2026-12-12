@@ -122,14 +122,14 @@ private fun PickPartner(c: Couple, set: (Couple) -> Unit) {
         Small("Pick a friend as your partner. When they pick you too, you both get 3 questions about each other every day, a shared streak and love notes.")
         c.pickedMe.forEach { who ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Avatar(who.name, who.color, 40.dp, who.frame)
+                CardAvatar(who, 40.dp)
                 Txt("${who.name} picked you!", Modifier.weight(1f), weight = FontWeight.Bold)
             }
             Btn("Pick ${who.name} too", Modifier.fillMaxWidth(), kind = "cta", icon = "heart") { s.launch { set(s.game.setPartner(who.id)); Sfx.buzz("success") } }
         }
         if (c.picked != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Avatar(c.picked.name, c.picked.color, 40.dp, c.picked.frame)
+                CardAvatar(c.picked, 40.dp)
                 Column(Modifier.weight(1f)) { Txt("You picked ${c.picked.name}", weight = FontWeight.Bold); Small("Waiting for them to pick you back in their Couple corner.") }
             }
         }
@@ -146,8 +146,8 @@ private fun PartnerHeader(c: Couple, partner: Card) {
     CardBox(border = pal.p1.copy(alpha = 0.45f)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(84.dp)) {
-                if (me != null) Avatar(me.name, me.color, 46.dp, me.frame)
-                Box(Modifier.padding(start = 32.dp)) { Avatar(partner.name, partner.color, 46.dp, partner.frame) }
+                if (me != null) CardAvatar(me, 46.dp)
+                Box(Modifier.padding(start = 32.dp)) { CardAvatar(partner, 46.dp) }
             }
             Column(Modifier.weight(1f)) {
                 Txt("You & ${partner.name}", size = 18.sp, weight = FontWeight.Bold, lines = 1)
@@ -195,8 +195,8 @@ private fun RecapSheet() {
     val me = s.profile?.card
     Txt(tr("Our {0}").replace("{0}", "${x.year}"), size = 28.sp, weight = FontWeight.ExtraBold, raw = true, spacing = (-0.5).sp)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (me != null) Avatar(me.name, me.color, 48.dp, me.frame)
-        Avatar(x.partner.name, x.partner.color, 48.dp, x.partner.frame)
+        if (me != null) CardAvatar(me, 48.dp)
+        CardAvatar(x.partner, 48.dp)
     }
     val topic = x.topTopic?.let { tr(s.topic(it).name) }
     val lines = listOf(
