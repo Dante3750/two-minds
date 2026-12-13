@@ -105,5 +105,12 @@ check('frames: badge frame needs the badge', err(A, 'update_profile', None, None
 fr = rpc(A, 'my_frames'); check('frames: my_frames', fr['league_best'] == 5 and fr['season_best'] >= 2, fr)
 check('recent friends: empty list ok', rpc(A, 'recent_friends') == [])
 
+check('admin: feedback list', isinstance(rpc(ADM, 'admin_feedback'), list))
+db.execute("update questions set reports = 2 where id = %s", (qid,))
+check('admin: reported questions', any(x['id'] == qid for x in rpc(ADM, 'admin_reported_questions')))
+
+rpc(ADM, 'admin_save', 'couple_prompt', json.dumps({'q': 'Who cooks better?', 'o': ['Me', 'You', 'Both', 'Neither']}))
+check('admin: couple prompt added', any(c['q'] == 'Who cooks better?' for c in rpc(ADM, 'admin_content')['couple_prompts']))
+
 print('FAILED:', ', '.join(fails) if fails else 'none')
 raise SystemExit(1 if fails else 0)

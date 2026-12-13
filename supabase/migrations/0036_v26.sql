@@ -380,6 +380,9 @@ begin
   elsif p_kind = 'mind_prompt' then
     insert into mind_prompts (id, en, hi, ml) values (coalesce((p->>'id')::int, (select coalesce(max(id), 0) + 1 from mind_prompts)), p->>'en', p->>'hi', p->>'ml')
     on conflict (id) do update set en = excluded.en, hi = excluded.hi, ml = excluded.ml;
+  elsif p_kind = 'couple_prompt' then
+    insert into couple_prompts (id, q, o) values (coalesce((p->>'id')::int, (select coalesce(max(id), 0) + 1 from couple_prompts)), p->>'q', array(select jsonb_array_elements_text(p->'o')))
+    on conflict (id) do update set q = excluded.q, o = excluded.o;
   elsif p_kind = 'config' then
     update app_config set value = p->'value', updated_at = now() where key = p->>'key';
   else raise exception 'unknown kind' using errcode = '22023';
@@ -397,6 +400,7 @@ begin
     when 'announcement' then delete from announcements where id = p_id::bigint;
     when 'hum_song' then delete from hum_songs where id = p_id::int and not exists (select 1 from hum_turns where song_id = p_id::int);
     when 'mind_prompt' then delete from mind_prompts where id = p_id::int;
+    when 'couple_prompt' then delete from couple_prompts where id = p_id::int and not exists (select 1 from couple_days d where p_id::int = any(d.prompts));
     when 'draw_word' then delete from draw_words where id = p_id::int and not exists (select 1 from draw_turns where word_id = p_id::int);
     else raise exception 'unknown kind' using errcode = '22023';
   end case;
@@ -410,6 +414,7 @@ begin
     'draw_words', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'level', level, 'en', en, 'hi', hi, 'ml', ml, 'pack', pack) order by pack, level, en) from draw_words), '[]'),
     'hum_songs', coalesce((select jsonb_agg(to_jsonb(s) order by s.lang, s.level, s.title) from hum_songs s), '[]'),
     'mind_prompts', coalesce((select jsonb_agg(to_jsonb(m) order by m.id) from mind_prompts m), '[]'),
+    'couple_prompts', coalesce((select jsonb_agg(to_jsonb(c) order by c.id) from couple_prompts c), '[]'),
     'config', (select jsonb_object_agg(key, jsonb_build_object('value', value, 'note', note)) from app_config));
 end $$;
 
@@ -443,15 +448,31 @@ begin
   return (select shot from feedback where id = p_id);
 end $$;
 
+
+-- feedback with a "has a screenshot" flag, and questions players flagged as wrong
+create function public.admin_feedback() returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform game.admin_only();
+  return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'kind', f.kind, 'body', f.body, 'version', f.app_version, 'device', f.device, 'status', f.status,
+            'at', f.created_at, 'by', game.player_card(f.user_id), 'shot', f.shot is not null) order by f.created_at desc)
+          from (select * from feedback order by (status = 'new') desc, created_at desc limit 100) f), '[]');
+end $$;
+create function public.admin_reported_questions() returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform game.admin_only();
+  return coalesce((select jsonb_agg(to_jsonb(x) - 'norm' order by x.reports desc, x.id desc) from (
+    select id, topic_id, q, a, w, difficulty, status, reports, seen_n, right_n, fact from questions where reports > 0 order by reports desc limit 100) x), '[]');
+end $$;
+
 -- the first tournament: this weekend, Bollywood
 insert into public.tournaments (name, topic, starts, ends, color)
 select 'Bollywood Weekend Cup', 'bollywood', '2026-12-18 18:00+05:30', '2026-12-20 23:59+05:30', '#f59e0b' where exists (select 1 from public.topics where id = 'bollywood');
 
-revoke execute on function public.my_frames(), public.recent_friends(), public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
+revoke execute on function public.admin_feedback(), public.admin_reported_questions(), public.my_frames(), public.recent_friends(), public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
   public.tournament(), public.announcements_now(), public.admin_stats(), public.admin_topics(), public.admin_save_topic(jsonb), public.admin_questions(text, text, text, int),
   public.admin_save_question(jsonb), public.admin_import_questions(text, jsonb), public.admin_schedule(), public.admin_save(text, jsonb), public.admin_delete(text, text),
   public.admin_content(), public.admin_users(text), public.admin_user_action(uuid, text, text), public.admin_feedback_shot(bigint) from public, anon;
-grant execute on function public.my_frames(), public.recent_friends(), public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
+grant execute on function public.admin_feedback(), public.admin_reported_questions(), public.my_frames(), public.recent_friends(), public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
   public.tournament(), public.announcements_now(), public.admin_stats(), public.admin_topics(), public.admin_save_topic(jsonb), public.admin_questions(text, text, text, int),
   public.admin_save_question(jsonb), public.admin_import_questions(text, jsonb), public.admin_schedule(), public.admin_save(text, jsonb), public.admin_delete(text, text),
   public.admin_content(), public.admin_users(text), public.admin_user_action(uuid, text, text), public.admin_feedback_shot(bigint) to authenticated;
