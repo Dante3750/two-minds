@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Two Minds admin</title>
+<style>
+  :root { --bg:#f6f7f9; --s1:#fff; --s2:#f0f2f5; --ink:#0f1419; --ink2:#3b4450; --muted:#6b7480; --line:#e3e6ea; --p:#1d9bf0; --good:#00a67e; --bad:#e0245e; --warn:#e8a200; --r:14px; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0d10; --s1:#15181c; --s2:#1d2126; --ink:#eef1f4; --ink2:#c4cad1; --muted:#8a939d; --line:#2a2f36; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--p); }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--s1); border-radius:999px; padding:8px 14px; min-height:38px; }
+  button.cta { background:var(--ink); color:var(--bg); border-color:var(--ink); font-weight:600; }
+  button.danger { color:var(--bad); border-color:color-mix(in srgb, var(--bad) 40%, var(--line)); }
+  button.small { padding:4px 10px; min-height:30px; font-size:13px; }
+  button:disabled { opacity:.5; cursor:default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--p); outline-offset:2px; }
+  input, select, textarea { background:var(--s1); border:1px solid var(--line); border-radius:10px; padding:9px 11px; width:100%; min-height:40px; }
+  textarea { min-height:90px; resize:vertical; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  .app { display:grid; grid-template-columns:220px 1fr; min-height:100vh; }
+  nav { background:var(--s1); border-right:1px solid var(--line); padding:18px 10px; position:sticky; top:0; height:100vh; overflow:auto; }
+  nav h1 { font-size:18px; margin:4px 10px 16px; } nav h1 span { color:var(--muted); font-weight:500; }
+  nav button { display:flex; gap:10px; align-items:center; width:100%; text-align:left; border:0; background:none; border-radius:10px; padding:9px 12px; margin:1px 0; color:var(--ink2); }
+  nav button.on { background:var(--s2); color:var(--ink); font-weight:600; }
+  nav button .n { margin-left:auto; background:var(--bad); color:#fff; border-radius:999px; font-size:11px; padding:1px 7px; }
+  nav .me { margin:18px 10px 0; font-size:13px; color:var(--muted); }
+  main { padding:24px clamp(14px, 3vw, 36px) 60px; max-width:1200px; width:100%; }
+  h2 { font-size:24px; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 18px; }
+  h3 { font-size:16px; margin:22px 0 10px; }
+  .card { background:var(--s1); border:1px solid var(--line); border-radius:var(--r); padding:16px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
+  .stat .v { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; } .stat .l { color:var(--muted); font-size:13px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .row > .grow { flex:1; min-width:180px; }
+  .list { display:flex; flex-direction:column; gap:8px; }
+  .item { background:var(--s1); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; }
+  .item .body { flex:1; min-width:0; } .item .t { font-weight:600; overflow-wrap:anywhere; } .item .m { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+  .tag { display:inline-block; font-size:12px; border-radius:999px; padding:1px 8px; background:var(--s2); color:var(--ink2); margin-right:4px; }
+  .tag.good { background:color-mix(in srgb, var(--good) 15%, transparent); color:var(--good); }
+  .tag.bad { background:color-mix(in srgb, var(--bad) 15%, transparent); color:var(--bad); }
+  .tag.warn { background:color-mix(in srgb, var(--warn) 18%, transparent); color:#9a6b00; }
+  .tabs { display:flex; gap:6px; margin:0 0 14px; flex-wrap:wrap; }
+  .tabs button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .bar { height:10px; background:var(--s2); border-radius:6px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--p); border-radius:6px; }
+  .cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+  .cal .h { font-size:12px; color:var(--muted); text-align:center; padding:4px 0; }
+  .cal .d { background:var(--s1); border:1px solid var(--line); border-radius:10px; min-height:92px; padding:6px; font-size:12px; overflow:hidden; }
+  .cal .d.out { opacity:.4; } .cal .d.today { border-color:var(--p); border-width:2px; }
+  .cal .d b { display:block; font-size:12px; color:var(--muted); margin-bottom:3px; }
+  .pill { display:block; border-radius:6px; padding:1px 6px; margin:2px 0; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+  .split { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .switch { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:var(--s1); border:1px solid var(--line); border-radius:12px; }
+  .switch input { width:auto; min-height:auto; transform:scale(1.4); }
+  dialog { border:1px solid var(--line); border-radius:18px; background:var(--s1); color:var(--ink); padding:20px; width:min(620px, 94vw); max-height:90vh; overflow:auto; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:9; }
+  .toast.on { opacity:1; }
+  .center { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login { max-width:380px; width:100%; text-align:center; }
+  .muted { color:var(--muted); } .err { color:var(--bad); }
+  .avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; flex:none; }
+  pre { white-space:pre-wrap; font-size:12px; background:var(--s2); padding:10px; border-radius:8px; max-height:220px; overflow:auto; }
+  img.shot { max-width:100%; border-radius:10px; border:1px solid var(--line); }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width: 820px) {
+    .app { grid-template-columns:1fr; }
+    nav { position:sticky; height:auto; display:flex; overflow-x:auto; padding:8px; border-right:0; border-bottom:1px solid var(--line); z-index:5; }
+    nav h1, nav .me { display:none; } nav button { width:auto; white-space:nowrap; }
+    .split, .opts { grid-template-columns:1fr; }
+    .cal .d { min-height:64px; } .pill { font-size:10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script>
+// Two Minds admin portal. Everything goes through admin RPCs that check profiles.is_admin on the server,
+// so this page is only a remote control: without an admin account it can't read or change anything.
+const SB = 'https://wftjfdmwhradqxrbuxfx.supabase.co', KEY = 'sb_publishable_8IUR0GrsOC7UMdTP0POsGQ_mMaA1Uce';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+const fmt = d => d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const day = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const local = d => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+const GAMES = [['quick', 'Quick match'], ['daily', 'Daily Duel'], ['live', 'Live matches'], ['replay', 'Replays (play a recorded game)'], ['draw', 'Draw & Guess'], ['hum', 'Hum & Guess'],
+  ['words', 'Word Chain & Story'], ['mind', 'Mind Match'], ['couple', 'Couple corner'], ['suggest', 'Suggest a question'], ['google', 'Google sign-in'], ['guest', 'Guest play']];
+const LANGS = { '': 'Everyone', en: 'English', hi: 'Hindi', ml: 'Malayalam' };
+
+// ------------------------------------------------------------ sign-in (Google goes through the login page, which sends the tokens back here)
+let session = JSON.parse(localStorage.getItem('tm_admin') || 'null');
+function save(s) { session = s; if (s) localStorage.setItem('tm_admin', JSON.stringify(s)); else localStorage.removeItem('tm_admin'); }
+(function takeTokens() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('access_token')) { save({ access: h.get('access_token'), refresh: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000 }); history.replaceState(null, '', location.pathname); }
+})();
+async function token() {
+  if (!session) return null;
+  if (Date.now() < session.exp - 60000) return session.access;
+  const r = await fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh }) });
+  if (!r.ok) { save(null); return null; }
+  const j = await r.json(); save({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 }); return j.access_token;
+}
+async function rpc(fn, args = {}) {
+  const t = await token(); if (!t) { render(); throw new Error('Signed out'); }
+  const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const txt = await r.text(); const j = txt ? JSON.parse(txt) : null;
+  if (!r.ok) throw new Error(j?.message || 'Request failed (' + r.status + ')');
+  return j;
+}
+const call = async (fn, args, ok) => { try { const r = await rpc(fn, args); if (ok) toast(ok); return r; } catch (e) { toast(e.message); throw e; } };
+function google() { localStorage.setItem('tm_admin_return', location.href.split('#')[0]); location.href = SB + '/auth/v1/authorize?provider=google'; }
+async function sendCode(email) {
+  const r = await fetch(SB + '/auth/v1/otp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: false }) });
+  if (!r.ok) throw new Error('Could not send a code to that email');
+}
+async function verifyCode(email, code) {
+  const r = await fetch(SB + '/auth/v1/verify', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, token: code, type: 'email' }) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.msg || j.error_description || 'Wrong or expired code');
+  save({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 });
+}
+
+function loginView(msg) {
+  $('#root').innerHTML = `<div class="center"><div class="login card">
+    <h2>Two Minds admin</h2><p class="muted">Only admin accounts can use this page.</p>
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+    <button class="cta" style="width:100%" id="g">Sign in with Google</button>
+    <p class="muted" style="margin:18px 0 6px">or get a code by email</p>
+    <form id="ef"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+      <div id="cw" hidden><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code"></div>
+      <button style="width:100%;margin-top:12px" id="eb">Send code</button></form></div></div>`;
+  $('#g').onclick = google;
+  let sent = false;
+  $('#ef').onsubmit = async e => {
+    e.preventDefault(); const em = $('#em').value.trim();
+    try {
+      if (!sent) { await sendCode(em); sent = true; $('#cw').hidden = false; $('#eb').textContent = 'Sign in'; toast('Code sent'); $('#cd').focus(); }
+      else { await verifyCode(em, $('#cd').value.trim()); render(); }
+    } catch (x) { toast(x.message); }
+  };
+}
+
+// ------------------------------------------------------------ layout
+const PAGES = [['dash', 'Dashboard'], ['questions', 'Questions'], ['review', 'Review queue'], ['calendar', 'Calendar'], ['events', 'Events & tournaments'],
+  ['content', 'Game content'], ['users', 'Users'], ['feedback', 'Feedback & crashes'], ['switches', 'Feature switches'], ['announce', 'Announcements']];
+let page = location.hash.replace('#', '') || 'dash', stats = null;
+async function render() {
+  if (!session) return loginView();
+  let ok = true; try { stats = await rpc('admin_stats'); } catch (e) { ok = false; if (/admins only/i.test(e.message)) { save(null); return loginView('That account is not an admin.'); } if (!session) return loginView(); }
+  const counts = { review: (stats?.pending || 0) + (stats?.reports || 0), feedback: stats?.feedback || 0 };
+  $('#root').innerHTML = `<div class="app"><nav aria-label="Sections"><h1>Two Minds <span>admin</span></h1>
+    ${PAGES.map(([id, n]) => `<button data-p="${id}" class="${page === id ? 'on' : ''}">${n}${counts[id] ? `<span class="n">${counts[id]}</span>` : ''}</button>`).join('')}
+    <div class="me"><button class="small" id="out">Sign out</button></div></nav><main id="main" tabindex="-1"></main></div>`;
+  document.querySelectorAll('nav [data-p]').forEach(b => b.onclick = () => { page = b.dataset.p; location.hash = page; render(); });
+  $('#out').onclick = () => { save(null); render(); };
+  if (ok) VIEWS[page]?.($('#main'));
+}
+const dlg = (html, wire) => { const d = $('#dlg'); d.innerHTML = html; d.showModal(); wire?.(d); d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close()); };
+const confirmDo = (text, yes, fn) => dlg(`<h3 style="margin-top:0">${esc(text)}</h3><div class="row" style="justify-content:flex-end"><button data-close>Cancel</button><button class="danger" id="yes">${esc(yes)}</button></div>`,
+  d => $('#yes', d).onclick = async () => { d.close(); await fn(); });
+const avatar = c => `<span class="avatar" style="background:${esc(c?.color || '#888')}">${esc((c?.name || '?').slice(0, 1).toUpperCase())}</span>`;
+let TOPICS = [];
+async function topics() { if (!TOPICS.length) TOPICS = await rpc('admin_topics') || []; return TOPICS; }
+const topicOpts = (sel, any) => (any ? `<option value="">All topics</option>` : '') + TOPICS.map(t => `<option value="${esc(t.id)}" ${t.id === sel ? 'selected' : ''}>${esc(t.name)} (${t.live})</option>`).join('');
+
+const VIEWS = {};
+// ------------------------------------------------------------ dashboard
+VIEWS.dash = async m => {
+  const s = stats; const g = s.games_7d || {}; const max = Math.max(1, ...Object.values(g));
+  const dq = await rpc('daily_question').catch(() => null), tn = await rpc('tournament').catch(() => null);
+  m.innerHTML = `<h2>Dashboard</h2><p class="sub">Live numbers from the database · ${new Date().toLocaleString()}</p>
+  <div class="grid">${[['Players today', s.active_today], ['Players this week', s.active_7d], ['Matches today', s.matches_today], ['Matches this week', s.matches_7d],
+    ['Sign-ups this week', s.new_7d], ['All players', s.users], ['Guests', s.guests], ['Live questions', s.questions]].map(([l, v]) => `<div class="card stat"><div class="v">${v ?? 0}</div><div class="l">${l}</div></div>`).join('')}</div>
+  <div class="split" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">Games played this week</h3>
+    ${Object.entries(g).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row" style="margin:8px 0"><span style="width:70px">${k}</span><div class="bar grow"><i style="width:${100 * v / max}%"></i></div><b style="width:40px;text-align:right">${v}</b></div>`).join('')}</div>
+  <div class="card"><h3 style="margin-top:0">Needs you</h3>
+    <div class="list">${[['review', s.pending, 'suggested questions to review'], ['review', s.reports, 'player reports'], ['feedback', s.feedback, 'new feedback messages'],
+      ['feedback', s.crashes_7d, 'crashes in the last 7 days'], ['questions', s.hidden, 'hidden questions']].map(([p, n, t]) => `<button class="small" data-go="${p}" style="text-align:left;border-radius:10px">${n ?? 0} ${t}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:12px">Database: ${s.db_mb} MB of 500 MB (free plan)</p></div></div>
+  <div class="split" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">Today's question</h3>${dq ? `<b>${esc(dq.q)}</b><p class="muted">${dq.stats ? dq.stats.pct + '% right of ' + dq.stats.n : 'Answer it in the app to see the stats'}</p>` : '<p class="muted">None</p>'}<button class="small" data-go="calendar">Plan questions</button></div>
+  <div class="card"><h3 style="margin-top:0">Tournament</h3>${tn ? `<b>${esc(tn.name)}</b><p class="muted">${esc(tn.topic)} · ${tn.live ? 'live, ends ' + fmt(tn.ends) : 'starts ' + fmt(tn.starts)} · ${tn.players} playing</p>` : '<p class="muted">None scheduled</p>'}<button class="small" data-go="events">Manage</button></div></div>`;
+  m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { page = b.dataset.go; location.hash = page; render(); });
+};
+
+// ------------------------------------------------------------ questions
+let qState = { tab: 'all', topic: '', search: '', status: '', offset: 0 };
+VIEWS.questions = async m => {
+  await topics();
+  m.innerHTML = `<h2>Questions</h2><p class="sub">Search, add, edit or hide questions in any topic.</p>
+   <div class="tabs">${[['all', 'All'], ['reported', 'Reported by players'], ['hard', 'Hardest (maybe wrong)'], ['import', 'Bulk import'], ['topics', 'Topics']].map(([id, n]) => `<button data-t="${id}" class="${qState.tab === id ? 'on' : ''}">${n}</button>`).join('')}</div><div id="qb"></div>`;
+  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { qState.tab = b.dataset.t; VIEWS.questions(m); });
+  const qb = $('#qb', m);
+  if (qState.tab === 'all') {
+    qb.innerHTML = `<div class="row"><select id="qt" style="max-width:240px" aria-label="Topic">${topicOpts(qState.topic, true)}</select>
+      <select id="qs" style="max-width:150px" aria-label="Status"><option value="">Live and hidden</option><option value="live">Live</option><option value="hidden">Hidden</option></select>
+      <input id="qq" class="grow" placeholder="Search question or answer" value="${esc(qState.search)}" aria-label="Search"><button class="cta" id="qn">Add question</button></div><div id="ql" class="list" style="margin-top:12px"></div>`;
+    $('#qs', qb).value = qState.status;
+    const load = async () => {
+      const r = await call('admin_questions', { p_topic: qState.topic || null, p_search: qState.search || null, p_status: qState.status || null, p_offset: qState.offset });
+      $('#ql', qb).innerHTML = `<p class="muted">${r.total} questions${r.total > 50 ? ` · showing ${qState.offset + 1}–${Math.min(r.total, qState.offset + 50)}` : ''}</p>` + r.rows.map(qRow).join('') +
+        `<div class="row">${qState.offset > 0 ? '<button id="pv">Previous</button>' : ''}${qState.offset + 50 < r.total ? '<button id="nx">Next</button>' : ''}</div>`;
+      wireRows($('#ql', qb), r.rows, load);
+      $('#pv', qb)?.addEventListener('click', () => { qState.offset -= 50; load(); }); $('#nx', qb)?.addEventListener('click', () => { qState.offset += 50; load(); });
+    };
+    $('#qt', qb).onchange = e => { qState.topic = e.target.value; qState.offset = 0; load(); };
+    $('#qs', qb).onchange = e => { qState.status = e.target.value; qState.offset = 0; load(); };
+    let deb; $('#qq', qb).oninput = e => { clearTimeout(deb); deb = setTimeout(() => { qState.search = e.target.value.trim(); qState.offset = 0; load(); }, 300); };
+    $('#qn', qb).onclick = () => editQ({ topic_id: qState.topic || TOPICS[0]?.id, w: ['', '', ''], difficulty: 2, status: 'live' }, load);
+    load();
+  } else if (qState.tab === 'reported') {
+    const rows = await call('admin_reported_questions');
+    qb.innerHTML = `<p class="muted">Questions players flagged as wrong. Fix the answer and save (that clears the reports), or hide it.</p><div class="list">${rows.length ? rows.map(qRow).join('') : '<p class="muted">Nothing reported.</p>'}</div>`;
+    wireRows(qb, rows, () => VIEWS.questions(m));
+  } else if (qState.tab === 'hard') {
+    const rows = await call('admin_hard_questions');
+    qb.innerHTML = `<p class="muted">Fewest right answers (10+ plays). Very low usually means the answer is wrong or the question is unclear. Under 3% after 40 plays hides itself.</p>
+      <div class="list">${rows.map(x => `<div class="item"><div class="body"><div class="t">${esc(x.q)}</div><div class="m">Answer: ${esc(x.a)} · ${esc(x.topic)} · ${x.right}/${x.seen} right (${Math.round(100 * x.right / x.seen)}%) <span class="tag ${x.status === 'live' ? 'good' : 'bad'}">${x.status}</span></div></div><button class="small" data-id="${x.id}">Edit</button></div>`).join('')}</div>`;
+    qb.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const r = await rpc('admin_questions', { p_topic: null, p_search: rows.find(x => x.id == b.dataset.id).q, p_status: null, p_offset: 0 }); const q = r.rows.find(x => x.id == b.dataset.id); if (q) editQ(q, () => VIEWS.questions(m)); });
+  } else if (qState.tab === 'import') {
+    qb.innerHTML = `<div class="card"><label for="it">Topic</label><select id="it">${topicOpts(qState.topic || TOPICS[0]?.id)}</select>
+      <label for="ix">One question per line: <code>question | right answer | wrong 1 | wrong 2 | wrong 3 | difficulty (1-3, optional)</code>. Or paste a JSON array.</label>
+      <textarea id="ix" style="min-height:220px" placeholder="Which planet is the Red Planet? | Mars | Venus | Jupiter | Saturn | 1"></textarea>
+      <div class="row" style="margin-top:12px"><button class="cta" id="ib">Import</button><span class="muted" id="ip"></span></div></div>`;
+    const parse = () => { const t = $('#ix', qb).value.trim(); if (!t) return [];
+      if (t.startsWith('[')) return JSON.parse(t);
+      return t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p.length >= 5).map(p => ({ q: p[0], a: p[1], w: [p[2], p[3], p[4]], difficulty: +p[5] || 2 })); };
+    $('#ix', qb).oninput = () => { try { $('#ip', qb).textContent = parse().length + ' questions ready'; } catch { $('#ip', qb).textContent = 'Can\'t read that JSON'; } };
+    $('#ib', qb).onclick = async () => { const rows = parse(); if (!rows.length) return toast('Nothing to import');
+      const r = await call('admin_import_questions', { p_topic: $('#it', qb).value, p_rows: rows }); toast(`Added ${r.added}, skipped ${r.skipped} (duplicates or bad rows)`); TOPICS = []; };
+  } else {
+    qb.innerHTML = `<div class="row"><button class="cta" id="tn">New topic</button></div><div class="list" style="margin-top:12px">${TOPICS.map(t => `<div class="item"><span class="avatar" style="background:${esc(t.color)}">${esc(t.name[0])}</span><div class="body"><div class="t">${esc(t.name)}</div><div class="m">${esc(t.id)} · ${esc(t.category)} · ${t.live} live, ${t.hidden} hidden</div></div><button class="small" data-id="${esc(t.id)}">Edit</button></div>`).join('')}</div>`;
+    const ed = t => dlg(`<h3 style="margin-top:0">${t.id ? 'Edit topic' : 'New topic'}</h3>
+      <label>Id (short, no spaces)</label><input id="ti" value="${esc(t.id || '')}" ${t.id ? 'readonly' : ''}><label>Name</label><input id="tn2" value="${esc(t.name || '')}">
+      <div class="opts"><div><label>Icon name</label><input id="tc" value="${esc(t.icon || 'star')}"></div><div><label>Colour</label><input id="tco" type="color" value="${esc(t.color || '#1d9bf0')}"></div>
+      <div><label>Category</label><select id="tca">${['know', 'pop', 'world', 'play'].map(c => `<option ${t.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div><label>Order</label><input id="tp" type="number" value="${t.position ?? 100}"></div></div>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button data-close>Cancel</button><button class="cta" id="ts">Save</button></div>`,
+      d => $('#ts', d).onclick = async () => { await call('admin_save_topic', { p: { id: $('#ti', d).value.trim(), name: $('#tn2', d).value.trim(), icon: $('#tc', d).value.trim(), color: $('#tco', d).value, category: $('#tca', d).value, position: +$('#tp', d).value } }, 'Saved'); d.close(); TOPICS = []; VIEWS.questions(m); });
+    $('#tn', qb).onclick = () => ed({}); qb.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ed(TOPICS.find(t => t.id === b.dataset.id)));
+  }
+};
+const qRow = q => `<div class="item"><div class="body"><div class="t">${esc(q.q)}</div><div class="m"><span class="tag good">${esc(q.a)}</span>${(q.w || []).map(w => `<span class="tag">${esc(w)}</span>`).join('')}</div>
+  <div class="m">${esc(q.topic_id)} · difficulty ${q.difficulty} · ${q.seen_n ? Math.round(100 * q.right_n / q.seen_n) + '% right of ' + q.seen_n : 'not played yet'}${q.reports ? ` · <span class="tag bad">${q.reports} reports</span>` : ''}${q.status !== 'live' ? ' <span class="tag bad">hidden</span>' : ''}</div></div>
+  <div class="row"><button class="small" data-e="${q.id}">Edit</button><button class="small ${q.status === 'live' ? 'danger' : ''}" data-h="${q.id}">${q.status === 'live' ? 'Hide' : 'Show'}</button></div></div>`;
+function wireRows(el, rows, reload) {
+  el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => editQ(rows.find(x => x.id == b.dataset.e), reload));
+  el.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { const q = rows.find(x => x.id == b.dataset.h); await call('admin_save_question', { p: { ...q, status: q.status === 'live' ? 'hidden' : 'live' } }, q.status === 'live' ? 'Hidden' : 'Live again'); reload(); });
+}
+function editQ(q, reload) {
+  const tr = q.tr || {};
+  dlg(`<h3 style="margin-top:0">${q.id ? 'Edit question' : 'New question'}</h3>
+    <label for="eq">Question</label><textarea id="eq">${esc(q.q || '')}</textarea>
+    <label for="ea">Right answer</label><input id="ea" value="${esc(q.a || '')}">
+    <div class="opts">${[0, 1, 2].map(i => `<div><label for="ew${i}">Wrong answer ${i + 1}</label><input id="ew${i}" value="${esc(q.w?.[i] || '')}"></div>`).join('')}
+      <div><label for="ed">Difficulty</label><select id="ed">${[1, 2, 3].map(d => `<option ${q.difficulty == d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+      <div><label for="et">Topic</label><select id="et">${topicOpts(q.topic_id)}</select></div>
+      <div><label for="es">Status</label><select id="es"><option ${q.status === 'live' ? 'selected' : ''}>live</option><option ${q.status === 'hidden' ? 'selected' : ''}>hidden</option></select></div></div>
+    <label for="ef2">Fun fact after answering (optional)</label><input id="ef2" value="${esc(q.fact || '')}">
+    <details style="margin-top:10px"><summary>Hindi / Malayalam versions (optional)</summary>
+      ${['hi', 'ml'].map(l => `<label>${l === 'hi' ? 'Hindi' : 'Malayalam'} question</label><input id="t${l}q" value="${esc(tr[l]?.q || '')}"><div class="opts"><div><label>Right answer</label><input id="t${l}a" value="${esc(tr[l]?.a || '')}"></div>${[0, 1, 2].map(i => `<div><label>Wrong ${i + 1}</label><input id="t${l}w${i}" value="${esc(tr[l]?.w?.[i] || '')}"></div>`).join('')}</div>`).join('')}</details>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button data-close>Cancel</button><button class="cta" id="esv">Save</button></div>`, d => {
+    $('#esv', d).onclick = async () => {
+      const t = {}; ['hi', 'ml'].forEach(l => { const qq = $(`#t${l}q`, d).value.trim(); if (qq) t[l] = { q: qq, a: $(`#t${l}a`, d).value.trim(), w: [0, 1, 2].map(i => $(`#t${l}w${i}`, d).value.trim()) }; });
+      const p = { id: q.id || '', topic_id: $('#et', d).value, q: $('#eq', d).value.trim(), a: $('#ea', d).value.trim(), w: [0, 1, 2].map(i => $('#ew' + i, d).value.trim()),
+        difficulty: +$('#ed', d).value, status: $('#es', d).value, fact: $('#ef2', d).value.trim(), tr: Object.keys(t).length ? t : null };
+      if (!p.q || !p.a || p.w.some(x => !x)) return toast('Fill in the question, the answer and 3 wrong answers');
+      await call('admin_save_question', { p }, 'Saved'); d.close(); reload?.();
+    };
+  });
+}
+
+// ------------------------------------------------------------ review queue: suggested questions and player reports
+VIEWS.review = async m => {
+  const [subs, inbox] = await Promise.all([call('review_queue'), call('admin_inbox')]);
+  m.innerHTML = `<h2>Review queue</h2><p class="sub">Questions players suggested, and players reported by others.</p>
+   <h3>Suggested questions · ${subs.length}</h3><div class="list">${subs.length ? subs.map(x => `<div class="item">${avatar(x.by)}<div class="body"><div class="t">${esc(x.q)}</div>
+     <div class="m"><span class="tag good">${esc(x.a)}</span>${(x.w || []).map(w => `<span class="tag">${esc(w)}</span>`).join('')}</div><div class="m">${esc(x.topic_id)} · by ${esc(x.by?.name)} · ${fmt(x.created_at)}</div></div>
+     <div class="row"><button class="small danger" data-r="${x.id}">Reject</button><button class="small cta" data-a="${x.id}">Approve</button></div></div>`).join('') : '<p class="muted">Nothing waiting.</p>'}</div>
+   <h3>Player reports · ${inbox.reports.length}</h3><div class="list">${inbox.reports.length ? inbox.reports.map(r => `<div class="item">${avatar(r.player)}<div class="body"><div class="t">${esc(r.player?.name)} <span class="muted">@${esc(r.player?.username)}</span> ${r.count > 1 ? `<span class="tag bad">reported by ${r.count}</span>` : ''}</div>
+     <div class="m">${esc(r.reason)}${r.note ? ': ' + esc(r.note) : ''} · by ${esc(r.by?.name)} · ${fmt(r.at)}</div></div>
+     <div class="row"><button class="small" data-u="${esc(r.player?.username)}">Open user</button><button class="small" data-c="${r.id}">Done</button></div></div>`).join('') : '<p class="muted">No reports.</p>'}</div>`;
+  m.querySelectorAll('[data-a],[data-r]').forEach(b => b.onclick = async () => { await call('review_submission', { p_id: +(b.dataset.a || b.dataset.r), p_approve: !!b.dataset.a }, b.dataset.a ? 'Approved, it\'s live' : 'Rejected'); VIEWS.review(m); });
+  m.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { await call('admin_close', { p_kind: 'report', p_id: +b.dataset.c }, 'Closed'); VIEWS.review(m); });
+  m.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { uSearch = b.dataset.u; page = 'users'; location.hash = page; render(); });
+};
+
+// ------------------------------------------------------------ calendar: everything scheduled, month by month
+let calMonth = new Date(); calMonth.setDate(1);
+VIEWS.calendar = async m => {
+  const sc = await call('admin_schedule');
+  const y = calMonth.getFullYear(), mo = calMonth.getMonth();
+  const first = new Date(y, mo, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = iso(new Date());
+  const on = (d, s, e) => { const a = iso(new Date(s)), b = iso(new Date(e)); return d >= a && d <= b; };
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i); const k = iso(d);
+    const pills = [...sc.events.filter(e => on(k, e.starts, e.ends)).map(e => `<span class="pill" style="background:${esc(e.color)}" title="Event: ${esc(e.name)}">🎉 ${esc(e.name)}</span>`),
+      ...sc.tournaments.filter(t => on(k, t.starts, t.ends)).map(t => `<span class="pill" style="background:${esc(t.color)}" title="Tournament: ${esc(t.name)}">🏆 ${esc(t.name)}</span>`),
+      ...sc.daily.filter(q => q.day === k).map(q => `<span class="pill" style="background:#7856ff" title="${esc(q.q)}">❓ ${esc(q.q)}</span>`),
+      ...sc.announcements.filter(a => on(k, a.starts, a.ends) && iso(new Date(a.starts)) === k).map(a => `<span class="pill" style="background:#0f1419" title="${esc(a.title)}">📣 ${esc(a.title)}</span>`)];
+    cells += `<div class="d ${d.getMonth() !== mo ? 'out' : ''} ${k === today ? 'today' : ''}" data-day="${k}"><b>${d.getDate()}</b>${pills.join('')}</div>`;
+  }
+  m.innerHTML = `<h2>Content calendar</h2><p class="sub">Events, tournaments, daily questions and announcements. Click a day to set its question of the day.</p>
+   <div class="row" style="margin-bottom:12px"><button id="pm" aria-label="Previous month">‹</button><b style="min-width:150px;text-align:center">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b><button id="nm" aria-label="Next month">›</button>
+     <span class="grow"></span><button data-go="events">New event or tournament</button><button data-go="announce">New announcement</button></div>
+   <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(h => `<div class="h">${h}</div>`).join('')}${cells}</div>
+   <p class="muted">Days without a chosen question get one picked automatically (the same for everyone).</p>`;
+  $('#pm', m).onclick = () => { calMonth.setMonth(calMonth.getMonth() - 1); VIEWS.calendar(m); };
+  $('#nm', m).onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); VIEWS.calendar(m); };
+  m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { page = b.dataset.go; location.hash = page; render(); });
+  m.querySelectorAll('[data-day]').forEach(c => c.onclick = () => pickDaily(c.dataset.day, sc.daily.find(q => q.day === c.dataset.day), () => VIEWS.calendar(m)));
+};
+function pickDaily(dayStr, cur, reload) {
+  dlg(`<h3 style="margin-top:0">Question of the day · ${day(dayStr + 'T00:00')}</h3>${cur ? `<p>Now: <b>${esc(cur.q)}</b> (${esc(cur.a)})</p>` : '<p class="muted">Auto-picked for now.</p>'}
+    <label for="ds">Find a question</label><input id="ds" placeholder="Type a few words"><div id="dr" class="list" style="margin-top:10px;max-height:320px;overflow:auto"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">${cur ? '<button class="danger" id="dx">Back to auto</button>' : ''}<button data-close>Close</button></div>`, d => {
+    let deb; $('#ds', d).oninput = e => { clearTimeout(deb); deb = setTimeout(async () => {
+      const r = await rpc('admin_questions', { p_topic: null, p_search: e.target.value.trim() || null, p_status: 'live', p_offset: 0 });
+      $('#dr', d).innerHTML = r.rows.slice(0, 20).map(q => `<button style="text-align:left;border-radius:10px" data-q="${q.id}">${esc(q.q)} <span class="muted">· ${esc(q.a)}</span></button>`).join('');
+      $('#dr', d).querySelectorAll('[data-q]').forEach(b => b.onclick = async () => { await call('admin_save', { p_kind: 'daily', p: { day: dayStr, question_id: +b.dataset.q } }, 'Set'); d.close(); reload(); });
+    }, 300); };
+    $('#dx', d)?.addEventListener('click', async () => { await call('admin_delete', { p_kind: 'daily', p_id: dayStr }, 'Back to auto'); d.close(); reload(); });
+  });
+}
+
+// ------------------------------------------------------------ events (fests) and weekend tournaments
+VIEWS.events = async m => {
+  await topics(); const sc = await call('admin_schedule');
+  const state = x => { const n = Date.now(); return new Date(x.ends) < n ? '<span class="tag">ended</span>' : new Date(x.starts) > n ? '<span class="tag warn">scheduled</span>' : '<span class="tag good">live now</span>'; };
+  m.innerHTML = `<h2>Events & tournaments</h2><p class="sub">Fests give a badge and a frame for playing N matches. Tournaments rank the best single score in one topic; top 3 get a badge.</p>
+   <div class="row"><button class="cta" id="ne">New event</button><button class="cta" id="nt">New tournament</button></div>
+   <h3>Events</h3><div class="list">${sc.events.map(e => `<div class="item"><span class="avatar" style="background:${esc(e.color)}">🎉</span><div class="body"><div class="t">${esc(e.name)} ${state(e)}</div>
+     <div class="m">${day(e.starts)} → ${day(e.ends)} · topic ${esc(e.topic || 'any')} · play ${e.goal} · badge ${esc(e.badge)} · frame ${esc(e.frame || 'none')}</div></div>
+     <div class="row"><button class="small" data-ee="${esc(e.id)}">Edit</button><button class="small danger" data-de="${esc(e.id)}">Delete</button></div></div>`).join('') || '<p class="muted">None yet.</p>'}</div>
+   <h3>Tournaments</h3><div class="list">${sc.tournaments.map(t => `<div class="item"><span class="avatar" style="background:${esc(t.color)}">🏆</span><div class="body"><div class="t">${esc(t.name)} ${state(t)}</div>
+     <div class="m">${fmt(t.starts)} → ${fmt(t.ends)} · ${esc(t.topic)}${t.awarded ? ' · medals given' : ''}</div></div>
+     <div class="row"><button class="small" data-et="${t.id}">Edit</button><button class="small danger" data-dt="${t.id}">Delete</button></div></div>`).join('') || '<p class="muted">None yet.</p>'}</div>`;
+  const reload = () => VIEWS.events(m);
+  const evForm = e => dlg(`<h3 style="margin-top:0">${e.id ? 'Edit event' : 'New event'}</h3>
+    <div class="opts"><div><label>Id (short, e.g. diwali27)</label><input id="vi" value="${esc(e.id || '')}" ${e.id ? 'readonly' : ''}></div><div><label>Name</label><input id="vn" value="${esc(e.name || '')}"></div>
+    <div><label>Starts</label><input id="vs" type="datetime-local" value="${local(e.starts)}"></div><div><label>Ends</label><input id="ve" type="datetime-local" value="${local(e.ends)}"></div>
+    <div><label>Question pack (topic)</label><select id="vt"><option value="">Any topic</option>${topicOpts(e.topic)}</select></div><div><label>Matches to play</label><input id="vg" type="number" min="1" value="${e.goal || 5}"></div>
+    <div><label>Badge id it gives</label><input id="vb" value="${esc(e.badge || '')}" placeholder="festive26"></div><div><label>Frame it unlocks</label><input id="vf" value="${esc(e.frame || '')}" placeholder="snow"></div>
+    <div><label>Colour</label><input id="vc" type="color" value="${esc(e.color || '#1d9bf0')}"></div><div><label>Icon</label><input id="vic" value="${esc(e.icon || 'star')}"></div></div>
+    <p class="muted">A new badge or frame needs a matching look in the app (ask for it in the next build); existing ones: festive26 / snow.</p>
+    <div class="row" style="justify-content:flex-end"><button data-close>Cancel</button><button class="cta" id="vsv">Save</button></div>`, d => $('#vsv', d).onclick = async () => {
+      const p = { id: $('#vi', d).value.trim(), name: $('#vn', d).value.trim(), starts: new Date($('#vs', d).value).toISOString(), ends: new Date($('#ve', d).value).toISOString(),
+        topic: $('#vt', d).value, goal: +$('#vg', d).value, badge: $('#vb', d).value.trim(), frame: $('#vf', d).value.trim(), color: $('#vc', d).value, icon: $('#vic', d).value.trim() };
+      if (!p.id || !p.name || !p.badge) return toast('Id, name and badge are needed');
+      await call('admin_save', { p_kind: 'event', p }, 'Saved'); d.close(); reload(); });
+  const tnForm = t => dlg(`<h3 style="margin-top:0">${t.id ? 'Edit tournament' : 'New tournament'}</h3>
+    <label>Name</label><input id="tnn" value="${esc(t.name || '')}" placeholder="Cricket Weekend Cup">
+    <div class="opts"><div><label>Topic</label><select id="tnt">${topicOpts(t.topic)}</select></div><div><label>Colour</label><input id="tnc" type="color" value="${esc(t.color || '#f59e0b')}"></div>
+    <div><label>Starts</label><input id="tns" type="datetime-local" value="${local(t.starts || nextFri())}"></div><div><label>Ends</label><input id="tne" type="datetime-local" value="${local(t.ends || nextSun())}"></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Cancel</button><button class="cta" id="tsv">Save</button></div>`, d => $('#tsv', d).onclick = async () => {
+      await call('admin_save', { p_kind: 'tournament', p: { id: t.id || '', name: $('#tnn', d).value.trim(), topic: $('#tnt', d).value, color: $('#tnc', d).value,
+        starts: new Date($('#tns', d).value).toISOString(), ends: new Date($('#tne', d).value).toISOString() } }, 'Saved'); d.close(); reload(); });
+  $('#ne', m).onclick = () => evForm({}); $('#nt', m).onclick = () => tnForm({});
+  m.querySelectorAll('[data-ee]').forEach(b => b.onclick = () => evForm(sc.events.find(e => e.id === b.dataset.ee)));
+  m.querySelectorAll('[data-et]').forEach(b => b.onclick = () => tnForm(sc.tournaments.find(t => t.id == b.dataset.et)));
+  m.querySelectorAll('[data-de]').forEach(b => b.onclick = () => confirmDo('Delete this event?', 'Delete', async () => { await call('admin_delete', { p_kind: 'event', p_id: b.dataset.de }, 'Deleted'); reload(); }));
+  m.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => confirmDo('Delete this tournament?', 'Delete', async () => { await call('admin_delete', { p_kind: 'tournament', p_id: b.dataset.dt }, 'Deleted'); reload(); }));
+};
+function nextFri() { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); d.setHours(18, 0, 0, 0); return d; }
+function nextSun() { const d = nextFri(); d.setDate(d.getDate() + 2); d.setHours(23, 59, 0, 0); return d; }
+
+// ------------------------------------------------------------ game content: draw words, hum songs, mind match and couple prompts
+let cTab = 'draw';
+VIEWS.content = async m => {
+  const c = await call('admin_content');
+  m.innerHTML = `<h2>Game content</h2><p class="sub">Words, songs and prompts the games pick from.</p>
+   <div class="tabs">${[['draw', `Draw words (${c.draw_words.length})`], ['hum', `Hum songs (${c.hum_songs.length})`], ['mind', `Mind Match (${c.mind_prompts.length})`], ['couple', `Couple questions (${c.couple_prompts.length})`]].map(([id, n]) => `<button data-t="${id}" class="${cTab === id ? 'on' : ''}">${n}</button>`).join('')}</div>
+   <div class="card" id="cf"></div><input id="cs" placeholder="Filter" style="margin:12px 0" aria-label="Filter"><div class="list" id="cl"></div>`;
+  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { cTab = b.dataset.t; VIEWS.content(m); });
+  const reload = () => VIEWS.content(m); const cf = $('#cf', m);
+  let rows, line, kind;
+  if (cTab === 'draw') {
+    kind = 'draw_word'; rows = c.draw_words; line = w => `<b>${esc(w.en)}</b> · ${esc(w.hi)} · ${esc(w.ml)} <span class="tag">level ${w.level}</span><span class="tag">${esc(w.pack)}</span>`;
+    cf.innerHTML = `<div class="opts"><div><label>English (a|b = both count)</label><input id="a1"></div><div><label>Hindi</label><input id="a2"></div><div><label>Malayalam</label><input id="a3"></div>
+      <div><label>Level</label><select id="a4"><option>1</option><option>2</option><option>3</option></select></div><div><label>Pack</label><input id="a5" value="everyday"></div></div><button class="cta" style="margin-top:12px" id="ad">Add word</button>`;
+    $('#ad', cf).onclick = async () => { const en = $('#a1', cf).value.trim(), hi = $('#a2', cf).value.trim(), ml = $('#a3', cf).value.trim(); if (!en || !hi || !ml) return toast('All three languages are needed');
+      const tiles = s => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s.split('|')[0])].map(x => x.segment).filter(ch => ch.trim());
+      await call('admin_save', { p_kind: 'draw_word', p: { en, hi, ml, level: +$('#a4', cf).value, pack: $('#a5', cf).value.trim(), parts: { en: tiles(en), hi: tiles(hi), ml: tiles(ml) } } }, 'Added'); reload(); };
+  } else if (cTab === 'hum') {
+    kind = 'hum_song'; rows = c.hum_songs; line = s => `<b>${esc(s.title)}</b> · ${esc(s.film)} <span class="tag">${esc(s.lang)}</span><span class="tag">level ${s.level}</span>`;
+    cf.innerHTML = `<div class="opts"><div><label>Song title</label><input id="a1"></div><div><label>Film or artist</label><input id="a2"></div>
+      <div><label>Language</label><select id="a3"><option value="hi">Hindi</option><option value="ml">Malayalam</option><option value="en">English</option></select></div><div><label>Level</label><select id="a4"><option>1</option><option>2</option><option>3</option></select></div></div><button class="cta" style="margin-top:12px" id="ad">Add song</button>`;
+    $('#ad', cf).onclick = async () => { await call('admin_save', { p_kind: 'hum_song', p: { title: $('#a1', cf).value.trim(), film: $('#a2', cf).value.trim(), lang: $('#a3', cf).value, level: +$('#a4', cf).value } }, 'Added'); reload(); };
+  } else if (cTab === 'mind') {
+    kind = 'mind_prompt'; rows = c.mind_prompts; line = p => `<b>${esc(p.en)}</b> · ${esc(p.hi)} · ${esc(p.ml)}`;
+    cf.innerHTML = `<div class="opts"><div><label>English prompt</label><input id="a1" placeholder="A pizza topping"></div><div><label>Hindi</label><input id="a2"></div><div><label>Malayalam</label><input id="a3"></div></div><button class="cta" style="margin-top:12px" id="ad">Add prompt</button>`;
+    $('#ad', cf).onclick = async () => { await call('admin_save', { p_kind: 'mind_prompt', p: { en: $('#a1', cf).value.trim(), hi: $('#a2', cf).value.trim(), ml: $('#a3', cf).value.trim() } }, 'Added'); reload(); };
+  } else {
+    kind = 'couple_prompt'; rows = c.couple_prompts; line = p => `<b>${esc(p.q)}</b> · ${(p.o || []).map(o => `<span class="tag">${esc(o)}</span>`).join('')}`;
+    cf.innerHTML = `<label>Question</label><input id="a1" placeholder="Who is more likely to…"><div class="opts">${[0, 1, 2, 3].map(i => `<div><label>Option ${i + 1}</label><input id="o${i}"></div>`).join('')}</div><button class="cta" style="margin-top:12px" id="ad">Add question</button>`;
+    $('#ad', cf).onclick = async () => { const o = [0, 1, 2, 3].map(i => $('#o' + i, cf).value.trim()); if (o.some(x => !x)) return toast('4 options are needed');
+      await call('admin_save', { p_kind: 'couple_prompt', p: { q: $('#a1', cf).value.trim(), o } }, 'Added'); reload(); };
+  }
+  const draw = f => { $('#cl', m).innerHTML = rows.filter(r => !f || JSON.stringify(r).toLowerCase().includes(f)).slice(0, 300).map(r => `<div class="item"><div class="body">${line(r)}</div><button class="small danger" data-x="${r.id}">Delete</button></div>`).join('');
+    m.querySelectorAll('[data-x]').forEach(b => b.onclick = () => confirmDo('Delete it? (Words or songs already used in games stay.)', 'Delete', async () => { await call('admin_delete', { p_kind: kind, p_id: b.dataset.x }, 'Deleted'); reload(); })); };
+  $('#cs', m).oninput = e => draw(e.target.value.trim().toLowerCase()); draw('');
+};
+
+// ------------------------------------------------------------ users
+let uSearch = '';
+VIEWS.users = async m => {
+  m.innerHTML = `<h2>Users</h2><p class="sub">Newest first. Search by name or username.</p><input id="us" placeholder="Search" value="${esc(uSearch)}" aria-label="Search users"><div class="list" id="ul" style="margin-top:12px"></div>`;
+  const load = async () => {
+    const rows = await call('admin_users', { p_search: uSearch || null });
+    $('#ul', m).innerHTML = rows.map(u => `<div class="item"><span class="avatar" style="background:${u.banned ? '#888' : '#1d9bf0'}">${esc((u.name || '?')[0].toUpperCase())}</span><div class="body">
+      <div class="t">${esc(u.name)} <span class="muted">@${esc(u.username)}</span> ${u.admin ? '<span class="tag good">admin</span>' : ''}${u.banned ? '<span class="tag bad">banned</span>' : ''}${u.guest ? '<span class="tag">guest</span>' : ''}${u.reports ? `<span class="tag bad">${u.reports} reports</span>` : ''}</div>
+      <div class="m">${esc(u.email || '')} · ${u.played} games · ${u.xp} XP · joined ${day(u.created)}${u.last ? ' · last sign-in ' + fmt(u.last) : ''}</div></div>
+      <div class="row"><button class="small" data-rn="${u.id}">Rename</button>${u.banned ? `<button class="small" data-ub="${u.id}">Unban</button>` : `<button class="small danger" data-b="${u.id}">Ban</button>`}<button class="small danger" data-del="${u.id}">Delete</button></div></div>`).join('') || '<p class="muted">No one found.</p>';
+    const name = id => rows.find(u => u.id === id)?.name;
+    m.querySelectorAll('[data-rn]').forEach(b => b.onclick = () => dlg(`<h3 style="margin-top:0">Rename ${esc(name(b.dataset.rn))}</h3><input id="nn" value="${esc(name(b.dataset.rn))}" maxlength="24"><div class="row" style="justify-content:flex-end;margin-top:12px"><button data-close>Cancel</button><button class="cta" id="ns">Save</button></div>`,
+      d => $('#ns', d).onclick = async () => { await call('admin_user_action', { p_user: b.dataset.rn, p_action: 'rename', p_value: $('#nn', d).value }, 'Renamed'); d.close(); load(); }));
+    m.querySelectorAll('[data-b]').forEach(b => b.onclick = () => confirmDo(`Ban ${name(b.dataset.b)}? They won't be able to play until you unban them.`, 'Ban', async () => { await call('admin_user_action', { p_user: b.dataset.b, p_action: 'ban', p_value: '' }, 'Banned'); load(); }));
+    m.querySelectorAll('[data-ub]').forEach(b => b.onclick = async () => { await call('admin_user_action', { p_user: b.dataset.ub, p_action: 'unban', p_value: '' }, 'Unbanned'); load(); });
+    m.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmDo(`Delete ${name(b.dataset.del)} and everything they played? This can't be undone.`, 'Delete for good', async () => { await call('admin_user_action', { p_user: b.dataset.del, p_action: 'delete', p_value: '' }, 'Deleted'); load(); }));
+  };
+  let deb; $('#us', m).oninput = e => { clearTimeout(deb); deb = setTimeout(() => { uSearch = e.target.value.trim(); load(); }, 300); };
+  load();
+};
+
+// ------------------------------------------------------------ feedback and crashes
+VIEWS.feedback = async m => {
+  const [fb, inbox] = await Promise.all([call('admin_feedback'), call('admin_inbox')]);
+  const open = fb.filter(f => f.status === 'new');
+  m.innerHTML = `<h2>Feedback & crashes</h2><p class="sub">Messages from the app (shake the phone to send one with a screenshot) and crashes grouped by error.</p>
+   <h3>Feedback · ${open.length} new</h3><div class="list">${fb.map(f => `<div class="item" style="${f.status !== 'new' ? 'opacity:.6' : ''}">${avatar(f.by)}<div class="body"><div class="t">${esc(f.body)}</div>
+     <div class="m"><span class="tag">${esc(f.kind)}</span>${esc(f.by?.name)} · ${fmt(f.at)} · v${esc(f.version)} · ${esc(f.device)}</div></div>
+     <div class="row">${f.shot ? `<button class="small" data-s="${f.id}">Screenshot</button>` : ''}${f.status === 'new' ? `<button class="small" data-d="${f.id}">Done</button>` : '<span class="tag">done</span>'}</div></div>`).join('') || '<p class="muted">No feedback yet.</p>'}</div>
+   <h3>Crashes (last 30 days)</h3><div class="list">${inbox.crashes.map(c => `<div class="item"><div class="body"><div class="t">${esc(c.first)}</div><div class="m">${c.count} times · ${c.users} players · last ${fmt(c.last)} · v${esc(c.version)}</div>
+     <details><summary class="muted">Stack trace</summary><pre>${esc(c.stack)}</pre></details></div></div>`).join('') || '<p class="muted">No crashes. 🎉</p>'}</div>`;
+  m.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { await call('admin_close', { p_kind: 'feedback', p_id: +b.dataset.d }, 'Done'); VIEWS.feedback(m); });
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { const s = await call('admin_feedback_shot', { p_id: +b.dataset.s });
+    dlg(`<img class="shot" alt="Screenshot from the player" src="${s.startsWith('data:') ? s : 'data:image/jpeg;base64,' + s}"><div class="row" style="justify-content:flex-end;margin-top:10px"><button data-close>Close</button></div>`); });
+};
+
+// ------------------------------------------------------------ feature switches
+VIEWS.switches = async m => {
+  const c = (await call('admin_content')).config; const off = c.off?.value || [];
+  const notice = c.notice?.value; const ver = +(c.min_version?.value || 0), latest = +(c.latest_version?.value || 0);
+  m.innerHTML = `<h2>Feature switches</h2><p class="sub">Turn a game off for everyone instantly (the app hides it). Turn it back on any time.</p>
+   <div class="list">${GAMES.map(([k, n]) => `<label class="switch"><span>${n}</span><input type="checkbox" data-k="${k}" ${off.includes(k) ? '' : 'checked'} aria-label="${n} on"></label>`).join('')}</div>
+   <h3>App versions</h3><div class="card"><div class="opts"><div><label>Must update below version code</label><input id="mv" type="number" value="${ver}"></div><div><label>Suggest updating below version code</label><input id="lv" type="number" value="${latest}"></div></div>
+     <button class="cta" style="margin-top:12px" id="vs">Save versions</button><p class="muted">The Play Store build 2.4 is version code 100.</p></div>
+   <h3>Notice banner (old style)</h3><div class="card"><label>Text shown at the top of the app (blank hides it)</label><input id="nt" value="${esc(notice?.en || '')}"><button style="margin-top:12px" id="ns">Save notice</button>
+     <p class="muted">For news with a push notification, use Announcements.</p></div>`;
+  m.querySelectorAll('[data-k]').forEach(i => i.onchange = async () => {
+    const now = [...m.querySelectorAll('[data-k]')].filter(x => !x.checked).map(x => x.dataset.k);
+    await call('admin_save', { p_kind: 'config', p: { key: 'off', value: now } }, i.checked ? 'Turned on' : 'Turned off');
+  });
+  $('#vs', m).onclick = async () => { await call('admin_save', { p_kind: 'config', p: { key: 'min_version', value: +$('#mv', m).value } }); await call('admin_save', { p_kind: 'config', p: { key: 'latest_version', value: +$('#lv', m).value } }, 'Saved'); };
+  $('#ns', m).onclick = async () => { const t = $('#nt', m).value.trim(); await call('admin_save', { p_kind: 'config', p: { key: 'notice', value: t ? { en: t } : null } }, 'Saved'); };
+};
+
+// ------------------------------------------------------------ announcements
+VIEWS.announce = async m => {
+  const sc = await call('admin_schedule');
+  m.innerHTML = `<h2>Announcements</h2><p class="sub">A banner on everyone's Home screen (they can close it), and optionally a push notification.</p>
+   <div class="card"><label for="at">Title</label><input id="at" maxlength="80" placeholder="Winter Fest is here! ❄️"><label for="ab">Text (optional)</label><textarea id="ab" maxlength="300"></textarea>
+     <div class="opts"><div><label for="al">Who</label><select id="al">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div><div><label for="ad">Show for (days)</label><input id="ad" type="number" min="1" value="7"></div></div>
+     <label class="switch" style="margin-top:12px"><span>Also send a push notification</span><input type="checkbox" id="ap"></label>
+     <div class="row" style="margin-top:12px"><button class="cta" id="as">Publish</button></div></div>
+   <h3>Recent</h3><div class="list">${sc.announcements.map(a => `<div class="item"><div class="body"><div class="t">${esc(a.title)}</div><div class="m">${esc(a.body || '')}</div><div class="m">${LANGS[a.lang || '']} · ${day(a.starts)} → ${day(a.ends)} ${new Date(a.ends) > Date.now() ? '<span class="tag good">showing</span>' : '<span class="tag">ended</span>'}</div></div>
+     <button class="small danger" data-x="${a.id}">Delete</button></div>`).join('') || '<p class="muted">None yet.</p>'}</div>`;
+  $('#as', m).onclick = () => { const title = $('#at', m).value.trim(); if (!title) return toast('Add a title'); const push = $('#ap', m).checked;
+    confirmDo(push ? `Publish and send a push to ${LANGS[$('#al', m).value].toLowerCase()}?` : 'Publish this banner?', 'Publish', async () => {
+      const ends = new Date(Date.now() + (+$('#ad', m).value || 7) * 864e5).toISOString();
+      await call('admin_save', { p_kind: 'announcement', p: { title, body: $('#ab', m).value.trim(), lang: $('#al', m).value, ends, push } }, 'Published'); VIEWS.announce(m); }); };
+  m.querySelectorAll('[data-x]').forEach(b => b.onclick = () => confirmDo('Delete this announcement?', 'Delete', async () => { await call('admin_delete', { p_kind: 'announcement', p_id: b.dataset.x }, 'Deleted'); VIEWS.announce(m); }));
+};
+
+addEventListener('hashchange', () => { const p = location.hash.replace('#', ''); if (p && p !== page && VIEWS[p]) { page = p; render(); } });
+render();
+</script>
+</body>
+</html>

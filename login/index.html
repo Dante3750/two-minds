@@ -35,6 +35,12 @@
   // Supabase sends the sign-in tokens after "#". Hand them to the Android app.
   var raw = location.hash.replace(/^#/, '') || location.search.replace(/^\?/, '');
   var params = new URLSearchParams(raw);
+  // the admin portal (same site) signs in with Google through this page: send the tokens back to it
+  var back = null; try { back = localStorage.getItem('tm_admin_return'); } catch (e) { }
+  if (back && params.get('access_token') && params.get('type') !== 'recovery') {
+    localStorage.removeItem('tm_admin_return'); location.replace(back + '#' + raw);
+    throw new Error('signed in to the admin portal');     // stop here: don't open the app
+  }
   var msg = document.getElementById('msg'), btn = document.getElementById('open'), hint = document.getElementById('hint');
   if (params.get('error_description')) {
     msg.textContent = 'That link has expired or was already used. In the app, tap "Send a new link".';
