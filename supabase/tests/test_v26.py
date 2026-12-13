@@ -97,5 +97,13 @@ u = rpc(ADM, 'admin_users', 'bea_v26'); check('admin: find a user', len(u) == 1 
 rpc(ADM, 'admin_user_action', B, 'rename', 'Bea R'); check('admin: rename', db.execute("select name from profiles where id = %s", (B,)).fetchone()[0] == 'Bea R')
 check('admin: not on yourself', err(ADM, 'admin_user_action', ADM, 'ban', '') is not None)
 
+# ---- frames
+check('frames: locked league frame refused', 'unlocked' in (err(A, 'update_profile', None, None, 'l5') or ''))
+db.execute("update profiles set league_best = 5 where id = %s", (A,))
+rpc(A, 'update_profile', None, None, 'l5'); check('frames: earned league frame', db.execute("select frame from profiles where id = %s", (A,)).fetchone()[0] == 'l5')
+check('frames: badge frame needs the badge', err(A, 'update_profile', None, None, 'b:legend') is not None)
+fr = rpc(A, 'my_frames'); check('frames: my_frames', fr['league_best'] == 5 and fr['season_best'] >= 2, fr)
+check('recent friends: empty list ok', rpc(A, 'recent_friends') == [])
+
 print('FAILED:', ', '.join(fails) if fails else 'none')
 raise SystemExit(1 if fails else 0)

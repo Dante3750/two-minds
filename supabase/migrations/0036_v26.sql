@@ -70,6 +70,47 @@ begin
   return new;
 end $$;
 
+
+-- ============================================================ which frames you've earned (the old check only knew the season tiers)
+-- league frames l0..l6 (best league ever), season tiers (best tier ever), heart (squad badge), flame (30-day best streak),
+-- event frames (the event's badge), and b:<badge> for any badge you own
+create function game.frame_ok(u uuid, f text) returns boolean language sql stable security definer set search_path = public as $$
+  select f is null or exists (select 1 from profiles p where p.id = u and (
+       (f ~ '^l[0-6]$' and substr(f, 2)::int <= p.league_best)
+    or (f in ('bronze', 'silver', 'gold', 'plat', 'diamond') and array_position(array['bronze', 'silver', 'gold', 'plat', 'diamond'], f) - 1 <= greatest(p.season_best, game.tier_index(p.season_pts)))
+    or (f = 'heart' and 'squad' = any(p.badges))
+    or (f = 'flame' and greatest(p.goal_best, p.streak_best) >= 30)
+    or (f like 'b:%' and substr(f, 3) = any(p.badges))
+    or exists (select 1 from events e where e.frame = f and e.badge = any(p.badges))))
+$$;
+alter table public.profiles drop constraint if exists profiles_frame_check;
+create function game.check_frame() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.frame is distinct from old.frame and not game.frame_ok(new.id, new.frame) then
+    raise exception 'you have not unlocked that frame yet' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+create trigger check_frame before update of frame on public.profiles for each row execute function game.check_frame();
+
+create function public.my_frames() returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('league_best', p.league_best, 'season_best', greatest(p.season_best, game.tier_index(p.season_pts)),
+    'streak_best', greatest(p.goal_best, p.streak_best), 'badges', to_jsonb(p.badges),
+    'events', coalesce((select jsonb_agg(jsonb_build_object('frame', e.frame, 'badge', e.badge, 'name', e.name, 'goal', e.goal)) from events e where e.frame is not null), '[]'))
+  from profiles p where p.id = auth.uid()
+$$;
+
+-- friends you played most recently (any game), newest first
+create function public.recent_friends() returns jsonb language sql stable security definer set search_path = public as $$
+  with f as (select case when user_a = auth.uid() then user_b else user_a end id from friendships where status = 'accepted' and auth.uid() in (user_a, user_b)),
+  t as (
+    select o.user_id id, max(m.created_at) at from match_players me join match_players o on o.match_id = me.match_id and o.user_id <> me.user_id
+      join matches m on m.id = me.match_id where me.user_id = auth.uid() and o.user_id in (select id from f) group by o.user_id
+    union all select case when drawer = auth.uid() then guesser else drawer end, max(created_at) from draw_turns where auth.uid() in (drawer, guesser) group by 1
+    union all select case when from_id = auth.uid() then to_id else from_id end, max(created_at) from hum_turns where auth.uid() in (from_id, to_id) group by 1)
+  select coalesce(jsonb_agg(id order by at desc), '[]') from (select id, max(at) at from t where id in (select id from f) group by id order by 2 desc limit 5) x
+$$;
+
 -- ============================================================ the end-of-season card
 create table public.season_results (
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -406,11 +447,11 @@ end $$;
 insert into public.tournaments (name, topic, starts, ends, color)
 select 'Bollywood Weekend Cup', 'bollywood', '2026-12-18 18:00+05:30', '2026-12-20 23:59+05:30', '#f59e0b' where exists (select 1 from public.topics where id = 'bollywood');
 
-revoke execute on function public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
+revoke execute on function public.my_frames(), public.recent_friends(), public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
   public.tournament(), public.announcements_now(), public.admin_stats(), public.admin_topics(), public.admin_save_topic(jsonb), public.admin_questions(text, text, text, int),
   public.admin_save_question(jsonb), public.admin_import_questions(text, jsonb), public.admin_schedule(), public.admin_save(text, jsonb), public.admin_delete(text, text),
   public.admin_content(), public.admin_users(text), public.admin_user_action(uuid, text, text), public.admin_feedback_shot(bigint) from public, anon;
-grant execute on function public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
+grant execute on function public.my_frames(), public.recent_friends(), public.buy_freeze(), public.my_season_result(), public.season_result_seen(text), public.daily_question(), public.answer_daily_question(text),
   public.tournament(), public.announcements_now(), public.admin_stats(), public.admin_topics(), public.admin_save_topic(jsonb), public.admin_questions(text, text, text, int),
   public.admin_save_question(jsonb), public.admin_import_questions(text, jsonb), public.admin_schedule(), public.admin_save(text, jsonb), public.admin_delete(text, text),
   public.admin_content(), public.admin_users(text), public.admin_user_action(uuid, text, text), public.admin_feedback_shot(bigint) to authenticated;
