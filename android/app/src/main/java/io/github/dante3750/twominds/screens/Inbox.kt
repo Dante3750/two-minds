@@ -79,13 +79,14 @@ fun inboxItems(s: AppState): List<InboxItem> {
         out += InboxItem("note:${n.id}", n.from, "heart", tr("Note from {0}").replace("{0}", n.from.name), n.body, "Open", { s.go(Route.Couple) },
             "Delete", "Note deleted", { s.game.deleteNote(n.id) })
     }
-    if (ib?.partnerWaiting == true) out += InboxItem("partner", null, "heart", tr("Your turn ❤️"), tr("Your partner answered today's 3 questions about you two"), "Open", { s.go(Route.Couple) })
+    if (ib?.partnerWaiting == true) out += InboxItem("partner:${java.time.LocalDate.now()}", null, "heart", tr("Your turn ❤️"), tr("Your partner answered today's 3 questions about you two"), "Open", { s.go(Route.Couple) },
+        "Dismiss", "Dismissed", {})
     ib?.results?.forEach { r ->
         out += InboxItem("res:${r.match}:${r.player.id}", r.player, "trophy", tr("{0} played your challenge").replace("{0}", r.player.name),
             "${tr(s.topic(r.topic).name)} · ${tr("you {0}–{1}").replace("{0}", "${r.myScore}").replace("{1}", "${r.score}")}", "See", { s.go(Route.Results(r.match)) },
             "Dismiss", "Dismissed", {})
     }
-    return out.filter { it.key !in s.inboxHidden }
+    return out.filter { it.key !in s.inboxHidden && it.key !in s.inboxGone }
 }
 
 @Composable
@@ -114,8 +115,9 @@ fun InboxRow(it: InboxItem) {
 
 /** hide it now; send the "no" once the Undo bar is gone */
 private fun say(s: AppState, it: InboxItem) {
-    s.inboxHidden.add(it.key)
-    s.withUndo(tr(it.noDone), onUndo = { s.inboxHidden.remove(it.key) }) {
+    // gone for good on this phone straight away (so it can't pop back if the app closes or the server is slow), Undo brings it back
+    s.inboxHidden.add(it.key); s.inboxGone(it.key, true)
+    s.withUndo(tr(it.noDone), onUndo = { s.inboxHidden.remove(it.key); s.inboxGone(it.key, false) }) {
         it.no?.invoke(); s.refreshInbox(); s.inboxHidden.remove(it.key)
     }
 }

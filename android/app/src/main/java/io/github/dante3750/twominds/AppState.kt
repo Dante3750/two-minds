@@ -104,6 +104,12 @@ class AppState(ctx: Context) {
     var roomInvites by mutableStateOf<List<io.github.dante3750.twominds.data.RoomInvite>>(emptyList())
     /** inbox items removed with Undo still pending, kept off screen meanwhile */
     val inboxHidden = mutableStateListOf<String>()
+    /** inbox items you said no to (or dismissed): kept off the list for good, even if the server still lists them for a while */
+    val inboxGone = mutableStateListOf<String>().apply { addAll(app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).getStringSet("inbox_gone", emptySet()).orEmpty()) }
+    fun inboxGone(key: String, gone: Boolean) {
+        if (gone) { if (key !in inboxGone) inboxGone.add(key) } else inboxGone.remove(key)
+        app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().putStringSet("inbox_gone", inboxGone.takeLast(300).toSet()).apply()
+    }
     private val seenRooms = mutableSetOf<String>()
     /** server-side switches: minimum version, notice banner, features turned off */
     var config by mutableStateOf(AppConfig())
