@@ -91,7 +91,7 @@ const fmt = d => d ? new Date(d).toLocaleString(undefined, { day: 'numeric', mon
 const day = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 const local = d => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
 const GAMES = [['quick', 'Quick match'], ['daily', 'Daily Duel'], ['live', 'Live matches'], ['replay', 'Replays (play a recorded game)'], ['draw', 'Draw & Guess'], ['hum', 'Hum & Guess'],
-  ['words', 'Word Chain & Story'], ['mind', 'Mind Match'], ['couple', 'Couple corner'], ['suggest', 'Suggest a question'], ['google', 'Google sign-in'], ['guest', 'Guest play']];
+  ['words', 'Word Chain & Story'], ['mind', 'Mind Match'], ['maths', 'Speed Maths'], ['couple', 'Couple corner'], ['suggest', 'Suggest a question'], ['google', 'Google sign-in'], ['guest', 'Guest play']];
 const LANGS = { '': 'Everyone', en: 'English', hi: 'Hindi', ml: 'Malayalam' };
 
 // ------------------------------------------------------------ sign-in (Google goes through the login page, which sends the tokens back here)
