@@ -116,7 +116,22 @@ async function rpc(fn, args = {}) {
   return j;
 }
 const call = async (fn, args, ok) => { try { const r = await rpc(fn, args); if (ok) toast(ok); return r; } catch (e) { toast(e.message); throw e; } };
-function google() { localStorage.setItem('tm_admin_return', location.href.split('#')[0]); location.href = SB + '/auth/v1/authorize?provider=google'; }
+// Google: the same "Sign in with Google" the app uses (an ID token checked by Supabase), so no redirect is needed
+const GOOGLE_CLIENT = '405986175756-pn9ao2thrt3sh57dgpthlbgsmsflblfv.apps.googleusercontent.com';
+async function googleButton(el) {
+  const raw = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const hashed = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const go = () => {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT, nonce: hashed, callback: async res => {
+      const r = await fetch(SB + '/auth/v1/token?grant_type=id_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'google', id_token: res.credential, nonce: raw }) });
+      const j = await r.json(); if (!r.ok) return toast(j.msg || j.error_description || 'Google sign-in failed');
+      save({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 }); render();
+    } });
+    google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', width: 300, text: 'signin_with' });
+  };
+  if (window.google?.accounts?.id) return go();
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = go; document.head.appendChild(sc);
+}
 async function sendCode(email) {
   const r = await fetch(SB + '/auth/v1/otp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: false }) });
   if (!r.ok) throw new Error('Could not send a code to that email');
@@ -131,12 +146,12 @@ function loginView(msg) {
   $('#root').innerHTML = `<div class="center"><div class="login card">
     <h2>Two Minds admin</h2><p class="muted">Only admin accounts can use this page.</p>
     ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
-    <button class="cta" style="width:100%" id="g">Sign in with Google</button>
+    <div id="g" style="display:flex;justify-content:center;min-height:44px"></div>
     <p class="muted" style="margin:18px 0 6px">or get a code by email</p>
     <form id="ef"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
       <div id="cw" hidden><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code"></div>
       <button style="width:100%;margin-top:12px" id="eb">Send code</button></form></div></div>`;
-  $('#g').onclick = google;
+  googleButton($('#g'));
   let sent = false;
   $('#ef').onsubmit = async e => {
     e.preventDefault(); const em = $('#em').value.trim();
