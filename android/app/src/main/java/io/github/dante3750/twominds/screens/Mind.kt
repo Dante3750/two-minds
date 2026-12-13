@@ -26,6 +26,7 @@ fun MindHomeScreen() {
     LaunchedEffect(Unit) { list = try { s.game.mindList() } catch (e: Exception) { emptyList() } }
     Page(onRefresh = { list = s.game.mindList() }) {
         TopBar("Mind Match", "Answer 5 prompts in secret. Score when you think alike.")
+        GameRules("mind")
         Btn("Start with a friend", Modifier.fillMaxWidth(), kind = "cta", icon = "users") {
             s.sheet = { FriendPicker("Play with…") { f -> s.sheet = null; s.launch { val g = s.game.mindStart(f.id); s.go(Route.MindGame(g.id)) } } }
         }

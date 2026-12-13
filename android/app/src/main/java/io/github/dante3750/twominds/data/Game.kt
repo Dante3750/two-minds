@@ -291,6 +291,12 @@ class Game(val api: Api) {
     suspend fun myDay(): JSONObject? = api.rpc("my_day") as? JSONObject
     suspend fun myWrapped(): JSONObject? = api.rpc("my_wrapped") as? JSONObject
     suspend fun currentEvent(): JSONObject? = api.rpc("current_event") as? JSONObject
+    // Speed Maths
+    suspend fun mathStart(friend: String?): JSONObject = api.rpc("math_start", args("p_friend" to friend)) as JSONObject
+    suspend fun mathPlay(id: String): JSONObject = api.rpc("math_play", args("p_id" to id)) as JSONObject
+    suspend fun mathFinish(id: String, answers: List<Int?>): JSONObject = api.rpc("math_finish", args("p_id" to id, "p_answers" to JSONArray(answers.map { it ?: JSONObject.NULL }))) as JSONObject
+    suspend fun mathList(): JSONObject? = api.rpc("math_list") as? JSONObject
+    suspend fun mathRemove(id: String) { api.rpc("math_remove", args("p_id" to id)) }
     // 2.6
     suspend fun buyFreeze(): JSONObject? = api.rpc("buy_freeze") as? JSONObject
     suspend fun myFrames(): JSONObject? = api.rpc("my_frames") as? JSONObject
@@ -336,7 +342,7 @@ class Game(val api: Api) {
     suspend fun humUnsend(id: Long) { api.rpc("hum_unsend", args("p_turn" to id)) }
 
     // hum & guess
-    suspend fun humOffer(): List<HumSong> = (api.rpc("hum_offer") as? JSONArray).list { HumSong(it.getInt("id"), it.optString("title"), it.optString("film"), it.optInt("level")) }
+    suspend fun humOffer(lang: String? = null): List<HumSong> = (api.rpc("hum_offer", args("p_lang" to lang)) as? JSONArray).list { HumSong(it.getInt("id"), it.optString("title"), it.optString("film"), it.optInt("level")) }
     suspend fun humSend(friend: String, song: Int, audio: String, ms: Int) { api.rpc("hum_send", args("p_friend" to friend, "p_song" to song, "p_audio" to audio, "p_ms" to ms)) }
     suspend fun humList(): HumList {
         val o = api.rpc("hum_list") as? JSONObject ?: return HumList(emptyList(), emptyList(), emptyList())

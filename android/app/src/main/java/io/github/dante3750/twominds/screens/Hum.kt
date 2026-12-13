@@ -77,6 +77,7 @@ fun HumHomeScreen() {
     LaunchedEffect(Unit) { while (isActive) { data = try { s.game.humList() } catch (e: Exception) { data ?: HumList(emptyList(), emptyList(), emptyList()) }; delay(8000) } }
     Page(onRefresh = { data = s.game.humList() }) {
         TopBar("Hum & Guess", "Hum a song, they name it")
+        GameRules("hum")
         val d = data ?: run { Skeleton(); return@Page }
         d.waiting.filter { "hum:${it.id}" !in s.inboxHidden }.forEach { w ->
             CardBox(pad = 12.dp, border = p.gold) {
@@ -135,7 +136,10 @@ fun HumRecordScreen(friend: Card) {
     var songs by remember { mutableStateOf<List<HumSong>?>(null) }
     var song by remember { mutableStateOf<HumSong?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) { songs = try { s.game.humOffer() } catch (e: Exception) { s.toast(s.errorText(e)); emptyList() } }
+    // songs in any of the three languages, whatever language the app is in
+    val sp = remember { s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var lang by remember { mutableStateOf(sp.getString("hum_lang", null) ?: Lang.lang.let { if (it in listOf("hi", "ml")) it else "hi" }) }
+    LaunchedEffect(reload, lang) { songs = null; songs = try { s.game.humOffer(lang) } catch (e: Exception) { s.toast(s.errorText(e)); emptyList() } }
     val rec = remember { HumRecorder(ctx) }; val player = remember { Player() }
     DisposableEffect(Unit) { onDispose { rec.release(); player.stop() } }
     var recording by remember { mutableStateOf(false) }
@@ -155,9 +159,12 @@ fun HumRecordScreen(friend: Card) {
     }
 
     Page {
-        TopBar("Hum for ${friend.name}", if (song == null) "Pick a song" else "No words, just the tune")
+        TopBar(tr("Hum for {0}").replace("{0}", friend.name), if (song == null) "Pick a song" else "No words, just the tune")
         val sg = song
         if (sg == null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("hi" to "Hindi", "ml" to "Malayalam", "en" to "English").forEach { (c, n) -> Chip(n, active = lang == c) { lang = c; sp.edit().putString("hum_lang", c).apply() } }
+            }
             val list = songs ?: run { Skeleton(); return@Page }
             list.forEach { o ->
                 CardBox(pad = 14.dp) {

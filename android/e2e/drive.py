@@ -308,6 +308,7 @@ try:
         check('hum: Rohan sees she named it', rpc(tb, 'hum_list')['sent'][0]['state'] == 'right')
         adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO')
         tap('Hum one back for Rohan'); time.sleep(2); shot('71_hum_pick')
+        tap('Malayalam', 5); time.sleep(2); check('hum: Malayalam songs on offer', wait('Easy', 8) is not None); shot('71b_hum_malayalam')
         n = wait('Easy', 8)
         if n is not None: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(1.5)
         tap('Record', 8); time.sleep(3.5); tap('Stop', 5); time.sleep(1.5); shot('72_hum_recorded')
@@ -348,6 +349,20 @@ try:
         check('mind: 3 of 5 matched', wait('3/5', 8) is not None); shot('76_mind_result')
     except Exception as e:
         check(f'mind: flow ({e})', False); shot('zz_mind_error')
+    # Speed Maths: a solo run (skip through a few sums, then let the minute run out)
+    try:
+        for _ in range(4):
+            if find('Profile') is not None: break
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+        tap('Play'); time.sleep(1.5); tap_clear('Speed Maths'); time.sleep(2); shot('77_maths_home')
+        tap('How to play & what counts'); time.sleep(1); shot('77b_maths_rules')
+        tap_clear('Play solo'); time.sleep(5)
+        check('maths: a sum is on screen', wait('=', 8, exact=False) is not None); shot('78_maths_run')
+        for _ in range(3): tap('Skip', 3); time.sleep(0.3)
+        check('maths: result after a minute', wait('right answers', 75) is not None); shot('79_maths_result')
+        tap('Done', 5); time.sleep(1)
+    except Exception as e:
+        check(f'maths: flow ({e})', False); shot('zz_maths_error')
     for _ in range(4):
         if find('Profile') is not None: break
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)

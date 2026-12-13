@@ -36,6 +36,7 @@ sealed class Route {
     data object Mind : Route()
     data object Privacy : Route()
     data object FriendRequests : Route(); data object Streak : Route()
+    data object Maths : Route(); data class MathsRun(val run: org.json.JSONObject) : Route()
     data class MindGame(val id: String) : Route()
     data class HumRecord(val friend: io.github.dante3750.twominds.data.Card) : Route()
     data class HumGuess(val id: Long) : Route()
@@ -99,6 +100,7 @@ class AppState(ctx: Context) {
     var playInvites by mutableStateOf<List<io.github.dante3750.twominds.data.PlayInvite>>(emptyList())
     private val seenPlays = mutableSetOf<String>()
     var mindWaiting by mutableStateOf<List<io.github.dante3750.twominds.data.MindGame>>(emptyList())
+    var mathWaiting by mutableStateOf<List<org.json.JSONObject>>(emptyList())
     var humWaiting by mutableStateOf<List<io.github.dante3750.twominds.data.HumWaiting>>(emptyList())
     var drawTurns by mutableStateOf<List<io.github.dante3750.twominds.data.DrawCard>>(emptyList())
     var roomInvites by mutableStateOf<List<io.github.dante3750.twominds.data.RoomInvite>>(emptyList())
@@ -203,6 +205,9 @@ class AppState(ctx: Context) {
                 pi.firstOrNull { it.id !in seenPlays }?.let { seenPlays.add(it.id); playInvite = it }
             } catch (_: Exception) { }
             if (on("mind")) try { mindWaiting = game.mindList().filter { it.state == "open" && !it.answered } } catch (_: Exception) { }
+            if (on("maths")) try {
+                mathWaiting = game.mathList()?.optJSONArray("games")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().filter { it.optBoolean("my_turn") }
+            } catch (_: Exception) { }
         } catch (_: Exception) { }
     }
 

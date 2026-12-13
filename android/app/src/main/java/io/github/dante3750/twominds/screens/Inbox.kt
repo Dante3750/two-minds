@@ -71,6 +71,13 @@ fun inboxItems(s: AppState): List<InboxItem> {
         out += InboxItem("mind:${g.id}", g.friend, "users", tr("Mind Match with {0}").replace("{0}", g.friend.name), tr("Your turn to answer"), "Answer", { s.go(Route.MindGame(g.id)) },
             "Decline", "Mind Match declined", { s.game.mindRemove(g.id) })
     }
+    s.mathWaiting.forEach { g ->
+        val f = card(g.getJSONObject("friend"))
+        out += InboxItem("math:${g.optString("id")}", f, "timer", tr("{0} challenged you to Speed Maths").replace("{0}", f.name),
+            tr("{0} to beat").replace("{0}", if (g.isNull("theirs")) "?" else "${g.optInt("theirs")}"), "Play",
+            { s.launch { try { s.go(Route.MathsRun(s.game.mathPlay(g.optString("id")))) } catch (e: Exception) { s.toast(s.errorText(e)) } } },
+            "Decline", "Duel declined", { s.game.mathRemove(g.optString("id")) })
+    }
     s.humWaiting.forEach { h ->
         out += InboxItem("hum:${h.id}", h.from, "music", tr("{0} hummed a song").replace("{0}", h.from.name), tr("Hum & Guess"), "Listen", { s.go(Route.HumGuess(h.id)) },
             "Skip", "Hum skipped", { s.game.humSkip(h.id) })

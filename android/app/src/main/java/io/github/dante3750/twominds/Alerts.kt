@@ -97,7 +97,7 @@ object Alerts {
         for (m in ib.challenges) {
             if ("c:" + m.id in old || !wants(ctx, "challenges")) continue
             val host = m.players.firstOrNull { it.card.id != myId }?.card?.name ?: "A friend"
-            post(ctx, ("c" + m.id).hashCode(), "$host challenged you", "${topicName(m.topic)}: can you beat their score?", challengeUrl(m.id)); n++
+            post(ctx, ("c" + m.id).hashCode(), tr("{0} challenged you").replace("{0}", host), "${topicName(m.topic)}: can you beat their score?", challengeUrl(m.id)); n++
         }
         for (r in ib.results) {
             if ("r:" + r.match in old || !wants(ctx, "results")) continue
@@ -113,8 +113,8 @@ object Alerts {
         }
         if (wants(ctx, "friends")) {
             val (asked, accepted) = friendNews(ctx, ib)
-            for (c in asked) { post(ctx, ("q" + c.id).hashCode(), "${c.name} sent you a friend request", "Tap to accept and play", FRIENDS_LINK); n++ }
-            for (c in accepted) { post(ctx, ("a" + c.id).hashCode(), "${c.name} accepted your friend request 🎉", "Challenge them now", FRIENDS_LINK); n++ }
+            for (c in asked) { post(ctx, ("q" + c.id).hashCode(), tr("{0} sent you a friend request").replace("{0}", c.name), "Tap to accept and play", FRIENDS_LINK); n++ }
+            for (c in accepted) { post(ctx, ("a" + c.id).hashCode(), tr("{0} accepted your friend request 🎉").replace("{0}", c.name), "Challenge them now", FRIENDS_LINK); n++ }
             if (ib.requestFrom.isEmpty() && ib.requests > p.getInt("requests", 0)) {      // older server: no names
                 post(ctx, 7, "New friend request", "Someone wants to play with you on Two Minds", FRIENDS_LINK); n++
             }
@@ -134,33 +134,38 @@ object Alerts {
         Lang.init(ctx)
         val kind = d["kind"] ?: return
         val key = d["key"]
-        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done" -> "challenges"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done", "math", "math_done" -> "challenges"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
         val p = seen(ctx)
         if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
         if (foreground) { onPushInApp?.invoke(); return }
         if (!enabled(ctx) || !wants(ctx, type) || quietNow(ctx)) return                  // quiet hours: the 15-minute check shows it after 8am
         val name = d["name"] ?: "A friend"; val topic = topicName(d["topic"] ?: "")
         when (kind) {
-            "friend_request" -> post(ctx, ("q" + key).hashCode(), "$name sent you a friend request", "Tap to accept and play", FRIENDS_LINK)
-            "friend_accepted" -> post(ctx, ("a" + key).hashCode(), "$name accepted your friend request 🎉", "Challenge them now", FRIENDS_LINK)
-            "live_invite" -> post(ctx, ("l" + key).hashCode(), if (d["rematch"] == "1") "$name wants a rematch! ⚔️" else "$name wants to play live now ⚡", "Open Two Minds to join", null)
-            "challenge" -> post(ctx, ("c" + key).hashCode(), if (d["rematch"] == "1") "$name wants a rematch! ⚔️" else "$name challenged you", "$topic: can you beat their score?", d["match"]?.let { challengeUrl(it) })
+            "friend_request" -> post(ctx, ("q" + key).hashCode(), tr("{0} sent you a friend request").replace("{0}", name), "Tap to accept and play", FRIENDS_LINK)
+            "friend_accepted" -> post(ctx, ("a" + key).hashCode(), tr("{0} accepted your friend request 🎉").replace("{0}", name), "Challenge them now", FRIENDS_LINK)
+            "live_invite" -> post(ctx, ("l" + key).hashCode(), if (d["rematch"] == "1") tr("{0} wants a rematch! ⚔️").replace("{0}", name) else tr("{0} wants to play live now ⚡").replace("{0}", name), "Open Two Minds to join", null)
+            "challenge" -> post(ctx, ("c" + key).hashCode(), if (d["rematch"] == "1") tr("{0} wants a rematch! ⚔️").replace("{0}", name) else tr("{0} challenged you").replace("{0}", name), "$topic: can you beat their score?", d["match"]?.let { challengeUrl(it) })
             "result" -> {
                 val sc = d["score"]?.toIntOrNull() ?: 0; val mine = d["my"]?.toIntOrNull() ?: 0
                 val verdict = when { sc > mine -> "beat you"; sc < mine -> "lost to you"; else -> "tied with you" }
                 post(ctx, ("r" + key).hashCode(), "$name $verdict", "$topic: $sc vs your $mine", null)
             }
             "note" -> post(ctx, ("n" + key).hashCode(), "💌 $name", d["body"] ?: "", COUPLE_LINK)
-            "draw_live" -> post(ctx, ("r" + key).hashCode(), "$name wants to draw live with you ✏️", "Open Two Minds to join", DRAW_LINK)
+            "draw_live" -> post(ctx, ("r" + key).hashCode(), tr("{0} wants to draw live with you ✏️").replace("{0}", name), "Open Two Minds to join", DRAW_LINK)
             "fixed" -> post(ctx, ("f" + key).hashCode(), "Thanks for reporting ✅", "A question you reported has been taken out of the game", null)
-            "drawing" -> post(ctx, ("d" + key).hashCode(), "$name drew something for you ✏️", "Can you guess it?", DRAW_LINK)
-            "guessed" -> post(ctx, ("g" + key).hashCode(), "$name guessed your drawing!", "Now they draw one for you", DRAW_LINK)
-            "hum" -> post(ctx, ("h" + key).hashCode(), "$name hummed a song for you 🎵", "Can you name it?", null)
-            "hum_result" -> post(ctx, ("hr" + key).hashCode(), if (d["right"] == "true") "$name named your song! 🎵" else "$name couldn't name your song", "Hum another one", null)
-            "play_chain" -> post(ctx, ("pc" + key).hashCode(), "$name wants to play Word Chain 🔗", "Open Two Minds to join", null)
-            "play_story" -> post(ctx, ("ps" + key).hashCode(), "$name wants to write a story with you 📖", "Open Two Minds to join", null)
-            "mind" -> post(ctx, ("m" + key).hashCode(), "$name answered Mind Match 🧠", "Your turn: did you think alike?", null)
+            "drawing" -> post(ctx, ("d" + key).hashCode(), tr("{0} drew something for you ✏️").replace("{0}", name), "Can you guess it?", DRAW_LINK)
+            "guessed" -> post(ctx, ("g" + key).hashCode(), tr("{0} guessed your drawing!").replace("{0}", name), "Now they draw one for you", DRAW_LINK)
+            "hum" -> post(ctx, ("h" + key).hashCode(), tr("{0} hummed a song for you 🎵").replace("{0}", name), "Can you name it?", null)
+            "hum_result" -> post(ctx, ("hr" + key).hashCode(), if (d["right"] == "true") tr("{0} named your song! 🎵").replace("{0}", name) else tr("{0} couldn't name your song").replace("{0}", name), "Hum another one", null)
+            "play_chain" -> post(ctx, ("pc" + key).hashCode(), tr("{0} wants to play Word Chain 🔗").replace("{0}", name), "Open Two Minds to join", null)
+            "play_story" -> post(ctx, ("ps" + key).hashCode(), tr("{0} wants to write a story with you 📖").replace("{0}", name), "Open Two Minds to join", null)
+            "mind" -> post(ctx, ("m" + key).hashCode(), tr("{0} answered Mind Match 🧠").replace("{0}", name), "Your turn: did you think alike?", null)
             "mind_done" -> post(ctx, ("md" + key).hashCode(), "Mind Match with $name: ${d["matched"] ?: "0"}/5", "See what you both said", null)
+            "math" -> post(ctx, ("mt" + key).hashCode(), tr("{0} challenged you to Speed Maths ➗").replace("{0}", name), tr("{0} to beat. 60 seconds, same sums.").replace("{0}", d["score"] ?: "?"), null)
+            "math_done" -> {
+                val sc = d["score"]?.toIntOrNull() ?: 0; val mine = d["my"]?.toIntOrNull() ?: 0
+                post(ctx, ("md2" + key).hashCode(), if (sc > mine) tr("{0} beat you at Speed Maths").replace("{0}", name) else if (sc < mine) tr("You beat {0} at Speed Maths! 🎉").replace("{0}", name) else tr("Speed Maths tie with {0}").replace("{0}", name), "$sc – $mine", null)
+            }
             "announce" -> post(ctx, ("an" + key).hashCode(), d["title"] ?: "Two Minds", d["body"] ?: "", null)
             "freeze_used" -> post(ctx, ("fz" + key).hashCode(), tr("❄️ A streak freeze saved your streak"), tr("You missed a day, so a freeze was used. Play 2 games today to keep going."), null)
             "partner_answered" -> post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK)

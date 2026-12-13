@@ -89,6 +89,7 @@ fun DrawHomeScreen() {
     LaunchedEffect(Unit) { while (isActive) { invites = try { s.game.roomInvites() } catch (_: Exception) { invites }; delay(4000) } }
     Page(onRefresh = { games = s.game.drawList(); invites = s.game.roomInvites() }) {
         TopBar("Draw & Guess", "Draw it, they guess it, each in your own language")
+        GameRules("draw")
         invites.filter { "room:${it.id}" !in s.inboxHidden }.forEach { inv ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

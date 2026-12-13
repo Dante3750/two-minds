@@ -51,6 +51,7 @@ fun TopicsScreen() {
             if (s.on("words")) add(GameT("link", CHAIN_COLOR, "Word Chain", "Last letter, live", s.playInvites.count { it.kind == "chain" }) { s.go(Route.Words("chain")) })
             if (s.on("mind")) add(GameT("users", MIND_COLOR, "Mind Match", "Think alike", s.mindWaiting.size) { s.go(Route.Mind) })
             if (s.on("words")) add(GameT("book", STORY_COLOR, "One-Line Story", "A story, a line each", s.playInvites.count { it.kind == "story" }) { s.go(Route.Words("story")) })
+            if (s.on("maths")) add(GameT("timer", MATHS_COLOR, "Speed Maths", "60 seconds of sums", s.mathWaiting.size) { s.go(Route.Maths) })
             if (s.on("couple")) add(GameT("heart", Color(0xFFF91880), "Couple corner", "Games for two", 0) { s.go(Route.Couple) })
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

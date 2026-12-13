@@ -127,6 +127,8 @@ private fun Screen(r: Route) = when (r) {
     Route.Inbox -> InboxScreen()
     Route.FriendRequests -> FriendRequestsScreen()
     Route.Streak -> StreakScreen()
+    Route.Maths -> MathsHomeScreen()
+    is Route.MathsRun -> MathsRunScreen(r.run)
 }
 
 @Composable

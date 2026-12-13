@@ -44,6 +44,7 @@ fun WordsHomeScreen(kind: String) {
     val online = { f: Friend -> parseTs(f.lastSeen)?.let { java.time.Duration.between(it, java.time.Instant.now()).toMinutes() < 5 } == true }
     Page {
         TopBar(kindTitle(kind), kindSub(kind))
+        GameRules(kind)
         invites.forEach { inv ->
             CardBox(pad = 12.dp, border = p.gold) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -54,8 +55,6 @@ fun WordsHomeScreen(kind: String) {
                 }
             }
         }
-        if (kind == "chain") HowTo(listOf("They say APPLE, you say EGG, they say GOAT…", "Works in English, Hindi and Malayalam", "Think a word is made up? Tap \"Not a word!\" and they lose a life"))
-        else HowTo(listOf("One of you starts the story, the other adds the next line", "30 seconds a line, 10 lines in all", "At the end, share it on WhatsApp"))
         val list = friends
         when {
             list == null -> Skeleton()
@@ -108,7 +107,7 @@ fun PlayRoomScreen(id: String) {
         val t = text.trim(); if (t.isEmpty() || busy) return
         busy = true; err = null
         s.launch {
-            try { r = s.game.playMove(id, t); text = ""; Sfx.play("tap"); live.send("poke", org.json.JSONObject()) } catch (e: Exception) { err = s.errorText(e); Sfx.buzz("light") } finally { busy = false }
+            try { r = s.game.playMove(id, t); text = ""; Sfx.play("tap"); live.send("poke", org.json.JSONObject()) } catch (e: Exception) { err = tr(s.errorText(e)); Sfx.buzz("light") } finally { busy = false }
         }
     }
     Page(scroll = false) {
