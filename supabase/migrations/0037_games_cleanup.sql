@@ -111,9 +111,9 @@ create function game.song_title(s public.hum_songs, u uuid) returns text languag
   select s.title || case when s.native is not null and s.lang = game.draw_lang(u) then ' · ' || s.native else '' end
 $$;
 
-drop function public.hum_offer();
--- three songs to hum (one per level) in the language you pick; default: your app language
-create function public.hum_offer(p_lang text default null) returns jsonb language sql volatile security definer set search_path = public as $$
+-- three songs to hum (one per level) in the language you pick (null: your app language).
+-- A new version next to the old hum_offer() (older apps still call that one).
+create function public.hum_offer(p_lang text) returns jsonb language sql volatile security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'title', game.song_title(x, auth.uid()), 'film', film, 'level', level, 'lang', lang) order by level), '[]') from (
     select distinct on (level) * from hum_songs where lang = coalesce(nullif(p_lang, ''), game.draw_lang(game.need_profile())) order by level, random()) x
 $$;

@@ -25,7 +25,7 @@ rpc(A, 'friend_request', 'ben_gc'); rpc(B, 'friend_respond', A, True)
 for l in ['hi', 'ml', 'en']:
     o = rpc(A, 'hum_offer', l)
     check(f'hum: {l} songs on offer', len(o) == 3 and all(x['lang'] == l for x in o), o)
-check('hum: default is your app language', all(x['lang'] == 'en' for x in rpc(A, 'hum_offer')))
+check('hum: default is your app language', all(x['lang'] == 'en' for x in rpc(A, 'hum_offer', None)))
 db.execute("update profiles set lang = 'hi' where id = %s", (A,))
 check('hum: Hindi app shows Hindi titles in Devanagari too', any('·' in x['title'] for x in rpc(A, 'hum_offer', 'hi')))
 check('hum: plenty of songs per language', db.execute("select min(n) from (select count(*) n from hum_songs group by lang) x").fetchone()[0] >= 25)
