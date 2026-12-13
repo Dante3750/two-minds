@@ -308,7 +308,7 @@ try:
         check('hum: Rohan sees she named it', rpc(tb, 'hum_list')['sent'][0]['state'] == 'right')
         adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO')
         tap('Hum one back for Rohan'); time.sleep(2); shot('71_hum_pick')
-        tap('Malayalam', 5); time.sleep(2); check('hum: Malayalam songs on offer', wait('Easy', 8) is not None); shot('71b_hum_malayalam')
+        tap('മലയാളം', 5); time.sleep(2); check('hum: Malayalam songs on offer', wait('Easy', 8) is not None); shot('71b_hum_malayalam')
         n = wait('Easy', 8)
         if n is not None: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(1.5)
         tap('Record', 8); time.sleep(3.5); tap('Stop', 5); time.sleep(1.5); shot('72_hum_recorded')

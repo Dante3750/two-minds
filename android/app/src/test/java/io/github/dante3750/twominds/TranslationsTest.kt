@@ -13,6 +13,10 @@ class TranslationsTest {
     }
     @Test fun hindiPlaceholders() = check("Hindi", HI)
     @Test fun malayalamPlaceholders() = check("Malayalam", ML)
+    /** the language picker shows each language in its own name, so these must never be translated */
+    @Test fun languageNamesStayAsTheyAre() {
+        listOf("English", "हिन्दी", "മലയാളം").forEach { assertTrue("$it is translated", it !in HI && it !in ML) }
+    }
     @Test fun noEmptyTranslations() {
         assertTrue(HI.filter { it.value.isBlank() }.keys.toString(), HI.values.none { it.isBlank() })
         assertTrue(ML.filter { it.value.isBlank() }.keys.toString(), ML.values.none { it.isBlank() })

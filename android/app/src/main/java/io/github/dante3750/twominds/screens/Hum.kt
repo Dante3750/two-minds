@@ -163,7 +163,7 @@ fun HumRecordScreen(friend: Card) {
         val sg = song
         if (sg == null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("hi" to "Hindi", "ml" to "Malayalam", "en" to "English").forEach { (c, n) -> Chip(n, active = lang == c) { lang = c; sp.edit().putString("hum_lang", c).apply() } }
+                listOf("hi" to "हिन्दी", "ml" to "മലയാളം", "en" to "English").forEach { (c, n) -> Chip(n, active = lang == c) { lang = c; sp.edit().putString("hum_lang", c).apply() } }
             }
             val list = songs ?: run { Skeleton(); return@Page }
             list.forEach { o ->
