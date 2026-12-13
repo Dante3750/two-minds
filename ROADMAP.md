@@ -162,3 +162,10 @@ Added to the 2.5 list (top 5 of the next ideas):
 17. Seasonal events (Diwali, Onam, Christmas, IPL, Valentine's): themed questions, draw words, frame, limited badge
 22. Shake to send feedback with a screenshot, to the admin inbox
 24. Guests: after 3 games, a gentle nudge to save progress with Google or email
+
+## Next (discussed 13 Dec, after 2.4 went live)
+- Friends page for 100+ friends: simple rows (avatar, name, league, online dot), long-press/⋯ for actions, search, sections (Online now · Recently played · A–Z), requests folded into one row, lazy list, small "Add friend" button once you have friends.
+- Streak freeze for the one daily streak: earn 1 per 7 days (max 2), used automatically, ❄️ on the Home chip, streak screen with 30-day calendar; maybe buy one with XP.
+- Tidy-ups: Play tab games as a 2-column grid, profile calendar collapsed to 4 weeks, Home inbox capped at 3.
+- Avatar frames unlocked by progress: every league you reach, season tiers, Epic/Legendary badges, events. Frame picker shows locked frames greyed with "how to unlock".
+- Admin web portal (GitHub Pages + Supabase, admin-only): questions (add/edit/hide/import), reports and suggestions queue, events/fests (dates, question pack, badge, frame, goal), draw words, hum songs, Mind Match prompts, users (search, rename, ban), feedback with screenshots, crash reports, feature switches, announcements/push to everyone, stats.
