@@ -134,7 +134,7 @@ object Alerts {
         Lang.init(ctx)
         val kind = d["kind"] ?: return
         val key = d["key"]
-        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done" -> "challenges"; "fixed" -> "results"; "result" -> "results"; else -> "partner" }
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done" -> "challenges"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
         val p = seen(ctx)
         if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
         if (foreground) { onPushInApp?.invoke(); return }
@@ -161,6 +161,8 @@ object Alerts {
             "play_story" -> post(ctx, ("ps" + key).hashCode(), "$name wants to write a story with you 📖", "Open Two Minds to join", null)
             "mind" -> post(ctx, ("m" + key).hashCode(), "$name answered Mind Match 🧠", "Your turn: did you think alike?", null)
             "mind_done" -> post(ctx, ("md" + key).hashCode(), "Mind Match with $name: ${d["matched"] ?: "0"}/5", "See what you both said", null)
+            "announce" -> post(ctx, ("an" + key).hashCode(), d["title"] ?: "Two Minds", d["body"] ?: "", null)
+            "freeze_used" -> post(ctx, ("fz" + key).hashCode(), tr("❄️ A streak freeze saved your streak"), tr("You missed a day, so a freeze was used. Play 2 games today to keep going."), null)
             "partner_answered" -> post(ctx, 8, "Your turn ❤️", "Your partner answered today's 3 questions about you two", COUPLE_LINK)
             else -> return
         }

@@ -126,7 +126,7 @@ fun InboxPreview(max: Int) {
     val s = LocalApp.current
     val items = inboxItems(s)
     if (items.isEmpty()) return
-    SectionHead(tr("Your turn · {0}").replace("{0}", "${items.size}"), if (items.size > max) "See all" else null) { s.go(Route.Inbox) }
+    SectionHead(tr("Your turn · {0}").replace("{0}", "${items.size}"), if (items.size > max) tr("See all ({0})").replace("{0}", "${items.size}") else null) { s.go(Route.Inbox) }
     CardBox(pad = 10.dp) { items.take(max).forEach { InboxRow(it) } }
 }
 

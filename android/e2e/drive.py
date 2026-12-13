@@ -176,6 +176,12 @@ try:
 
     tap('Friends'); time.sleep(2); shot('14_friends')
     tap('Activity'); time.sleep(2); shot('14b_friends_activity'); tap('People'); time.sleep(1)
+    # the streak screen: tap the flame chip on Home
+    tap('Home'); time.sleep(1.5)
+    if wait('day streak', 4, exact=False) is not None: tap_clear('day streak', exact=False)
+    else: tap_clear('Start a streak')
+    time.sleep(2); check('streak: screen opens', wait('Last 30 days', 8) is not None); shot('14c_streak')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
     tap('Profile'); time.sleep(2); shot('15_profile'); scroll(); shot('16_profile_scrolled'); scroll(); shot('17_profile_bottom')
     tap('Play'); time.sleep(1); tap_clear('Couple corner'); time.sleep(1.5)
     tap('Their name'); type_('Rohan'); hide_keyboard(); shot('18_couple')

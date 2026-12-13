@@ -125,6 +125,8 @@ private fun Screen(r: Route) = when (r) {
     is Route.HumGuess -> HumGuessScreen(r.id)
     Route.League -> LeagueScreen()
     Route.Inbox -> InboxScreen()
+    Route.FriendRequests -> FriendRequestsScreen()
+    Route.Streak -> StreakScreen()
 }
 
 @Composable

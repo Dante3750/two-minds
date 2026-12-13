@@ -25,6 +25,7 @@ import io.github.dante3750.twominds.LocalApp
 import io.github.dante3750.twominds.data.*
 import io.github.dante3750.twominds.ui.*
 import org.json.JSONObject
+import androidx.compose.ui.draw.alpha
 import java.time.LocalDate
 
 // ---------------------------------------------------------------------------------------------- shared by your profile and other people's
@@ -94,32 +95,49 @@ fun ShowcaseRow(ids: List<String>, own: Boolean) {
     }
 }
 
-/** a GitHub-style grid of the last 26 weeks: darker = more games that day */
+/** the last 4 weeks as a small calendar (darker = more games); "See all" opens the 6-month grid */
 @Composable
 fun PlayCalendar(days: JSONObject?) {
     val p = pal
     if (days == null) return
+    var all by remember { mutableStateOf(false) }
     val today = LocalDate.now()
-    val start = today.minusWeeks(25).with(java.time.DayOfWeek.MONDAY)
+    val weeks = if (all) 26 else 4
+    val start = today.minusWeeks((weeks - 1).toLong()).with(java.time.DayOfWeek.MONDAY)
     val active = days.keys().asSequence().count()
-    SectionHead(if (active == 1) tr("Played on 1 day") else tr("Played on {0} days").replace("{0}", "$active"))
+    SectionHead(if (active == 1) tr("Played on 1 day") else tr("Played on {0} days").replace("{0}", "$active"), if (all) "Less" else "See all") { all = !all }
+    fun shade(day: LocalDate): Color {
+        val n = if (day.isAfter(today)) -1 else days.optInt(day.toString(), 0)
+        return when { n < 0 -> Color.Transparent; n == 0 -> p.line2; n == 1 -> p.good.copy(alpha = 0.35f); n <= 3 -> p.good.copy(alpha = 0.65f); else -> p.good }
+    }
     CardBox(pad = 12.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val gap = 3.dp; val cell = (maxWidth - gap * 25) / 26
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                repeat(26) { w ->
-                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                        repeat(7) { d ->
-                            val day = start.plusDays((w * 7 + d).toLong())
-                            val n = if (day.isAfter(today)) -1 else days.optInt(day.toString(), 0)
-                            val c = when { n < 0 -> Color.Transparent; n == 0 -> p.line2; n == 1 -> p.good.copy(alpha = 0.35f); n <= 3 -> p.good.copy(alpha = 0.65f); else -> p.good }
-                            Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).background(c))
+        if (!all) {
+            // a month view: one row per week, Monday to Sunday
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("M", "T", "W", "T", "F", "S", "S").forEach { Txt(it, Modifier.width(30.dp), size = 11.sp, color = p.muted, align = TextAlign.Center, raw = true) }
+            }
+            repeat(4) { w ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    repeat(7) { d ->
+                        val day = start.plusDays((w * 7 + d).toLong())
+                        Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(shade(day)).then(if (day == today) Modifier.border(2.dp, p.ink, RoundedCornerShape(8.dp)) else Modifier),
+                            contentAlignment = Alignment.Center) { if (!day.isAfter(today)) Txt("${day.dayOfMonth}", size = 10.sp, color = p.ink2, raw = true) }
+                    }
+                }
+            }
+        } else {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gap = 3.dp; val cell = (maxWidth - gap * 25) / 26
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    repeat(26) { w ->
+                        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                            repeat(7) { d -> Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).background(shade(start.plusDays((w * 7 + d).toLong())))) }
                         }
                     }
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Small("6 months ago"); Small("Today") }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Small("6 months ago"); Small("Today") }
     }
 }
 
@@ -256,20 +274,57 @@ fun EditProfileSheet() {
         COLORS.forEach { c -> Box(Modifier.size(34.dp).press(label = "Colour $c") { s.launch { s.game.updateProfile(color = c); s.refreshProfile() } }.clip(CircleShape).background(hex(c)).then(if (s.profile?.card?.color == c) Modifier.border(3.dp, p.ink, CircleShape) else Modifier)) }
     }
     Label("Avatar frame")
-    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        (TIERS.filter { prof.seasonPts >= it.from }.map { it.id to it.name } + (if ("squad" in prof.badges) listOf("heart" to "Heart") else emptyList()) +
-            (if ("festive26" in prof.badges) listOf("snow" to "Snow") else emptyList()) +
-            // every Epic or Legendary badge you've earned is a frame too (Legendary ones shimmer)
-            BADGES.filter { it.id in prof.badges && it.rarity in listOf("epic", "legendary") }.map { "b:${it.id}" to it.name } + ("" to "None")).forEach { (id, n) ->
-            Column(Modifier.press(label = "Frame $n") { s.launch { s.game.updateProfile(frame = id); s.refreshProfile() } }.clip(RoundedCornerShape(12.dp))
-                .border(1.dp, if ((s.profile?.card?.frame ?: "") == id) p.gold else p.line, RoundedCornerShape(12.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Avatar(prof.card.name, s.profile?.card?.color ?: prof.card.color, 30.dp, id.ifBlank { null }); Small(n)
-            }
-        }
-    }
+    FramePicker()
     Btn("Save", Modifier.fillMaxWidth(), kind = "cta") { s.launch { s.game.updateProfile(name = name); s.refreshProfile(); s.sheet = null } }
 }
 
 internal val CHAIN_COLOR = Color(0xFF00BA7C)
 internal val MIND_COLOR = Color(0xFF1D9BF0)
 internal val STORY_COLOR = Color(0xFFF4212E)
+
+private class FrameOpt(val id: String, val name: String, val open: Boolean, val how: String)
+
+/** every frame in the game: the ones you've earned in colour, the rest greyed out with how to get them */
+@Composable
+fun FramePicker() {
+    val s = LocalApp.current; val p = pal; val prof = s.profile ?: return
+    var info by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(Unit) { info = try { s.game.myFrames() } catch (_: Exception) { null } }
+    val lb = info?.optInt("league_best") ?: prof.card.league
+    val sb = info?.optInt("season_best") ?: TIERS.indexOf(tierOf(prof.seasonPts))
+    val streak = info?.optInt("streak_best") ?: prof.streakBest
+    val events = info?.optJSONArray("events")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+    val groups = listOf(
+        "Leagues" to LEAGUES.indices.map { i -> FrameOpt("l$i", tr(leagueName(i)), i <= lb, tr("Reach {0} League (you keep it even if you drop)").replace("{0}", tr(leagueName(i)))) },
+        "Season" to TIERS.mapIndexed { i, t -> FrameOpt(t.id, tr(t.name), i <= sb, tr("Reach {0} in a monthly season").replace("{0}", tr(t.name))) },
+        "Badges" to BADGES.filter { it.rarity in listOf("epic", "legendary") }.sortedBy { if (it.id in prof.badges) 0 else 1 }
+            .map { FrameOpt("b:${it.id}", tr(it.name), it.id in prof.badges, tr(it.text)) },
+        "Special" to (listOf(FrameOpt("heart", tr("Heart"), "squad" in prof.badges, tr("Join with a friend's code")),
+            FrameOpt("flame", tr("Flame"), streak >= 30, tr("Keep a 30-day streak"))) +
+            events.distinctBy { it.optString("frame") }.map { e -> FrameOpt(e.optString("frame"), tr(e.optString("name")), e.optString("badge") in prof.badges, tr("Play {0} matches during {1}").replace("{0}", "${e.optInt("goal")}").replace("{1}", tr(e.optString("name")))) }),
+    )
+    val now = s.profile?.card?.frame ?: ""
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        groups.forEach { (title, list) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Small(title, Modifier.weight(1f)); Small("${list.count { it.open }}/${list.size}")
+            }
+            Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (if (title == "Leagues") listOf(FrameOpt("", tr("None"), true, "")) + list else list).forEach { f ->
+                    Column(Modifier.width(76.dp).press(label = "Frame ${f.name}") {
+                            if (f.open) s.launch { try { s.game.updateProfile(frame = f.id); s.refreshProfile() } catch (e: Exception) { s.toast(s.errorText(e)) } }
+                            else s.toast("🔒 " + f.how)
+                        }.clip(RoundedCornerShape(12.dp))
+                        .border(if (now == f.id) 2.dp else 1.dp, if (now == f.id) p.gold else p.line, RoundedCornerShape(12.dp)).padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.alpha(if (f.open) 1f else 0.35f), contentAlignment = Alignment.Center) {
+                            Avatar(prof.card.name, s.profile?.card?.color ?: prof.card.color, 30.dp, f.id.ifBlank { null })
+                            if (!f.open) Icon("lock", 14.dp, p.ink)
+                        }
+                        Txt(f.name, size = 11.sp, color = if (f.open) p.ink else p.muted, lines = 1, raw = true)
+                    }
+                }
+            }
+        }
+    }
+}

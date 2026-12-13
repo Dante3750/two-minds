@@ -35,6 +35,7 @@ sealed class Route {
     data class PlayRoom(val id: String) : Route()
     data object Mind : Route()
     data object Privacy : Route()
+    data object FriendRequests : Route(); data object Streak : Route()
     data class MindGame(val id: String) : Route()
     data class HumRecord(val friend: io.github.dante3750.twominds.data.Card) : Route()
     data class HumGuess(val id: Long) : Route()

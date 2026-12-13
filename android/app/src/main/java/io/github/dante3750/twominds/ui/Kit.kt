@@ -199,7 +199,13 @@ private val FRAMES = mapOf(
     "bronze" to listOf(0xFFF1B48A, 0xFF9A5A32), "silver" to listOf(0xFFFFFFFF, 0xFF8F9BB3), "gold" to listOf(0xFFFFF2B0, 0xFFE0A400),
     "plat" to listOf(0xFFBFF7F0, 0xFF5FD3C6), "diamond" to listOf(0xFFFF7AA2, 0xFF38D6FF), "flame" to listOf(0xFFFFD166, 0xFFFF2E63),
     "heart" to listOf(0xFFF91880, 0xFFFF8FC7), "snow" to listOf(0xFFE8F6FF, 0xFF1D9BF0),
+    // league frames: the best league you ever reached (Sapphire and up glow, Obsidian shimmers)
+    "l0" to listOf(0xFFB7C0C7, 0xFF6B7780), "l1" to listOf(0xFFF5EBDD, 0xFFBFA78A), "l2" to listOf(0xFF34D399, 0xFF047857),
+    "l3" to listOf(0xFF60A5FA, 0xFF1D4ED8), "l4" to listOf(0xFFFB7185, 0xFFBE123C), "l5" to listOf(0xFFC4B5FD, 0xFF6D28D9),
+    "l6" to listOf(0xFF6B7280, 0xFF0F1419, 0xFFFFD54F),
 )
+/** every frame id that exists, for the picker */
+val FRAME_IDS get() = FRAMES.keys
 
 @Composable
 fun Avatar(name: String, color: String, size: Dp = 44.dp, frame: String? = null, ring: Boolean = true) {
@@ -208,14 +214,17 @@ fun Avatar(name: String, color: String, size: Dp = 44.dp, frame: String? = null,
     val badge = frame?.takeIf { it.startsWith("b:") }?.let { id -> BADGES.firstOrNull { it.id == id.removePrefix("b:") } }
     val fr = badge?.let { listOf(it.colors.first, it.colors.second, it.colors.first) } ?: frame?.let { FRAMES[it] }
     val pad = if (fr != null) maxOf(3.dp, size * (if (badge != null) 0.09f else 0.07f)) else 0.dp
-    val spin = if (badge?.rarity == "legendary") {
+    val lg = frame?.takeIf { it.matches(Regex("l[0-6]")) }?.drop(1)?.toInt() ?: -1
+    val shimmer = badge?.rarity == "legendary" || lg == 6
+    val spin = if (shimmer) {
         val t = rememberInfiniteTransition(label = "shimmer")
         t.animateFloat(0f, 360f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "spin").value
     } else 0f
     Box(Modifier.size(size + pad * 2), contentAlignment = Alignment.Center) {
         if (fr != null) Canvas(Modifier.matchParentSize()) {
             val r = (this.size.minDimension - pad.toPx()) / 2
-            if (badge?.rarity == "legendary") rotate(spin) {
+            if (lg >= 3) drawCircle(Color(fr[1]).copy(alpha = 0.28f), radius = r + pad.toPx() * 0.5f)   // a soft glow for the top leagues
+            if (shimmer) rotate(spin) {
                 drawCircle(Brush.sweepGradient(listOf(Color(fr[0]), Color.White, Color(fr[1]), Color(0xFFFFD54F), Color(fr[0]))), radius = r, style = Stroke(pad.toPx()))
             } else drawCircle(Brush.linearGradient(fr.map { Color(it) }), radius = r, style = Stroke(pad.toPx()))
         }

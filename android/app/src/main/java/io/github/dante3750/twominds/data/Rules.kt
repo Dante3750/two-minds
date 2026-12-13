@@ -27,9 +27,9 @@ data class Badge(val id: String, val name: String, val text: String, val icon: S
     val colors: Pair<Long, Long> get() = BADGE_COLORS[id] ?: (0xFFFFC53DL to 0xFFF59E0BL)
     /** how hard it is to get: decides the emblem (hexagon → shield → wings → crown) */
     val rarity: String get() = when (id) {
-        "streak30", "festive26" -> "legendary"
-        "score140", "topics12", "streak7", "picasso", "songbird", "art_duo", "in_sync" -> "epic"
-        "win10", "streak3", "perfect", "ldw", "live_win", "sharp_eye", "good_ear" -> "rare"
+        "streak30", "festive26", "t_gold" -> "legendary"
+        "t_silver", "score140", "topics12", "streak7", "picasso", "songbird", "art_duo", "in_sync" -> "epic"
+        "t_bronze", "win10", "streak3", "perfect", "ldw", "live_win", "sharp_eye", "good_ear" -> "rare"
         else -> "common"
     }
 }
@@ -41,6 +41,7 @@ private val BADGE_COLORS = mapOf(
     "live_win" to (0xFFA5B4FCL to 0xFF4338CAL), "squad" to (0xFFF9A8D4L to 0xFFDB2777L), "picasso" to (0xFFFCD34DL to 0xFFE11D48L),
     "sharp_eye" to (0xFF86EFACL to 0xFF15803DL), "art_duo" to (0xFFFDBA74L to 0xFFC2410CL), "songbird" to (0xFFD8B4FEL to 0xFF7E22CEL),
     "good_ear" to (0xFFA78BFAL to 0xFF5B21B6L), "in_sync" to (0xFFF9A8D4L to 0xFFBE185DL), "festive26" to (0xFFBAE6FDL to 0xFF0284C7L),
+    "t_gold" to (0xFFFFE082L to 0xFFB8860BL), "t_silver" to (0xFFF1F5F9L to 0xFF64748BL), "t_bronze" to (0xFFFCD9B6L to 0xFF9A5A32L),
 )
 val BADGES = listOf(
     Badge("first_win", "First win", "Win any match", "trophy"), Badge("win10", "On a roll", "Win 10 matches", "zap"),
@@ -55,6 +56,8 @@ val BADGES = listOf(
     Badge("art_duo", "Art duo", "A Draw & Guess streak of 5", "pen"), Badge("songbird", "Songbird", "10 of your hums named", "music"),
     Badge("good_ear", "Good ear", "Name 10 hums", "mic"), Badge("in_sync", "In sync", "A 7-day couple streak", "hearts"),
     Badge("festive26", "Winter Fest 2026", "Play 5 matches during Winter Fest", "snow"),
+    Badge("t_gold", "Tournament champion", "Win a weekend tournament", "crown"), Badge("t_silver", "Tournament runner-up", "Finish 2nd in a weekend tournament", "trophy"),
+    Badge("t_bronze", "Tournament podium", "Finish 3rd in a weekend tournament", "trophy"),
 )
 
 fun initial(name: String): String {

@@ -63,6 +63,8 @@ fun HomeScreen() {
             IconBtn("bell", "Inbox", badge = waiting > 0) { s.go(Route.Inbox) }
         }
         HomeBanners()
+        AnnouncementBanner()
+        SeasonCeremony()
         if (prof.guest) Banner(null, "user", p.gold, "You're playing as a guest", "Add your email to keep your progress", "Keep") { s.go(Route.Settings) }
 
         CardBox(Modifier.appear(1).press(label = "Your profile") { s.go(Route.Me) }) {
@@ -79,12 +81,13 @@ fun HomeScreen() {
                     Chip(tr("{0} League").replace("{0}", tr(leagueName(l.tier))) + if (rank > 0) " · #$rank" else "", "trophy", leagueColor(l.tier)) { s.go(Route.League) }
                 }
                 // one streak for the whole app: play any 2 games a day
-                val gs = day?.optInt("streak") ?: 0
-                Chip(if (gs > 0) tr("{0}-day streak").replace("{0}", "$gs") else tr("Start a streak"), "flame", Color(0xFFFF9F43))
+                val gs = day?.optInt("streak") ?: 0; val fz = day?.optInt("freezes") ?: 0
+                Chip((if (gs > 0) tr("{0}-day streak").replace("{0}", "$gs") else tr("Start a streak")) + if (fz > 0) " · ❄️×$fz" else "", "flame", Color(0xFFFF9F43)) { s.go(Route.Streak) }
             }
             day?.let { DailyGoal(it) }
         }
         event?.let { EventCard(it) }
+        TournamentCard()
         if (java.time.LocalDate.now().dayOfWeek.value in listOf(7, 1)) WrappedCard()
 
         // what needs me right now (the full list is behind the bell)
@@ -100,6 +103,8 @@ fun HomeScreen() {
                 if ((news?.new ?: 0) > 0) "${news!!.new} new this week" else "From this week's news") { s.go(Route.TopicPage("news")) }
             if (s.on("daily")) TodayCard(Modifier.weight(1f), "sun", Color(0xFFE8A200), "Daily Duel", "Same 7 for everyone today") { s.startDaily() }
         }
+
+        DailyQuestionCard()
 
         SectionHead(if (mine.isNotEmpty()) "Your topics" else "Popular topics", "All ${s.playable.size}") { s.go(Route.Topics) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -45,12 +45,22 @@ fun TopicsScreen() {
         }
         // the other games
         SectionHead("Games")
-        if (s.on("draw")) GameCard("pen", Color(0xFFE8A200), "Draw & Guess", "Draw it, they guess it, turn by turn or live", s.drawTurns.size + s.roomInvites.size) { s.go(Route.Draw) }
-        if (s.on("hum")) GameCard("music", HUM_COLOR, "Hum & Guess", "Hum a song, they name it from four", s.humWaiting.size) { s.go(Route.Hum) }
-        if (s.on("words")) GameCard("link", CHAIN_COLOR, "Word Chain", "Live: start your word with their last letter", s.playInvites.count { it.kind == "chain" }) { s.go(Route.Words("chain")) }
-        if (s.on("mind")) GameCard("users", MIND_COLOR, "Mind Match", "Answer 5 prompts in secret, score when you match", s.mindWaiting.size) { s.go(Route.Mind) }
-        if (s.on("words")) GameCard("book", STORY_COLOR, "One-Line Story", "Live: write a story together, one line each", s.playInvites.count { it.kind == "story" }) { s.go(Route.Words("story")) }
-        if (s.on("couple")) GameCard("heart", Color(0xFFF91880), "Couple corner", "Daily questions about each other, notes, games for two", 0) { s.go(Route.Couple) }
+        val games = buildList {
+            if (s.on("draw")) add(GameT("pen", Color(0xFFE8A200), "Draw & Guess", "Draw, they guess", s.drawTurns.size + s.roomInvites.size) { s.go(Route.Draw) })
+            if (s.on("hum")) add(GameT("music", HUM_COLOR, "Hum & Guess", "Hum, they name it", s.humWaiting.size) { s.go(Route.Hum) })
+            if (s.on("words")) add(GameT("link", CHAIN_COLOR, "Word Chain", "Last letter, live", s.playInvites.count { it.kind == "chain" }) { s.go(Route.Words("chain")) })
+            if (s.on("mind")) add(GameT("users", MIND_COLOR, "Mind Match", "Think alike", s.mindWaiting.size) { s.go(Route.Mind) })
+            if (s.on("words")) add(GameT("book", STORY_COLOR, "One-Line Story", "A story, a line each", s.playInvites.count { it.kind == "story" }) { s.go(Route.Words("story")) })
+            if (s.on("couple")) add(GameT("heart", Color(0xFFF91880), "Couple corner", "Games for two", 0) { s.go(Route.Couple) })
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            games.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { g -> GameTile(g, Modifier.weight(1f)) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
         // every quiz topic
         SectionHead(if (fresh > 0) tr("Topics · {0} new this week").replace("{0}", "$fresh") else "Topics")
         Field(q, { q = it }, "Search topics")
@@ -59,6 +69,21 @@ fun TopicsScreen() {
         }
         TopicGrid(shown) { s.go(Route.TopicPage(it.id)) }
         if (shown.isEmpty()) Small(if (s.topics.isEmpty()) "Loading topics…" else "No topic matches \"$q\"", Modifier.fillMaxWidth(), align = TextAlign.Center)
+    }
+}
+
+class GameT(val icon: String, val color: Color, val title: String, val sub: String, val count: Int, val onClick: () -> Unit)
+
+/** a small square-ish tile for one game in the Play tab's grid */
+@Composable
+fun GameTile(g: GameT, modifier: Modifier) {
+    val p = pal; val shape = RoundedCornerShape(16.dp)
+    Box(modifier.press(label = g.title, onClick = g.onClick).clip(shape).background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(38.dp).clip(CircleShape).background(g.color.copy(alpha = if (p.dark) 0.18f else 0.12f)), contentAlignment = Alignment.Center) { Icon(g.icon, 20.dp, g.color, 2f) }
+            Column { Txt(g.title, size = 14.sp, weight = FontWeight.Bold, lines = 1); Small(g.sub, lines = 1) }
+        }
+        if (g.count > 0) Box(Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(p.bad), contentAlignment = Alignment.Center) { Txt("${g.count}", size = 10.sp, weight = FontWeight.Bold, color = Color.White, raw = true) }
     }
 }
 

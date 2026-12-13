@@ -291,6 +291,16 @@ class Game(val api: Api) {
     suspend fun myDay(): JSONObject? = api.rpc("my_day") as? JSONObject
     suspend fun myWrapped(): JSONObject? = api.rpc("my_wrapped") as? JSONObject
     suspend fun currentEvent(): JSONObject? = api.rpc("current_event") as? JSONObject
+    // 2.6
+    suspend fun buyFreeze(): JSONObject? = api.rpc("buy_freeze") as? JSONObject
+    suspend fun myFrames(): JSONObject? = api.rpc("my_frames") as? JSONObject
+    suspend fun recentFriends(): List<String> = (api.rpc("recent_friends") as? JSONArray).strings()
+    suspend fun seasonResult(): JSONObject? = api.rpc("my_season_result") as? JSONObject
+    suspend fun seasonResultSeen(season: String) { api.rpc("season_result_seen", args("p_season" to season)) }
+    suspend fun dailyQuestion(): JSONObject? = api.rpc("daily_question") as? JSONObject
+    suspend fun answerDailyQuestion(a: String): JSONObject? = api.rpc("answer_daily_question", args("p_answer" to a)) as? JSONObject
+    suspend fun tournament(): JSONObject? = api.rpc("tournament") as? JSONObject
+    suspend fun announcements(): List<JSONObject> = (api.rpc("announcements_now") as? JSONArray).list { it }
     suspend fun friendSuggestions(): List<Pair<Card, String>> = (api.rpc("friend_suggestions") as? JSONArray).list {
         card(it.getJSONObject("card")) to (if (it.optBoolean("recent")) "played" else "mutual:${it.optInt("mutual")}")
     }
