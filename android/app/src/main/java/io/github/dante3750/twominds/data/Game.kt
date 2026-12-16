@@ -291,6 +291,12 @@ class Game(val api: Api) {
     suspend fun myDay(): JSONObject? = api.rpc("my_day") as? JSONObject
     suspend fun myWrapped(): JSONObject? = api.rpc("my_wrapped") as? JSONObject
     suspend fun currentEvent(): JSONObject? = api.rpc("current_event") as? JSONObject
+    // card games
+    suspend fun cardNew(kind: String, friends: List<String>): JSONObject = api.rpc("card_new", args("p_kind" to kind, "p_friends" to JSONArray(friends))) as JSONObject
+    suspend fun cardState(id: String): JSONObject? = api.rpc("card_state", args("p_id" to id)) as? JSONObject
+    suspend fun cardMove(id: String, move: JSONObject): JSONObject = api.rpc("card_move", args("p_id" to id, "p_move" to move)) as JSONObject
+    suspend fun cardLeave(id: String) { api.rpc("card_leave", args("p_id" to id)) }
+    suspend fun cardList(): List<JSONObject> = (api.rpc("card_list") as? JSONArray).list { it }
     // Speed Maths
     suspend fun mathStart(friend: String?): JSONObject = api.rpc("math_start", args("p_friend" to friend)) as JSONObject
     suspend fun mathPlay(id: String): JSONObject = api.rpc("math_play", args("p_id" to id)) as JSONObject

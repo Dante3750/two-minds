@@ -128,6 +128,8 @@ private fun Screen(r: Route) = when (r) {
     Route.FriendRequests -> FriendRequestsScreen()
     Route.Streak -> StreakScreen()
     Route.Maths -> MathsHomeScreen()
+    Route.Cards -> CardsHomeScreen()
+    is Route.CardGame -> CardGameScreen(r.id)
     is Route.MathsRun -> MathsRunScreen(r.run)
 }
 

@@ -71,6 +71,13 @@ fun inboxItems(s: AppState): List<InboxItem> {
         out += InboxItem("mind:${g.id}", g.friend, "users", tr("Mind Match with {0}").replace("{0}", g.friend.name), tr("Your turn to answer"), "Answer", { s.go(Route.MindGame(g.id)) },
             "Decline", "Mind Match declined", { s.game.mindRemove(g.id) })
     }
+    s.cardWaiting.forEach { g ->
+        val k = cardKind(g.optString("kind"))
+        val others = g.optJSONArray("players")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().filter { it != s.profile?.card?.name }
+        out += InboxItem("card:${g.optString("id")}:${g.optString("updated")}", null, "zap", tr("Your turn in {0}").replace("{0}", tr(k.name)),
+            tr("with {0}").replace("{0}", others.joinToString(", ")), "Play", { s.go(Route.CardGame(g.optString("id"))) },
+            "Leave", "Left the game", { s.game.cardLeave(g.optString("id")) })
+    }
     s.mathWaiting.forEach { g ->
         val f = card(g.getJSONObject("friend"))
         out += InboxItem("math:${g.optString("id")}", f, "timer", tr("{0} challenged you to Speed Maths").replace("{0}", f.name),
