@@ -28,17 +28,17 @@ rpc(A, 'create_profile', 'avi_v26', 'Avi', '#ff6b5a'); rpc(B, 'create_profile', 
 db.execute("update profiles set is_admin = true where id = %s", (ADM,))
 
 # ---- freeze
-db.execute("update profiles set goal_day = current_date - 3, goal_streak = 9, goal_freezes = 2 where id = %s", (A,))
+db.execute("update profiles set goal_day = (now() at time zone 'Asia/Kolkata')::date - 3, goal_streak = 9, goal_freezes = 2 where id = %s", (A,))
 d = rpc(A, 'my_day')
 check('freeze: two missed days are covered and the streak lives', d['streak'] == 9 and d['freezes'] == 0, d)
 check('freeze: frozen days show on the calendar', sum(1 for x in d['days'] if x['s'] == 'frozen') == 2 and len(d['days']) == 30)
-db.execute("update profiles set goal_day = current_date - 3, goal_freezes = 1 where id = %s", (A,))
+db.execute("update profiles set goal_day = (now() at time zone 'Asia/Kolkata')::date - 3, goal_freezes = 1 where id = %s", (A,))
 check('freeze: not enough freezes, streak breaks', rpc(A, 'my_day')['streak'] == 0)
-db.execute("update profiles set xp = 1000, xp_spent = 0, goal_day = current_date - 1, goal_freezes = 1 where id = %s", (A,))
+db.execute("update profiles set xp = 1000, xp_spent = 0, goal_day = (now() at time zone 'Asia/Kolkata')::date - 1, goal_freezes = 1 where id = %s", (A,))
 d = rpc(A, 'buy_freeze'); check('freeze: buy one with spare XP', d['freezes'] == 2 and d['spare_xp'] == 700, d)
 check('freeze: hold at most 2', err(A, 'buy_freeze') is not None)
 check('freeze: level XP untouched', db.execute("select xp from profiles where id = %s", (A,)).fetchone()[0] == 1000)
-db.execute("update profiles set goal_day = current_date - 1, goal_streak = 6, goal_freezes = 0 where id = %s", (B,))
+db.execute("update profiles set goal_day = (now() at time zone 'Asia/Kolkata')::date - 1, goal_streak = 6, goal_freezes = 0 where id = %s", (B,))
 for _ in range(2):
     m = rpc(B, 'start_match', 'bot', 'gk', None, 1, 10000, None); play(B, m['id'])
 d = rpc(B, 'my_day'); check('freeze: day 7 earns one', d['streak'] == 7 and d['freezes'] == 1, d)

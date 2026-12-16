@@ -161,9 +161,9 @@ object Alerts {
             "play_story" -> post(ctx, ("ps" + key).hashCode(), tr("{0} wants to write a story with you 📖").replace("{0}", name), "Open Two Minds to join", null)
             "mind" -> post(ctx, ("m" + key).hashCode(), tr("{0} answered Mind Match 🧠").replace("{0}", name), "Your turn: did you think alike?", null)
             "mind_done" -> post(ctx, ("md" + key).hashCode(), "Mind Match with $name: ${d["matched"] ?: "0"}/5", "See what you both said", null)
-            "cards_invite" -> post(ctx, ("ci" + key).hashCode(), tr("{0} wants to play {1} 🃏").replace("{0}", name).replace("{1}", tr(cardKindName(d["game"]))), tr("Your seat is waiting"), null)
-            "cards_turn" -> post(ctx, ("ct" + (d["key"] ?: key).substringBeforeLast(":")).hashCode(), tr("Your turn in {0}").replace("{0}", tr(cardKindName(d["game"]))), tr("{0} played").replace("{0}", name), null)
-            "cards_done" -> post(ctx, ("cd" + key).hashCode(), tr("{0} is over").replace("{0}", tr(cardKindName(d["game"]))), tr("See who won"), null)
+            "cards_invite" -> post(ctx, ("ci" + key).hashCode(), tr("{0} wants to play {1} 🃏").replace("{0}", name).replace("{1}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("Your seat is waiting"), null)
+            "cards_turn" -> post(ctx, ("ct" + (d["key"] ?: key ?: "").substringBeforeLast(":")).hashCode(), tr("Your turn in {0}").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("{0} played").replace("{0}", name), null)
+            "cards_done" -> post(ctx, ("cd" + key).hashCode(), tr("{0} is over").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("See who won"), null)
             "math" -> post(ctx, ("mt" + key).hashCode(), tr("{0} challenged you to Speed Maths ➗").replace("{0}", name), tr("{0} to beat. 60 seconds, same sums.").replace("{0}", d["score"] ?: "?"), null)
             "math_done" -> {
                 val sc = d["score"]?.toIntOrNull() ?: 0; val mine = d["my"]?.toIntOrNull() ?: 0
