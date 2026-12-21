@@ -326,7 +326,7 @@ begin
       g.state := g.state || '{"under": []}'::jsonb;
       if coalesce(array_length(sp, 1), 0) < 2 then exit; end if;
     end if;
-    g.state := g.state || jsonb_build_object('under', coalesce(g.state->'under', '[]') || g.state->'piles', 'piles', jsonb_build_array(sp[1], sp[2]));
+    g.state := g.state || jsonb_build_object('under', coalesce(g.state->'under', '[]') || (g.state->'piles'), 'piles', jsonb_build_array(sp[1], sp[2]));
     sp := sp[3:]; i := i + 1;
     g.state := game.c_log(g.state, 'Nobody could go: two new cards');
   end loop;
