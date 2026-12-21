@@ -372,17 +372,17 @@ try:
         tap_clear('Last Card'); time.sleep(1.5); shot('81_cards_start')
         tap_clear('Play the bots'); time.sleep(4)
         check('cards: Last Card table', wait('Leave', 10) is not None); shot('82_lastcard')
-        tap('Leave'); time.sleep(1); tap_clear('Leave the game'); time.sleep(2)
+        tap('Leave'); time.sleep(1.5); tap('Leave the game', 6); time.sleep(2)
         tap_clear('Rummy'); time.sleep(1.5); tap_clear('Play the bots'); time.sleep(4)
         check('cards: Rummy table', wait('Open card', 10) is not None); shot('83_rummy')
-        tap('Leave'); time.sleep(1); tap_clear('Leave the game'); time.sleep(2)
+        tap('Leave'); time.sleep(1.5); tap('Leave the game', 6); time.sleep(2)
         tap_clear('Kachuful'); time.sleep(1.5); tap_clear('Play the bots'); time.sleep(4)
         check('cards: Kachuful table', wait('Trumps', 10, exact=False) is not None); shot('84_kachuful')
-        tap('Leave'); time.sleep(1); tap_clear('Leave the game'); time.sleep(2)
+        tap('Leave'); time.sleep(1.5); tap('Leave the game', 6); time.sleep(2)
         for kind, sh in [('Hearts', '85_hearts'), ('29', '86_twentynine'), ('Go Fish', '87_gofish'), ('Cheat', '88_cheat')]:
             tap_clear(kind); time.sleep(1.5); tap_clear('Play the bots'); time.sleep(4)
             check(f'cards: {kind} table', wait('Leave', 10) is not None); shot(sh)
-            tap('Leave'); time.sleep(1); tap_clear('Leave the game'); time.sleep(2)
+            tap('Leave'); time.sleep(1.5); tap('Leave the game', 6); time.sleep(2)
     except Exception as e:
         check(f'cards: flow ({e})', False); shot('zz_cards_error')
     for _ in range(4):
