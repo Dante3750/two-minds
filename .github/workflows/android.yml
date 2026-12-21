@@ -19,14 +19,13 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v5
+      - name: Start Postgres (the one already on the runner: no image download to rate-limit)
+        run: |
+          sudo systemctl start postgresql.service
+          until pg_isready -h localhost -q; do sleep 1; done
+          sudo -u postgres psql -qc "alter user postgres password 'postgres'"
       - run: pip install --quiet "psycopg[binary]"
       - name: Backend tests (migrations, game rules, privacy, weekly import)
         env: { PGHOST: localhost, PGPORT: '5432', PGUSER: postgres, PGPASSWORD: postgres }
@@ -39,15 +38,14 @@ jobs:
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env: { PGHOST: localhost, PGPORT: '5432', PGUSER: postgres, PGPASSWORD: postgres }
     steps:
       - uses: actions/checkout@v5
+      - name: Start Postgres (the one already on the runner: no image download to rate-limit)
+        run: |
+          sudo systemctl start postgresql.service
+          until pg_isready -h localhost -q; do sleep 1; done
+          sudo -u postgres psql -qc "alter user postgres password 'postgres'"
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
