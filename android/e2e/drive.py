@@ -509,6 +509,7 @@ except Exception as e:
     print('ERROR', e, flush=True); fails.append(str(e)); shot('zz_error')
 
 crash = adb('logcat', '-d', '-s', 'AndroidRuntime:E', out=True).decode('utf-8', 'replace')
-if 'FATAL EXCEPTION' in crash: print(crash[-6000:]); fails.append('app crashed')
+# only our app's crashes count (the uiautomator dump tool sometimes crashes on its own)
+if 'FATAL EXCEPTION' in crash and 'Process: io.github.dante3750' in crash: print(crash[-6000:]); fails.append('app crashed')
 print('FAILED:', fails or 'none')
 sys.exit(1 if fails else 0)
