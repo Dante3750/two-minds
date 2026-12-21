@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Start Postgres (the one already on the runner: no image download to rate-limit)
+      - name: Start the Postgres that comes with the runner (no image download to rate-limit)
         run: |
           sudo systemctl start postgresql.service
           until pg_isready -h localhost -q; do sleep 1; done
@@ -41,7 +41,7 @@ jobs:
     env: { PGHOST: localhost, PGPORT: '5432', PGUSER: postgres, PGPASSWORD: postgres }
     steps:
       - uses: actions/checkout@v5
-      - name: Start Postgres (the one already on the runner: no image download to rate-limit)
+      - name: Start the Postgres that comes with the runner (no image download to rate-limit)
         run: |
           sudo systemctl start postgresql.service
           until pg_isready -h localhost -q; do sleep 1; done
