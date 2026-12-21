@@ -324,6 +324,13 @@ fun CardGameScreen(id: String) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { TopBar(k.name, null) }
             IconBtn("info", tr("How to play")) { s.sheet = { H2(k.name); CARD_RULES[k.id]?.forEach { Small("• " + tr(it)) } } }
+            if (v?.optString("status") == "playing") IconBtn("close", tr("Leave")) {
+                s.sheet = {
+                    H2("Leave this game?"); Small("A bot takes your seat so the others can carry on.")
+                    Btn("Leave the game", Modifier.fillMaxWidth(), kind = "danger", icon = "close") { s.sheet = null; s.launch { s.game.cardLeave(id); s.toast(tr("A bot took your seat")); s.back() } }
+                    Btn("Keep playing", Modifier.fillMaxWidth()) { s.sheet = null }
+                }
+            }
         }
         if (g == null) { if (err != null) Small(err!!) else Skeleton(); return@Page }
         val me = g.optInt("my_seat"); val turn = if (g.isNull("turn")) -1 else g.optInt("turn"); val done = g.optString("status") == "done"
@@ -357,10 +364,6 @@ fun CardGameScreen(id: String) {
             "gofish" -> GoFishHand(g, players, me, myTurn, ::move)
             "kachuful", "spades", "twentynine", "courtpiece" -> BidOrPlay(g, t, k.id, myTurn, ::move)
             else -> FanHand(g.optJSONArray("hand").strs(), playable = if (myTurn) t.optJSONArray("playable").strs().toSet() else emptySet()) { c -> move(JSONObject().put("play", c)) }
-        }
-        Spacer(Modifier.height(12.dp))
-        Btn("Leave the game", Modifier.fillMaxWidth(), kind = "ghost", icon = "close") {
-            s.launch { s.game.cardLeave(id); s.toast(tr("A bot took your seat")); s.back() }
         }
     }
 }

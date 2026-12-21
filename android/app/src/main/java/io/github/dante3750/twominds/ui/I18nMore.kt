@@ -5,6 +5,8 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Leave this game?" to "यह गेम छोड़ें?",
+    "A bot takes your seat so the others can carry on." to "आपकी सीट बॉट ले लेगा ताकि बाकी खेलते रहें।",
     "10 cards each. Draw one, throw one." to "हर किसी को 10 पत्ते। एक उठाएँ, एक फेंकें।",
     "10 cards. Knock with 10 or less deadwood, or go gin." to "10 पत्ते। 10 या कम बचे पॉइंट पर नॉक करें, या जिन करें।",
     "13 cards each; the 2 of clubs starts. Follow suit if you can." to "हर किसी को 13 पत्ते; चिड़ी की दुक्की से शुरू। हो सके तो वही रंग चलें।",
@@ -960,6 +962,8 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Leave this game?" to "ഈ കളി വിടണോ?",
+    "A bot takes your seat so the others can carry on." to "മറ്റുള്ളവർക്ക് തുടരാൻ ഒരു ബോട്ട് നിങ്ങളുടെ സീറ്റ് എടുക്കും.",
     "10 cards each. Draw one, throw one." to "ഓരോരുത്തർക്കും 10 ചീട്ട്. ഒന്നെടുക്കൂ, ഒന്ന് എറിയൂ.",
     "10 cards. Knock with 10 or less deadwood, or go gin." to "10 ചീട്ട്. 10-ഓ കുറവോ ഡെഡ്‌വുഡിൽ നോക്ക് ചെയ്യൂ, അല്ലെങ്കിൽ ജിൻ.",
     "13 cards each; the 2 of clubs starts. Follow suit if you can." to "ഓരോരുത്തർക്കും 13 ചീട്ട്; ക്ലാവർ 2 ആദ്യം. കഴിയുമെങ്കിൽ ഒരേ ചിഹ്നം.",
