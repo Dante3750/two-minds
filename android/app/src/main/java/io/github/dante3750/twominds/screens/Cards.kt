@@ -1,11 +1,7 @@
 package io.github.dante3750.twominds.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -590,8 +586,10 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
                 val from = when (spot) { "top" -> IntOffset(0, -200); "left" -> IntOffset(-200, 0); "right" -> IntOffset(200, 0); else -> IntOffset(0, 300) }
                 Box(Modifier.align(align)) {
                     key(x.optString("c")) {
-                        val st = remember { MutableTransitionState(trick.isEmpty()).apply { targetState = true } }
-                        AnimatedVisibility(st, enter = slideIn(tween(260)) { from } + fadeIn(tween(200))) { PlayingCard(x.optString("c"), 50.dp) }
+                        // the card slides in from the player who played it
+                        val a = remember { Animatable(if (trick.isEmpty()) 1f else 0f) }
+                        LaunchedEffect(Unit) { a.animateTo(1f, tween(280)) }
+                        Box(Modifier.offset { IntOffset((from.x * (1 - a.value)).toInt(), (from.y * (1 - a.value)).toInt()) }.alpha(a.value)) { PlayingCard(x.optString("c"), 50.dp) }
                     }
                 }
             }
