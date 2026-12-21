@@ -67,6 +67,7 @@ def tap_clear(label, tries=8, exact=True):
         if n is not None:
             a = list(map(int, re.findall(r'\d+', n.get('bounds'))))
             if a[1] > 200 and a[3] < 2050: x, y = center(n); adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(0.8); return
+            if a[1] <= 200: scroll_up(); continue      # it's up under the header: go back up
         scroll()
     raise RuntimeError(f'not found clear of the tab bar: {label}')
 def type_(text): dismiss_anr(); adb('shell', 'input', 'text', text.replace(' ', '%s')); time.sleep(0.5)
@@ -79,6 +80,7 @@ def check(name, ok):
     print(('PASS ' if ok else 'FAIL ') + name, flush=True)
     if not ok: fails.append(name)
 def scroll(): adb('shell', 'input', 'swipe', '540', '1700', '540', '700', '400'); time.sleep(0.8)
+def scroll_up(): adb('shell', 'input', 'swipe', '540', '900', '540', '1500', '400'); time.sleep(0.8)
 
 # ---------- player B, over HTTP like the app
 def post(path, body, token=None):
