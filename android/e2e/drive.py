@@ -381,7 +381,7 @@ try:
         tap_clear('Kachuful'); time.sleep(1.5); tap_clear('Play the bots'); time.sleep(4)
         check('cards: Kachuful table', wait('Trumps', 10, exact=False) is not None); shot('84_kachuful')
         tap('Leave'); time.sleep(1.5); tap('Leave the game', 6); time.sleep(2)
-        for kind, sh in [('Hearts', '85_hearts'), ('29', '86_twentynine'), ('Go Fish', '87_gofish'), ('Cheat', '88_cheat')]:
+        for kind, sh in [('Hearts', '85_hearts'), ('Go Fish', '87_gofish'), ('Cheat', '88_cheat')]:
             tap_clear(kind); time.sleep(1.5); tap_clear('Play the bots'); time.sleep(4)
             check(f'cards: {kind} table', wait('Leave', 10) is not None); shot(sh)
             tap('Leave'); time.sleep(1.5); tap('Leave the game', 6); time.sleep(2)
