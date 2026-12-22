@@ -133,14 +133,14 @@ fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<St
     val dealt = remember { mutableStateMapOf<String, Boolean>() }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         val rows = if (cards.size > 14) cards.chunked((cards.size + 1) / 2) else listOf(cards)
-        val full = maxWidth - 8.dp
+        val full = maxWidth - 28.dp  // room for the outer cards' tilt, so nothing is cut at the screen edge
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             rows.forEach { row ->
                 // overlap so the corner index of every card shows; a gentle arc like a hand of real cards
                 val step = if (row.size <= 1) 0.dp else minOf(cardW * 0.78f, (full - cardW) / (row.size - 1))
                 val total = cardW + step * (row.size - 1)
                 val mid = (row.size - 1) / 2f
-                val tilt = if (row.size <= 1) 0f else minOf(3.2f, 26f / row.size)
+                val tilt = if (row.size <= 1) 0f else minOf(2.4f, 12f / row.size)  // outer cards turn at most ~6°
                 Box(Modifier.fillMaxWidth().height(cardW * CARD_RATIO + 28.dp)) {
                     Box(Modifier.width(total).height(cardW * CARD_RATIO + 28.dp).align(Alignment.BottomCenter)) {
                         row.forEachIndexed { i, c ->
@@ -148,7 +148,7 @@ fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<St
                             val up = playable != null && ok && playable.isNotEmpty()
                             val lift by animateDpAsState(when { c in selected -> 22.dp; up -> 10.dp; else -> 0.dp }, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "lift")
                             val d = i - mid
-                            val arc = (d * d * (if (row.size > 1) 9f / (mid * mid + 1f) else 0f)).dp
+                            val arc = (d * d * (if (row.size > 1) 7f / (mid * mid + 1f) else 0f)).dp
                             val enter = remember(c) { Animatable(if (dealt[c] == true) 1f else 0f) }
                             LaunchedEffect(c) { if (enter.value < 1f) { delay(i * 45L); enter.animateTo(1f, tween(260, easing = FastOutSlowInEasing)); dealt[c] = true } }
                             Box(Modifier.offset(x = step * i, y = 22.dp - lift + arc)
@@ -568,7 +568,7 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
             val tr0 = t.optString("trump")
             SuitPill(tr0, tr("Trumps:"))
         }
-        Box(Modifier.widthIn(max = 240.dp).fillMaxWidth().height(CARD_W * CARD_RATIO * 2 + 30.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
+        Box(Modifier.widthIn(max = 240.dp).fillMaxWidth().padding(horizontal = 10.dp).height(CARD_W * CARD_RATIO * 2 + 30.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
             if (shown.isEmpty()) Txt(tr("Waiting for the first card"), Modifier.align(Alignment.Center), size = 12.sp, color = Color.White.copy(alpha = 0.8f), raw = true)
             shown.forEach { x ->
                 val spot = seatSpot(x.optInt("s"), me, n)
