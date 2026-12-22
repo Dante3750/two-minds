@@ -6,7 +6,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
 import io.github.dante3750.twominds.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -173,7 +174,7 @@ fun PlayingCard(c: String?, w: Dp = CARD_W, up: Boolean = true, selected: Boolea
     if (onClick != null) m = m.press(label = c?.let { cardLabel(it) } ?: "card", onClick = onClick)
     Box(m.clip(shape).background(Color.White)) {
         val res = if (showFace && c != null) FACES[c] ?: R.drawable.card_back else R.drawable.card_back
-        Image(painterResource(res), null, Modifier.fillMaxSize().graphicsLayer { if (!showFace) rotationY = 180f }, contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.High)
+        Image(ImageBitmap.imageResource(res), null, Modifier.fillMaxSize().graphicsLayer { if (!showFace) rotationY = 180f }, contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.High)
         if (selected || glow) Box(Modifier.fillMaxSize().border(if (selected) 3.dp else 2.dp, if (selected) SELECT else Color(0xFF22C55E), shape))
         if (dim) Box(Modifier.fillMaxSize().background(Color(0xFF0F172A).copy(alpha = 0.38f)))
     }
