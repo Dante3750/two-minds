@@ -88,11 +88,11 @@ fun Icon(name: String, size: Dp = 22.dp, color: Color = pal.ink, stroke: Float =
 fun Txt(
     text: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, weight: FontWeight = FontWeight.Normal, color: Color = pal.ink,
     align: TextAlign? = null, lines: Int = Int.MAX_VALUE, display: Boolean = false, spacing: TextUnit = TextUnit.Unspecified, lineHeight: TextUnit = TextUnit.Unspecified,
-    raw: Boolean = false,
+    raw: Boolean = false, family: androidx.compose.ui.text.font.FontFamily? = null,
 ) {
     androidx.compose.foundation.text.BasicText(
         if (raw) text else tr(text), modifier,
-        style = TextStyle(fontFamily = if (display) Display else Lexend, fontWeight = weight, fontSize = size, color = color,
+        style = TextStyle(fontFamily = family ?: if (display) Display else Lexend, fontWeight = weight, fontSize = size, color = color,
             textAlign = align ?: TextAlign.Unspecified, letterSpacing = spacing, lineHeight = lineHeight),
         maxLines = lines, overflow = TextOverflow.Ellipsis,
     )

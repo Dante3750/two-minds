@@ -21,6 +21,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,8 +44,6 @@ import org.json.JSONObject
 val CARDS_COLOR = Color(0xFF0E9F6E)
 private val FELT_TOP = Color(0xFF138A5E)
 private val FELT_BOTTOM = Color(0xFF0A5C40)
-private val CARD_RED = Color(0xFFD7263D)
-private val CARD_BLACK = Color(0xFF15181C)
 private val GOLD_TXT = Color(0xFFFFE08A)
 
 class CardKind(val id: String, val name: String, val sub: String, val players: String, val maxFriends: Int, val glyph: String, val group: String)
@@ -104,79 +106,55 @@ val CARD_RULES = mapOf(
         "Follow suit if you can; trumps beat the rest. First team to win 7 hands wins."),
 )
 
-// ============================================================ a playing card
-/** a real-looking card: corner indexes, a big suit in the middle (or a letter for J Q K), a patterned back */
-@Composable
-fun PlayingCard(c: String?, w: Dp = 56.dp, up: Boolean = true, selected: Boolean = false, glow: Boolean = false, dim: Boolean = false, onClick: (() -> Unit)? = null) {
-    val h = w * 1.4f; val shape = RoundedCornerShape(w / 7)
-    val red = c != null && (c.endsWith("H") || c.endsWith("D"))
-    val ink = if (red) CARD_RED else CARD_BLACK
-    var m = Modifier.width(w).height(h).alpha(if (dim) 0.55f else 1f).shadow(if (selected) 8.dp else 2.dp, shape)
-    if (onClick != null) m = m.press(label = c?.let { cardName(it) } ?: "card", onClick = onClick)
-    Box(m.clip(shape).background(if (up && c != null) Color.White else Color(0xFF1E40AF))
-        .border(if (selected || glow) 2.5.dp else 0.5.dp, when { selected -> Color(0xFFF5B800); glow -> Color(0xFF34D399); else -> Color(0x22000000) }, shape)) {
-        if (!up || c == null) { CardBack(w); return@Box }
-        if (c == "XJ") {
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Txt("🃏", size = (w.value * 0.42f).sp, raw = true); Txt("JOKER", size = (w.value * 0.13f).sp, weight = FontWeight.Bold, color = CARD_RED, raw = true)
-            }
-            return@Box
-        }
-        val rank = when (c[0]) { 'T' -> "10"; else -> c[0].toString() }
-        val suit = suitGlyph(c.last())
-        Column(Modifier.align(Alignment.TopStart).padding(start = w / 14, top = w / 20), horizontalAlignment = Alignment.CenterHorizontally) {
-            Txt(rank, size = (w.value * 0.27f).sp, weight = FontWeight.ExtraBold, color = ink, raw = true)
-            Txt(suit, Modifier.offset(y = (-w.value * 0.06f).dp), size = (w.value * 0.2f).sp, color = ink, raw = true)
-        }
-        if (w >= 44.dp) Column(Modifier.align(Alignment.BottomEnd).padding(end = w / 14, bottom = w / 20).rotate(180f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Txt(rank, size = (w.value * 0.27f).sp, weight = FontWeight.ExtraBold, color = ink, raw = true)
-            Txt(suit, Modifier.offset(y = (-w.value * 0.06f).dp), size = (w.value * 0.2f).sp, color = ink, raw = true)
-        }
-        if (c[0] in "JQK") {
-            Box(Modifier.align(Alignment.Center).size(w * 0.5f, w * 0.62f).clip(RoundedCornerShape(w / 12)).background(ink.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
-                Txt(rank, size = (w.value * 0.38f).sp, weight = FontWeight.Black, color = ink, raw = true)
-            }
-        } else Txt(suit, Modifier.align(Alignment.Center), size = (w.value * (if (c[0] == 'A') 0.62f else 0.46f)).sp, color = ink, raw = true)
-    }
-}
-
-@Composable
-private fun CardBack(w: Dp) {
-    Box(Modifier.fillMaxSize().padding(w / 12).clip(RoundedCornerShape(w / 10)).background(Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1E3A8A)))), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val step = size.width / 5
-            var x = -size.height
-            while (x < size.width) { drawLine(Color.White.copy(alpha = 0.12f), Offset(x, 0f), Offset(x + size.height, size.height), strokeWidth = 2f); x += step }
-        }
-        Txt("2M", size = (w.value * 0.2f).sp, weight = FontWeight.Black, color = Color.White.copy(alpha = 0.85f), raw = true)
-    }
-}
-
 private fun suitGlyph(s: Char) = when (s) { 'S' -> "♠"; 'H' -> "♥"; 'D' -> "♦"; else -> "♣" }
 private fun suitName(s: String) = when (s) { "S" -> "♠ Spades"; "H" -> "♥ Hearts"; "D" -> "♦ Diamonds"; else -> "♣ Clubs" }
+/** the suit's name in the app language, without the font glyph (we draw the symbol ourselves) */
+private fun suitWord(s: String) = tr(suitName(s)).substringAfter(' ')
+
+/** a white pill: drawn suit symbol + its name */
+@Composable
+private fun SuitPill(su: String, prefix: String = "") {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (prefix.isNotEmpty()) Txt(prefix, size = 12.sp, weight = FontWeight.Bold, color = CARD_BLACK, raw = true)
+        SuitIcon(su.firstOrNull() ?: 'S', 14.dp)
+        Txt(suitWord(su), size = 13.sp, weight = FontWeight.Bold, color = if (su == "H" || su == "D") CARD_RED else CARD_BLACK, raw = true)
+    }
+}
 private fun rankName(r: String) = when (r) { "T" -> "10"; else -> r }
-fun cardName(c: String) = if (c == "XJ") "Joker" else rankName(c.take(1)) + suitGlyph(c.last())
 private fun JSONArray?.strs(): List<String> = this?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
 private fun JSONArray?.objs(): List<JSONObject> = this?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
 
 // ============================================================ your hand: a fan that fits the screen; playable cards stand up
 @Composable
-fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<String> = emptySet(), cardW: Dp = 58.dp, onTap: ((String) -> Unit)? = null) {
+fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<String> = emptySet(), cardW: Dp = CARD_W, onTap: ((String) -> Unit)? = null) {
     if (cards.isEmpty()) return
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+    // cards are dealt in one by one the first time the hand shows
+    val dealt = remember { mutableStateMapOf<String, Boolean>() }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         val rows = if (cards.size > 14) cards.chunked((cards.size + 1) / 2) else listOf(cards)
-        val full = maxWidth
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val full = maxWidth - 8.dp
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             rows.forEach { row ->
-                val step = if (row.size <= 1) 0.dp else minOf(cardW + 4.dp, (full - cardW) / (row.size - 1))
+                // overlap so the corner index of every card shows; a gentle arc like a hand of real cards
+                val step = if (row.size <= 1) 0.dp else minOf(cardW * 0.78f, (full - cardW) / (row.size - 1))
                 val total = cardW + step * (row.size - 1)
-                Box(Modifier.fillMaxWidth().height(cardW * 1.4f + 18.dp)) {
-                    Box(Modifier.width(total).height(cardW * 1.4f + 18.dp).align(Alignment.BottomCenter)) {
+                val mid = (row.size - 1) / 2f
+                val tilt = if (row.size <= 1) 0f else minOf(3.2f, 26f / row.size)
+                Box(Modifier.fillMaxWidth().height(cardW * 1.4f + 28.dp)) {
+                    Box(Modifier.width(total).height(cardW * 1.4f + 28.dp).align(Alignment.BottomCenter)) {
                         row.forEachIndexed { i, c ->
                             val ok = playable == null || c in playable
                             val up = playable != null && ok && playable.isNotEmpty()
-                            val lift by animateDpAsState(when { c in selected -> 18.dp; up -> 8.dp; else -> 0.dp }, spring(stiffness = Spring.StiffnessMediumLow), label = "lift")
-                            Box(Modifier.offset(x = step * i, y = 18.dp - lift).testTag("card-$c")) {
+                            val lift by animateDpAsState(when { c in selected -> 22.dp; up -> 10.dp; else -> 0.dp }, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "lift")
+                            val d = i - mid
+                            val arc = (d * d * (if (row.size > 1) 9f / (mid * mid + 1f) else 0f)).dp
+                            val enter = remember(c) { Animatable(if (dealt[c] == true) 1f else 0f) }
+                            LaunchedEffect(c) { if (enter.value < 1f) { delay(i * 45L); enter.animateTo(1f, tween(260, easing = FastOutSlowInEasing)); dealt[c] = true } }
+                            Box(Modifier.offset(x = step * i, y = 22.dp - lift + arc)
+                                .graphicsLayer {
+                                    rotationZ = d * tilt; transformOrigin = TransformOrigin(0.5f, 1.2f)
+                                    alpha = enter.value; translationY = (1f - enter.value) * 160f
+                                }.testTag("card-$c")) {
                                 PlayingCard(c, cardW, selected = c in selected, glow = up && c !in selected,
                                     dim = playable != null && !ok, onClick = if (onTap != null && ok) ({ onTap(c) }) else null)
                             }
@@ -314,9 +292,11 @@ fun CardGameScreen(id: String) {
             delay(if (speed) 1100 else 2500)
         }
     }
+    val haptic = LocalHapticFeedback.current
     fun move(m: JSONObject) {
         if (busy) return; busy = true; err = null
-        s.launch { try { v = s.game.cardMove(id, m); s.refreshInbox() } catch (e: Exception) { err = tr(s.errorText(e)) }; busy = false }
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress); Sfx.play("tap")
+        s.launch { try { v = s.game.cardMove(id, m); s.refreshInbox() } catch (e: Exception) { err = tr(s.errorText(e)); Sfx.play("wrong") }; busy = false }
     }
     val g = v
     val k = cardKind(g?.optString("kind") ?: "rummy")
@@ -450,12 +430,12 @@ private fun MemoryCenter(t: JSONObject, myTurn: Boolean, onPair: (Int, Int) -> U
     val board = t.optJSONArray("board"); val taken = t.optJSONObject("taken") ?: JSONObject()
     var first by remember { mutableStateOf<Int?>(null) }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        (0 until 24).chunked(6).forEach { row ->
+        (0 until 24).chunked(4).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 row.forEach { i ->
                     val c = board?.let { if (it.isNull(i)) null else it.optString(i) }
-                    if (taken.has("$i")) Spacer(Modifier.width(40.dp).height(56.dp))
-                    else PlayingCard(c, 40.dp, up = c != null, selected = first == i,
+                    if (taken.has("$i")) Spacer(Modifier.width(CARD_W).height(CARD_W * 1.4f))
+                    else PlayingCard(c, CARD_W, up = c != null, selected = first == i,
                         onClick = if (myTurn) ({ val f = first; if (f == null) first = i else if (f != i) { first = null; onPair(f, i) } }) else null)
                 }
             }
@@ -465,7 +445,7 @@ private fun MemoryCenter(t: JSONObject, myTurn: Boolean, onPair: (Int, Int) -> U
 }
 
 @Composable
-private fun Pile(c: String?, label: String, w: Dp = 58.dp, up: Boolean = true, count: Int? = null, onClick: (() -> Unit)? = null) {
+private fun Pile(c: String?, label: String, w: Dp = CARD_W, up: Boolean = true, count: Int? = null, onClick: (() -> Unit)? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             if (!up && (count ?: 2) > 1) Box(Modifier.offset(3.dp, 3.dp)) { PlayingCard(null, w, up = false) }
@@ -488,12 +468,10 @@ private fun LastCardCenter(t: JSONObject, myTurn: Boolean, draw: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.Bottom) {
             Pile(null, tr("Draw"), up = false, count = t.optInt("deck"), onClick = if (myTurn) draw else null)
-            Pile(t.optString("top"), tr("Open card"), w = 66.dp)
+            Pile(t.optString("top"), tr("Open card"))
         }
         val su = t.optString("suit")
-        Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 12.dp, vertical = 4.dp)) {
-            Txt(tr(suitName(su)), size = 13.sp, weight = FontWeight.Bold, color = if (su == "H" || su == "D") CARD_RED else CARD_BLACK, raw = true)
-        }
+        SuitPill(su)
         val d2 = t.optInt("draw2")
         if (d2 > 0) Txt(tr("Play a 2 or pick up {0}").replace("{0}", "$d2"), color = GOLD_TXT, weight = FontWeight.Bold, raw = true)
     }
@@ -508,7 +486,7 @@ private fun DrawCenter(t: JSONObject, myTurn: Boolean, kind: String, draw: (Stri
             val top = if (t.isNull("top")) null else t.optString("top")
             Pile(top, tr("Open card"), up = top != null, onClick = if (myTurn && !drawn && top != null) ({ draw("pile") }) else null)
             if (kind == "rummy") Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                PlayingCard(t.optString("wild_card"), 40.dp)
+                PlayingCard(t.optString("wild_card"))
                 Txt(tr("Joker"), Modifier.padding(top = 4.dp), size = 11.sp, color = Color.White.copy(alpha = 0.85f), raw = true)
             }
         }
@@ -526,7 +504,7 @@ private fun WarCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
             listOf(1 - me, me).forEach { s ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Txt(if (s == me) tr("You") else players.getOrNull(s)?.optString("name")?.removeSuffix(" (bot)") ?: "", size = 12.sp, color = Color.White, raw = true)
-                    if (last != null) PopCard(last.optString(s), 66.dp, true, null) else PlayingCard(null, 66.dp, up = false)
+                    if (last != null) PopCard(last.optString(s), CARD_W, true, null) else PlayingCard(null, CARD_W, up = false)
                 }
             }
         }
@@ -536,7 +514,7 @@ private fun WarCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
 @Composable
 private fun SpeedCenter(t: JSONObject) {
     val piles = t.optJSONArray("piles").strs()
-    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { piles.forEachIndexed { i, c -> Pile(c, tr("Pile {0}").replace("{0}", "${i + 1}"), w = 66.dp) } }
+    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { piles.forEachIndexed { i, c -> Pile(c, tr("Pile {0}").replace("{0}", "${i + 1}")) } }
 }
 
 @Composable
@@ -544,7 +522,7 @@ private fun CheatCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
     val last = t.optJSONObject("last"); val shown = t.optJSONObject("shown")
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.padding(6.dp)) {
-            repeat(minOf(4, maxOf(1, t.optInt("pile")))) { i -> Box(Modifier.offset((i * 3).dp, (i * 2).dp).rotate((i * 7 - 8).toFloat())) { PlayingCard(null, 54.dp, up = false) } }
+            repeat(minOf(4, maxOf(1, t.optInt("pile")))) { i -> Box(Modifier.offset((i * 3).dp, (i * 2).dp).rotate((i * 7 - 8).toFloat())) { PlayingCard(null, CARD_W, up = false) } }
         }
         Txt(tr("{0} cards in the pile").replace("{0}", "${t.optInt("pile")}"), size = 12.sp, color = Color.White, raw = true)
         if (last != null) {
@@ -552,7 +530,7 @@ private fun CheatCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
             Txt(tr("{0} says: {1} × {2}").replace("{0}", if (who == me) tr("You") else players.getOrNull(who)?.optString("name")?.removeSuffix(" (bot)") ?: "")
                 .replace("{1}", "${last.optInt("n")}").replace("{2}", rankName(last.optString("rank"))), size = 14.sp, weight = FontWeight.Bold, color = GOLD_TXT, raw = true)
         }
-        if (shown != null) Row(horizontalArrangement = Arrangement.spacedBy((-14).dp)) { shown.optJSONArray("cards").strs().forEach { PlayingCard(it, 40.dp) } }
+        if (shown != null) Row(horizontalArrangement = Arrangement.spacedBy((-30).dp)) { shown.optJSONArray("cards").strs().forEach { PlayingCard(it, CARD_W) } }
         Txt(tr("Next up: {0}s").replace("{0}", rankName(t.optString("rank"))), size = 12.sp, color = Color.White.copy(alpha = 0.85f), raw = true)
     }
 }
@@ -564,7 +542,7 @@ private fun GoFishCenter(t: JSONObject, me: Int) {
         Pile(null, tr("Pond"), up = false, count = t.optInt("deck"))
         if (mine.isNotEmpty()) {
             Txt(tr("Your books"), size = 11.sp, color = Color.White.copy(alpha = 0.85f), raw = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { mine.forEach { r -> PlayingCard(r + "S", 30.dp) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { mine.forEach { r -> Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 3.dp)) { Txt(rankName(r) + " ×4", size = 12.sp, weight = FontWeight.Bold, color = CARD_BLACK, raw = true) } } }
         }
     }
 }
@@ -577,11 +555,9 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (t.has("trump") && !t.isNull("trump")) {
             val tr0 = t.optString("trump")
-            Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                Txt(tr("Trumps: {0}").replace("{0}", tr(suitName(tr0))), size = 12.sp, weight = FontWeight.Bold, color = if (tr0 == "H" || tr0 == "D") CARD_RED else CARD_BLACK, raw = true)
-            }
+            SuitPill(tr0, tr("Trumps:"))
         }
-        Box(Modifier.size(200.dp, 170.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
+        Box(Modifier.size(230.dp, 214.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
             if (shown.isEmpty()) Txt(tr("Waiting for the first card"), Modifier.align(Alignment.Center), size = 12.sp, color = Color.White.copy(alpha = 0.8f), raw = true)
             shown.forEach { x ->
                 val spot = seatSpot(x.optInt("s"), me, n)
@@ -592,7 +568,7 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
                         // the card slides in from the player who played it
                         val a = remember { Animatable(if (trick.isEmpty()) 1f else 0f) }
                         LaunchedEffect(Unit) { a.animateTo(1f, tween(280)) }
-                        Box(Modifier.offset { IntOffset((from.x * (1 - a.value)).toInt(), (from.y * (1 - a.value)).toInt()) }.alpha(a.value)) { PlayingCard(x.optString("c"), 50.dp) }
+                        Box(Modifier.offset { IntOffset((from.x * (1 - a.value)).toInt(), (from.y * (1 - a.value)).toInt()) }.alpha(a.value)) { PlayingCard(x.optString("c")) }
                     }
                 }
             }
@@ -612,7 +588,7 @@ private fun LastCardHand(g: JSONObject, t: JSONObject, myTurn: Boolean, move: (J
                 listOf("S", "H", "D", "C").forEach { su ->
                     Box(Modifier.weight(1f).height(72.dp).press(label = suitName(su)) { s.sheet = null; move(JSONObject().put("play", c).put("suit", su)) }
                         .clip(RoundedCornerShape(14.dp)).background(Color.White).border(1.dp, pal.line2, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        Txt(suitGlyph(su[0]), size = 34.sp, color = if (su == "H" || su == "D") CARD_RED else CARD_BLACK, raw = true)
+                        SuitIcon(su[0], 34.dp)
                     }
                 }
             }
@@ -649,7 +625,7 @@ private fun Groups(groups: List<List<String>>, sel: Collection<String>, onTap: (
         groups.forEachIndexed { i, gr ->
             Column(Modifier.clip(RoundedCornerShape(12.dp)).background(p.s1).border(OUTLINE, CARDS_COLOR.copy(alpha = 0.5f), RoundedCornerShape(12.dp)).padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(horizontalArrangement = Arrangement.spacedBy((-16).dp)) { gr.forEach { c -> PlayingCard(c, 44.dp, selected = c in sel) { onTap(c) } } }
+                Row(horizontalArrangement = Arrangement.spacedBy((-30).dp)) { gr.forEach { c -> PlayingCard(c, CARD_W, selected = c in sel) { onTap(c) } } }
                 if (onBreak != null) Txt(tr("Break"), Modifier.press(label = "Break group") { onBreak(i) }.padding(top = 4.dp), size = 11.sp, color = p.muted, raw = true)
             }
         }
@@ -751,7 +727,7 @@ private fun BidOrPlay(g: JSONObject, t: JSONObject, kind: String, myTurn: Boolea
                 listOf("S", "H", "D", "C").forEach { su ->
                     Box(Modifier.weight(1f).height(64.dp).press(label = suitName(su)) { move(JSONObject().put("trump", su)) }.clip(RoundedCornerShape(14.dp))
                         .background(Color.White).border(1.dp, pal.line2, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        Txt(suitGlyph(su[0]), size = 30.sp, color = if (su == "H" || su == "D") CARD_RED else CARD_BLACK, raw = true)
+                        SuitIcon(su[0], 30.dp)
                     }
                 }
             }
@@ -788,7 +764,7 @@ private fun CardResult(g: JSONObject, k: CardKind) {
     val won = me in winners
     val donkey = k.id == "gadha" && r.optInt("donkey", -1) == me
     val bounce = remember { Animatable(0.6f) }
-    LaunchedEffect(Unit) { bounce.animateTo(1f, spring(dampingRatio = 0.4f)) }
+    LaunchedEffect(Unit) { if (won) Sfx.play("win"); bounce.animateTo(1f, spring(dampingRatio = 0.4f)) }
     CardBox(border = if (won) p.gold else null) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Txt(if (won) "🏆" else if (donkey) "🫏" else "🃏", Modifier.scale(bounce.value), size = 52.sp, raw = true)
