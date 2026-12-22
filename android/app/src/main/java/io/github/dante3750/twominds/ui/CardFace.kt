@@ -3,6 +3,11 @@ package io.github.dante3750.twominds.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import io.github.dante3750.twominds.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -31,12 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** One size for every card in the app, so hands, piles and tables all match. */
-val CARD_W = 60.dp
+val CARD_W = 64.dp
 val CARD_RED = Color(0xFFC8102E)
 val CARD_BLACK = Color(0xFF16181D)
-private val FACE_TOP = Color(0xFFFFFFFF)
-private val FACE_BOTTOM = Color(0xFFF3F1EC)
-private val EDGE = Color(0xFFCFCBC2)
 private val SELECT = Color(0xFFF5B800)
 private val GOLD = Color(0xFFD4A63A)
 
@@ -93,149 +95,88 @@ fun SuitIcon(s: Char, size: Dp = 14.dp, color: Color? = null) {
     Canvas(Modifier.size(size)) { suit(s, center, this.size.minDimension, c) }
 }
 
-// where the pips go on number cards (x, y in 0..1 of the middle area); bottom-half pips are drawn upside down
-private val PIPS: Map<Int, List<Pair<Float, Float>>> = mapOf(
-    2 to listOf(.5f to 0f, .5f to 1f),
-    3 to listOf(.5f to 0f, .5f to .5f, .5f to 1f),
-    4 to listOf(0f to 0f, 1f to 0f, 0f to 1f, 1f to 1f),
-    5 to listOf(0f to 0f, 1f to 0f, .5f to .5f, 0f to 1f, 1f to 1f),
-    6 to listOf(0f to 0f, 1f to 0f, 0f to .5f, 1f to .5f, 0f to 1f, 1f to 1f),
-    7 to listOf(0f to 0f, 1f to 0f, .5f to .25f, 0f to .5f, 1f to .5f, 0f to 1f, 1f to 1f),
-    8 to listOf(0f to 0f, 1f to 0f, .5f to .25f, 0f to .5f, 1f to .5f, .5f to .75f, 0f to 1f, 1f to 1f),
-    9 to listOf(0f to 0f, 1f to 0f, 0f to .333f, 1f to .333f, .5f to .5f, 0f to .667f, 1f to .667f, 0f to 1f, 1f to 1f),
-    10 to listOf(0f to 0f, 1f to 0f, .5f to .167f, 0f to .333f, 1f to .333f, 0f to .667f, 1f to .667f, .5f to .833f, 0f to 1f, 1f to 1f),
+// the card art: a classic public-domain deck (Byron Knoll's "Vector Playing Cards"), drawn to WebP in res/drawable-nodpi
+private val FACES: Map<String, Int> = mapOf(
+    "2S" to R.drawable.card_2s,
+    "2H" to R.drawable.card_2h,
+    "2D" to R.drawable.card_2d,
+    "2C" to R.drawable.card_2c,
+    "3S" to R.drawable.card_3s,
+    "3H" to R.drawable.card_3h,
+    "3D" to R.drawable.card_3d,
+    "3C" to R.drawable.card_3c,
+    "4S" to R.drawable.card_4s,
+    "4H" to R.drawable.card_4h,
+    "4D" to R.drawable.card_4d,
+    "4C" to R.drawable.card_4c,
+    "5S" to R.drawable.card_5s,
+    "5H" to R.drawable.card_5h,
+    "5D" to R.drawable.card_5d,
+    "5C" to R.drawable.card_5c,
+    "6S" to R.drawable.card_6s,
+    "6H" to R.drawable.card_6h,
+    "6D" to R.drawable.card_6d,
+    "6C" to R.drawable.card_6c,
+    "7S" to R.drawable.card_7s,
+    "7H" to R.drawable.card_7h,
+    "7D" to R.drawable.card_7d,
+    "7C" to R.drawable.card_7c,
+    "8S" to R.drawable.card_8s,
+    "8H" to R.drawable.card_8h,
+    "8D" to R.drawable.card_8d,
+    "8C" to R.drawable.card_8c,
+    "9S" to R.drawable.card_9s,
+    "9H" to R.drawable.card_9h,
+    "9D" to R.drawable.card_9d,
+    "9C" to R.drawable.card_9c,
+    "TS" to R.drawable.card_10s,
+    "TH" to R.drawable.card_10h,
+    "TD" to R.drawable.card_10d,
+    "TC" to R.drawable.card_10c,
+    "JS" to R.drawable.card_js,
+    "JH" to R.drawable.card_jh,
+    "JD" to R.drawable.card_jd,
+    "JC" to R.drawable.card_jc,
+    "QS" to R.drawable.card_qs,
+    "QH" to R.drawable.card_qh,
+    "QD" to R.drawable.card_qd,
+    "QC" to R.drawable.card_qc,
+    "KS" to R.drawable.card_ks,
+    "KH" to R.drawable.card_kh,
+    "KD" to R.drawable.card_kd,
+    "KC" to R.drawable.card_kc,
+    "AS" to R.drawable.card_as,
+    "AH" to R.drawable.card_ah,
+    "AD" to R.drawable.card_ad,
+    "AC" to R.drawable.card_ac,
+    "XJ" to R.drawable.card_joker,
 )
+/** real cards are 2.5 x 3.5 in; the art is 240 x 350 */
+const val CARD_RATIO = 1.457f
 
 /**
  * A playing card. Every card in the app uses this, at one size (CARD_W) unless a grid needs smaller.
- * Face: rank and suit in the top-left corner (what you read when cards overlap), real pip layouts for 2-10,
- * framed court cards, a big ace. Back: deep red with a gold frame and lattice.
- * selected = lifted with a gold edge; dim = can't be played now (a soft grey veil, still readable).
+ * Classic faces (the index in the top-left is what you read when cards overlap), a red-and-gold back,
+ * a flip when it turns face up. selected = gold edge; glow = can play it; dim = can't play it now.
  */
 @Composable
 fun PlayingCard(c: String?, w: Dp = CARD_W, up: Boolean = true, selected: Boolean = false, glow: Boolean = false, dim: Boolean = false, onClick: (() -> Unit)? = null) {
-    val h = w * 1.4f
-    val shape = RoundedCornerShape(w * 0.09f)
-    // turning over: when a card goes from face-down to face-up it flips
-    val flip = remember { Animatable(if (up && c != null) 0f else 180f) }
-    LaunchedEffect(up && c != null) { flip.animateTo(if (up && c != null) 0f else 180f, tween(320)) }
+    val h = w * CARD_RATIO
+    val shape = RoundedCornerShape(w * 0.065f)
+    val face = up && c != null
+    val flip = remember { Animatable(if (face) 0f else 180f) }
+    LaunchedEffect(face) { flip.animateTo(if (face) 0f else 180f, tween(340)) }
     val showFace = flip.value < 90f
     var m = Modifier.width(w).height(h)
         .graphicsLayer { rotationY = flip.value; cameraDistance = 12f * density }
-        .shadow(if (selected) 10.dp else if (glow) 5.dp else 2.dp, shape, ambientColor = Color.Black, spotColor = if (glow) Color(0xFF0E9F6E) else Color.Black)
+        .shadow(if (selected) 12.dp else if (glow) 6.dp else 3.dp, shape, ambientColor = Color.Black, spotColor = if (glow) Color(0xFF16A34A) else Color.Black)
     if (onClick != null) m = m.press(label = c?.let { cardLabel(it) } ?: "card", onClick = onClick)
-    Box(m.clip(shape)) {
-        if (!showFace || c == null) {
-            Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) { CardBack() }
-        } else {
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(FACE_TOP, FACE_BOTTOM)))) { CardFace(c, w) }
-        }
-        // edges, selection, and the "can't play this now" veil
-        Box(Modifier.fillMaxSize().border(if (selected) 2.5.dp else if (glow) 2.dp else 1.dp, if (selected) SELECT else if (glow) Color(0xFF22C55E) else EDGE, shape))
-        if (dim) Box(Modifier.fillMaxSize().background(Color(0xFF0F172A).copy(alpha = 0.32f)))
+    Box(m.clip(shape).background(Color.White)) {
+        val res = if (showFace && c != null) FACES[c] ?: R.drawable.card_back else R.drawable.card_back
+        Image(painterResource(res), null, Modifier.fillMaxSize().graphicsLayer { if (!showFace) rotationY = 180f }, contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.High)
+        if (selected || glow) Box(Modifier.fillMaxSize().border(if (selected) 3.dp else 2.dp, if (selected) SELECT else Color(0xFF22C55E), shape))
+        if (dim) Box(Modifier.fillMaxSize().background(Color(0xFF0F172A).copy(alpha = 0.38f)))
     }
 }
 
 fun cardLabel(c: String) = if (c == "XJ") "Joker" else when (c[0]) { 'T' -> "10"; else -> c[0].toString() } + when (c.last()) { 'S' -> " of spades"; 'H' -> " of hearts"; 'D' -> " of diamonds"; else -> " of clubs" }
-
-@Composable
-private fun CardFace(c: String, w: Dp) {
-    if (c == "XJ") { JokerFace(w); return }
-    val s = c.last(); val r = c[0]
-    val ink = if (s == 'H' || s == 'D') CARD_RED else CARD_BLACK
-    val rank = if (r == 'T') "10" else r.toString()
-    val scale = w.value / 60f
-    // corner index (top-left), the part you see when cards overlap in a hand
-    Column(Modifier.padding(start = (4 * scale).dp, top = (3 * scale).dp).width((16 * scale).dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Txt(rank, size = ((if (rank == "10") 15 else 17) * scale).sp, weight = FontWeight.Black, color = ink, raw = true, lines = 1,
-            spacing = (if (rank == "10") (-1.2 * scale) else 0.0).sp, family = FontFamily.Serif)
-        SuitIcon(s, (12 * scale).dp, ink)
-    }
-    // the middle
-    Canvas(Modifier.fillMaxSize()) {
-        val W = size.width; val H = size.height
-        val n = when (r) { 'A' -> 1; 'T' -> 10; 'J', 'Q', 'K' -> 0; else -> r.digitToInt() }
-        when {
-            n == 1 -> suit(s, Offset(W * 0.56f, H * 0.56f), W * (if (s == 'S') 0.56f else 0.48f), ink)
-            n >= 2 -> {
-                // the pip area sits right of the corner index so overlapping hands stay readable
-                val left = W * 0.40f; val right = W * 0.80f; val top = H * 0.17f; val bottom = H * 0.86f
-                val pip = W * (if (n >= 9) 0.17f else 0.2f)
-                PIPS[n]?.forEach { (x, y) ->
-                    val at = Offset(left + (right - left) * x, top + (bottom - top) * y)
-                    if (y > 0.5f) rotate(180f, at) { suit(s, at, pip, ink) } else suit(s, at, pip, ink)
-                }
-            }
-            else -> court(r, s, ink, W, H)
-        }
-    }
-}
-
-/** J, Q, K: a framed panel in the card's colours with a crown, the letter and the suit */
-private fun DrawScope.court(r: Char, s: Char, ink: Color, W: Float, H: Float) {
-    val l = W * 0.30f; val t = H * 0.12f; val pw = W * 0.62f; val ph = H * 0.8f
-    val tint = when (r) { 'K' -> Color(0xFFFFF1C9); 'Q' -> Color(0xFFFDE2E7); else -> Color(0xFFE3ECFF) }
-    drawRoundRect(tint, Offset(l, t), Size(pw, ph), CornerRadius(W * 0.06f))
-    drawRoundRect(GOLD, Offset(l, t), Size(pw, ph), CornerRadius(W * 0.06f), style = Stroke(W * 0.025f))
-    drawRoundRect(ink.copy(alpha = 0.55f), Offset(l + W * 0.04f, t + W * 0.04f), Size(pw - W * 0.08f, ph - W * 0.08f), CornerRadius(W * 0.04f), style = Stroke(W * 0.01f))
-    // a crown (K, Q) or a feathered cap (J)
-    val cx = l + pw / 2; val cy = t + ph * 0.28f; val cw = pw * 0.56f
-    val p = Path()
-    if (r == 'J') {
-        p.moveTo(cx - cw / 2, cy + cw * 0.22f); p.quadraticBezierTo(cx - cw * 0.1f, cy - cw * 0.45f, cx + cw / 2, cy - cw * 0.05f)
-        p.quadraticBezierTo(cx + cw * 0.2f, cy + cw * 0.05f, cx + cw / 2, cy + cw * 0.22f); p.close()
-    } else {
-        p.moveTo(cx - cw / 2, cy + cw * 0.25f); p.lineTo(cx - cw / 2, cy - cw * 0.2f); p.lineTo(cx - cw / 4, cy + cw * 0.02f)
-        p.lineTo(cx, cy - cw * 0.32f); p.lineTo(cx + cw / 4, cy + cw * 0.02f); p.lineTo(cx + cw / 2, cy - cw * 0.2f); p.lineTo(cx + cw / 2, cy + cw * 0.25f); p.close()
-    }
-    drawPath(p, GOLD); drawPath(p, ink.copy(alpha = 0.7f), style = Stroke(W * 0.012f))
-    if (r != 'J') listOf(-0.5f, 0f, 0.5f).forEach { k -> drawCircle(if (r == 'K') CARD_RED else Color(0xFF2563EB), W * 0.022f, Offset(cx + cw * k, cy - cw * (if (k == 0f) 0.34f else 0.22f))) }
-    // the suit under the crown, big
-    suit(s, Offset(cx, t + ph * 0.66f), pw * 0.5f, ink)
-}
-
-@Composable
-private fun JokerFace(w: Dp) {
-    val scale = w.value / 60f
-    Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            val W = size.width; val H = size.height
-            // a jester's hat
-            val cx = W * 0.55f; val cy = H * 0.52f; val hw = W * 0.5f
-            listOf(Color(0xFFC8102E) to -1f, Color(0xFF2563EB) to 0f, Color(0xFF16A34A) to 1f).forEach { (col, k) ->
-                val p = Path(); p.moveTo(cx - hw * 0.35f, cy + hw * 0.3f); p.quadraticBezierTo(cx + k * hw * 0.25f, cy - hw * 0.1f, cx + k * hw * 0.55f, cy - hw * 0.55f)
-                p.lineTo(cx + hw * 0.35f, cy + hw * 0.3f); p.close(); drawPath(p, col)
-                drawCircle(GOLD, W * 0.04f, Offset(cx + k * hw * 0.55f, cy - hw * 0.55f))
-            }
-            drawRoundRect(GOLD, Offset(cx - hw * 0.4f, cy + hw * 0.28f), Size(hw * 0.8f, hw * 0.14f), CornerRadius(W * 0.03f))
-        }
-        Column(Modifier.padding(start = (4 * scale).dp, top = (3 * scale).dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            "JOKER".forEach { ch -> Txt(ch.toString(), size = (9 * scale).sp, weight = FontWeight.Black, color = CARD_RED, raw = true, lines = 1) }
-        }
-    }
-}
-
-@Composable
-private fun CardBack() {
-    Canvas(Modifier.fillMaxSize()) {
-        val W = size.width; val H = size.height
-        drawRect(Brush.linearGradient(listOf(Color(0xFF9F1239), Color(0xFF6B0F2A)), Offset.Zero, Offset(W, H)))
-        val inset = W * 0.07f
-        drawRoundRect(GOLD, Offset(inset, inset), Size(W - inset * 2, H - inset * 2), CornerRadius(W * 0.05f), style = Stroke(W * 0.02f))
-        // lattice
-        translate(inset, inset) {
-            val iw = W - inset * 2; val ih = H - inset * 2; val step = iw / 5
-            var x = -ih
-            while (x < iw + ih) {
-                drawLine(Color.White.copy(alpha = 0.10f), Offset(x, 0f), Offset(x + ih, ih), strokeWidth = W * 0.012f)
-                drawLine(Color.White.copy(alpha = 0.10f), Offset(x, ih), Offset(x + ih, 0f), strokeWidth = W * 0.012f)
-                x += step
-            }
-        }
-        // the emblem
-        val c = Offset(W / 2, H / 2)
-        drawCircle(Color(0xFF6B0F2A), W * 0.2f, c); drawCircle(GOLD, W * 0.2f, c, style = Stroke(W * 0.02f))
-        suit('S', Offset(c.x - W * 0.07f, c.y - W * 0.05f), W * 0.12f, GOLD); suit('H', Offset(c.x + W * 0.07f, c.y - W * 0.05f), W * 0.12f, GOLD)
-        suit('C', Offset(c.x - W * 0.07f, c.y + W * 0.08f), W * 0.12f, GOLD); suit('D', Offset(c.x + W * 0.07f, c.y + W * 0.08f), W * 0.12f, GOLD)
-    }
-}

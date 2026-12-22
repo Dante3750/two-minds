@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -42,7 +43,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 val CARDS_COLOR = Color(0xFF0E9F6E)
-private val FELT_TOP = Color(0xFF138A5E)
+private val FELT_TOP = Color(0xFF1A9A6A)
 private val FELT_BOTTOM = Color(0xFF0A5C40)
 private val GOLD_TXT = Color(0xFFFFE08A)
 
@@ -140,8 +141,8 @@ fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<St
                 val total = cardW + step * (row.size - 1)
                 val mid = (row.size - 1) / 2f
                 val tilt = if (row.size <= 1) 0f else minOf(3.2f, 26f / row.size)
-                Box(Modifier.fillMaxWidth().height(cardW * 1.4f + 28.dp)) {
-                    Box(Modifier.width(total).height(cardW * 1.4f + 28.dp).align(Alignment.BottomCenter)) {
+                Box(Modifier.fillMaxWidth().height(cardW * CARD_RATIO + 28.dp)) {
+                    Box(Modifier.width(total).height(cardW * CARD_RATIO + 28.dp).align(Alignment.BottomCenter)) {
                         row.forEachIndexed { i, c ->
                             val ok = playable == null || c in playable
                             val up = playable != null && ok && playable.isNotEmpty()
@@ -376,16 +377,26 @@ private fun ThinkingDots() {
 private fun Table(g: JSONObject, k: CardKind, players: List<JSONObject>, me: Int, turn: Int, t: JSONObject, center: @Composable BoxScope.() -> Unit) {
     val n = players.size
     val shape = RoundedCornerShape(28.dp)
-    Box(Modifier.fillMaxWidth().shadow(6.dp, shape).clip(shape).background(Brush.radialGradient(listOf(FELT_TOP, FELT_BOTTOM), radius = 900f))
-        .border(5.dp, Color(0xFF6B3F1F), shape).padding(horizontal = 10.dp, vertical = 12.dp)) {
+    // a polished wooden rim, a thin gold inlay, then the felt with a soft light over the middle
+    Box(Modifier.fillMaxWidth().shadow(10.dp, shape).clip(shape)
+        .background(Brush.verticalGradient(listOf(Color(0xFF8A5530), Color(0xFF5A3218), Color(0xFF3E220F)))).padding(6.dp)
+        .clip(RoundedCornerShape(23.dp)).background(Color(0xFFD9B26A)).padding(1.5.dp)
+        .clip(RoundedCornerShape(22.dp)).background(FELT_BOTTOM)
+        .drawBehind {
+            drawRect(Brush.radialGradient(listOf(FELT_TOP, FELT_BOTTOM, Color(0xFF06402C)), center = Offset(size.width / 2, size.height * 0.45f), radius = size.maxDimension * 0.75f))
+            // fine weave of the cloth
+            var y = 0f; val step = 3.dp.toPx()
+            while (y < size.height) { drawLine(Color.Black.copy(alpha = 0.035f), Offset(0f, y), Offset(size.width, y), 1f); y += step }
+        }
+        .padding(horizontal = 8.dp, vertical = 12.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val spots = players.indices.associateWith { seatSpot(it, me, n) }
             spots.filterValues { it == "top" }.keys.forEach { Seat(players[it], it, it == turn, g, k, t) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 val side = spots.values.any { it == "left" || it == "right" }
-                if (side) Box(Modifier.width(70.dp)) { spots.filterValues { it == "left" }.keys.forEach { Seat(players[it], it, it == turn, g, k, t) } }
+                if (side) Box(Modifier.width(62.dp)) { spots.filterValues { it == "left" }.keys.forEach { Seat(players[it], it, it == turn, g, k, t) } }
                 Box(Modifier.weight(1f).heightIn(min = 150.dp), contentAlignment = Alignment.Center, content = center)
-                if (side) Box(Modifier.width(70.dp)) { spots.filterValues { it == "right" }.keys.forEach { Seat(players[it], it, it == turn, g, k, t) } }
+                if (side) Box(Modifier.width(62.dp)) { spots.filterValues { it == "right" }.keys.forEach { Seat(players[it], it, it == turn, g, k, t) } }
             }
             g.optJSONArray("log").strs().lastOrNull()?.let { l ->
                 Box(Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 12.dp, vertical = 5.dp)) {
@@ -434,7 +445,7 @@ private fun MemoryCenter(t: JSONObject, myTurn: Boolean, onPair: (Int, Int) -> U
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 row.forEach { i ->
                     val c = board?.let { if (it.isNull(i)) null else it.optString(i) }
-                    if (taken.has("$i")) Spacer(Modifier.width(CARD_W).height(CARD_W * 1.4f))
+                    if (taken.has("$i")) Spacer(Modifier.width(CARD_W).height(CARD_W * CARD_RATIO))
                     else PlayingCard(c, CARD_W, up = c != null, selected = first == i,
                         onClick = if (myTurn) ({ val f = first; if (f == null) first = i else if (f != i) { first = null; onPair(f, i) } }) else null)
                 }
@@ -557,7 +568,7 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
             val tr0 = t.optString("trump")
             SuitPill(tr0, tr("Trumps:"))
         }
-        Box(Modifier.size(230.dp, 214.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
+        Box(Modifier.widthIn(max = 240.dp).fillMaxWidth().height(CARD_W * CARD_RATIO * 2 + 30.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
             if (shown.isEmpty()) Txt(tr("Waiting for the first card"), Modifier.align(Alignment.Center), size = 12.sp, color = Color.White.copy(alpha = 0.8f), raw = true)
             shown.forEach { x ->
                 val spot = seatSpot(x.optInt("s"), me, n)
@@ -568,7 +579,8 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
                         // the card slides in from the player who played it
                         val a = remember { Animatable(if (trick.isEmpty()) 1f else 0f) }
                         LaunchedEffect(Unit) { a.animateTo(1f, tween(280)) }
-                        Box(Modifier.offset { IntOffset((from.x * (1 - a.value)).toInt(), (from.y * (1 - a.value)).toInt()) }.alpha(a.value)) { PlayingCard(x.optString("c")) }
+                        val tilt = remember { ((x.optString("c").hashCode() % 9) - 4).toFloat() }
+                        Box(Modifier.offset { IntOffset((from.x * (1 - a.value)).toInt(), (from.y * (1 - a.value)).toInt()) }.rotate(tilt * a.value).alpha(a.value)) { PlayingCard(x.optString("c")) }
                     }
                 }
             }

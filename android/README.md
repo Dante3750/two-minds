@@ -22,3 +22,7 @@ JDK 17, Gradle 8.9+ and the Android SDK (platform 35): `cd android && gradle ass
 `app/sideload.keystore` (password `twominds`) is committed on purpose so every build installs over the last one.
 Fine for sharing the APK directly, not for Google Play. Set `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
 `KEY_PASSWORD` to use a private key instead.
+
+## Card art
+The playing-card faces in `app/src/main/res/drawable-nodpi/card_*.webp` come from Byron Knoll's
+"Vector Playing Cards" (public domain; via github.com/notpeter/Vector-Playing-Cards). The card back is our own.
