@@ -105,6 +105,7 @@ fun HomeScreen() {
         }
 
         DailyQuestionCard()
+        WeekMissions(prof)
 
         SectionHead(if (mine.isNotEmpty()) "Your topics" else "Popular topics", "All ${s.playable.size}") { s.go(Route.Topics) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -246,5 +247,32 @@ fun WrappedSheet(x: org.json.JSONObject) {
     }
     Btn("Share my week", Modifier.fillMaxWidth(), kind = "green", icon = "share") {
         share(ctx, tr("My week in Two Minds:") + "\n" + lines.joinToString("\n") { "• " + it.second } + "\n" + ShareCard.PLAY)
+    }
+}
+
+/** three goals for the week, reset every Monday: a reason to come back that isn't just the streak */
+@Composable
+private fun WeekMissions(prof: io.github.dante3750.twominds.data.Profile) {
+    val p = pal
+    val goals = listOf(
+        Triple("gamepad", tr("Play 10 games"), prof.weekGames to 10),
+        Triple("star", tr("Score 1,000 league points"), prof.weekPoints to 1000),
+        Triple("flame", tr("Keep a 5-day streak"), prof.streakCur to 5),
+    )
+    val done = goals.count { (_, _, v) -> v.first >= v.second }
+    SectionHead(tr("This week's missions · {0}/3").replace("{0}", "$done"))
+    CardBox(pad = 14.dp) {
+        goals.forEach { (icon, title, v) ->
+            val (have, need) = v; val ok = have >= need
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(34.dp).clip(CircleShape).background(if (ok) p.good.copy(alpha = 0.15f) else p.s2), contentAlignment = Alignment.Center) {
+                    Icon(if (ok) "check" else icon, 17.dp, if (ok) p.good else p.muted, 2.2f)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row { Txt(title, Modifier.weight(1f), size = 14.sp, weight = FontWeight.SemiBold, raw = true); Small("${minOf(have, need)}/$need") }
+                    Bar(minOf(1f, have.toFloat() / need))
+                }
+            }
+        }
     }
 }

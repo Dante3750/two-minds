@@ -43,7 +43,7 @@ fun CoupleScreen() {
         TopBar("Couple corner")
         val cp = c
         when {
-            failed != null && cp == null -> Small(failed!!)
+            failed != null && cp == null -> ErrorBox(failed!!) { failed = null; s.launch { try { c = s.game.couple() } catch (e: ApiException) { failed = e.message } } }
             cp == null -> Skeleton()
             cp.partner == null -> PickPartner(cp) { c = it }
             else -> {
