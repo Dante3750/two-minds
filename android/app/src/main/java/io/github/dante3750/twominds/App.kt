@@ -219,7 +219,7 @@ private fun NetBanner(s: AppState) {
         fun now() = cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
         online = now()
         val cb = object : android.net.ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(n: android.net.Network) { if (!online) { online = true; s.launch { try { s.refreshProfile(); s.refreshInbox() } catch (_: Exception) { } } } }
+            override fun onAvailable(n: android.net.Network) { if (!online) { online = true; if (s.offline) s.retry() else s.launch { try { s.refreshProfile(); s.refreshInbox() } catch (_: Exception) { } } } }
             override fun onLost(n: android.net.Network) { online = now() }
         }
         try { cm.registerDefaultNetworkCallback(cb) } catch (_: Exception) { }

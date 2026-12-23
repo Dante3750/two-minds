@@ -487,8 +487,9 @@ try:
     adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
     check('offline: shows the no-internet screen', wait('No internet', 25) is not None); shot('56_offline')
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(6)
-    tap('Try again')
-    check('offline: Try again brings the app back', wait('Find an opponent', 30) is not None)
+    # the app reconnects by itself when the internet is back; Try again is there if it hasn't yet
+    if wait('Find an opponent', 12) is None and wait('Try again', 3) is not None: tap('Try again')
+    check('offline: the app comes back when the internet does', wait('Find an opponent', 30) is not None)
 
     # guests: sign out, try the app as a guest, then leave the guest account
     try:
