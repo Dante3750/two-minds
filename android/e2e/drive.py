@@ -488,7 +488,7 @@ try:
     # with a saved copy the app opens straight away and says it's offline; on a first start it shows the no-internet screen
     # (the screen dump can't settle while the app keeps retrying offline, so also accept "our app is up front and didn't crash")
     time.sleep(6)
-    up_front = PKG.encode() in adb('shell', 'dumpsys', 'activity', 'activities', out=True).split(b'mResumedActivity')[-1][:200] if b'mResumedActivity' in adb('shell', 'dumpsys', 'activity', 'activities', out=True) else False
+    up_front = any(b'ResumedActivity' in l and PKG.encode() in l for l in adb('shell', 'dumpsys', 'activity', 'activities', out=True).splitlines())
     check('offline: opens from the saved copy, or says there is no internet', (wait('Find an opponent', 15) or wait('No internet', 3)) is not None or up_front); shot('56_offline')
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(6)
     # the app reconnects by itself when the internet is back; Try again is there if it hasn't yet
