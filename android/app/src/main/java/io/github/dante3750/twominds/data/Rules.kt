@@ -29,7 +29,7 @@ data class Badge(val id: String, val name: String, val text: String, val icon: S
     val rarity: String get() = when (id) {
         "streak30", "festive26", "t_gold" -> "legendary"
         "t_silver", "score140", "topics12", "streak7", "picasso", "songbird", "art_duo", "in_sync" -> "epic"
-        "t_bronze", "win10", "streak3", "perfect", "ldw", "live_win", "sharp_eye", "good_ear" -> "rare"
+        "t_bronze", "card_win10", "card_kinds5", "win10", "streak3", "perfect", "ldw", "live_win", "sharp_eye", "good_ear" -> "rare"
         else -> "common"
     }
 }
@@ -41,6 +41,7 @@ private val BADGE_COLORS = mapOf(
     "live_win" to (0xFFA5B4FCL to 0xFF4338CAL), "squad" to (0xFFF9A8D4L to 0xFFDB2777L), "picasso" to (0xFFFCD34DL to 0xFFE11D48L),
     "sharp_eye" to (0xFF86EFACL to 0xFF15803DL), "art_duo" to (0xFFFDBA74L to 0xFFC2410CL), "songbird" to (0xFFD8B4FEL to 0xFF7E22CEL),
     "good_ear" to (0xFFA78BFAL to 0xFF5B21B6L), "in_sync" to (0xFFF9A8D4L to 0xFFBE185DL), "festive26" to (0xFFBAE6FDL to 0xFF0284C7L),
+    "card_win" to (0xFF93C5FDL to 0xFF1D4ED8L), "card_win10" to (0xFFFCA5A5L to 0xFFB91C1CL), "card_kinds5" to (0xFFFDE68AL to 0xFFB45309L),
     "t_gold" to (0xFFFFE082L to 0xFFB8860BL), "t_silver" to (0xFFF1F5F9L to 0xFF64748BL), "t_bronze" to (0xFFFCD9B6L to 0xFF9A5A32L),
 )
 val BADGES = listOf(
@@ -58,6 +59,8 @@ val BADGES = listOf(
     Badge("festive26", "Winter Fest 2026", "Play 5 matches during Winter Fest", "snow"),
     Badge("t_gold", "Tournament champion", "Win a weekend tournament", "crown"), Badge("t_silver", "Tournament runner-up", "Finish 2nd in a weekend tournament", "trophy"),
     Badge("t_bronze", "Tournament podium", "Finish 3rd in a weekend tournament", "trophy"),
+    Badge("card_win", "Card shark", "Win a card game", "starf"), Badge("card_win10", "High roller", "Win 10 card games", "crown"),
+    Badge("card_kinds5", "Card master", "Win 5 different card games", "award"),
 )
 
 fun initial(name: String): String {

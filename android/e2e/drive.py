@@ -485,7 +485,8 @@ try:
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); time.sleep(3)
     adb('shell', 'am', 'force-stop', PKG); time.sleep(1)
     adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
-    check('offline: shows the no-internet screen', wait('No internet', 25) is not None); shot('56_offline')
+    # with a saved copy the app opens straight away and says it's offline; on a first start it shows the no-internet screen
+    check('offline: says so', (wait("You're offline", 25, exact=False) or wait('No internet', 5)) is not None); shot('56_offline')
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(6)
     # the app reconnects by itself when the internet is back; Try again is there if it hasn't yet
     if wait('Find an opponent', 12) is None and wait('Try again', 3) is not None: tap('Try again')

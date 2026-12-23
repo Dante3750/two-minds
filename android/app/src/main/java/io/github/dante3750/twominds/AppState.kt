@@ -55,7 +55,7 @@ val DAILY = Topic("daily", "Daily Duel", "sun", "#ffc53d", "all")
 class AppState(ctx: Context) {
     val app: Context = ctx.applicationContext
     val api = Api(app)
-    val game = Game(api)
+    val game = Game(api).also { it.cache = ctx.applicationContext.getSharedPreferences("cache", Context.MODE_PRIVATE) }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -233,6 +233,8 @@ class AppState(ctx: Context) {
         launch { try { config = game.config() } catch (_: Exception) { } }
         launch { CrashLog.sendPending(app, api) }
         if (!api.signedIn) { signedIn = false; ready = true; return@launch }
+        // open straight away with what we had last time; fresh data replaces it a moment later
+        if (profile == null) game.cachedMe()?.let { cached -> profile = cached; game.cachedTopics()?.let { topics = it }; ready = true }
         coroutineScope { launch { refreshProfile() }; launch { refreshTopics() }; launch { refreshInbox() } }
         ready = true
         checkWhatsNew()
@@ -253,7 +255,7 @@ class AppState(ctx: Context) {
     }
     fun onSignedIn() { signedIn = true; ready = false; resetTo(Route.Home); prefs.edit().putString("whats_new", WHATS_NEW_ID).apply(); loadAll() }
     fun signOut() {
-        profile = null; signedIn = false; resetTo(Route.Home)
+        profile = null; signedIn = false; game.clearCache(); resetTo(Route.Home)
         scope.launch { Push.forget(app, api); api.signOut() }      // this phone stops getting that account's notifications
     }
 

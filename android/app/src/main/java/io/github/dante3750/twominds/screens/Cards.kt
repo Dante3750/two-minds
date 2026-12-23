@@ -380,6 +380,18 @@ fun CardGameScreen(id: String) {
         val myTurn = !done && (turn == me || k.id == "speed") && !busy
         if (!done) TurnBanner(if (k.id == "speed") tr("Go go go! Play as fast as you can") else if (turn == me) tr("Your turn")
             else tr("{0} is thinking…").replace("{0}", players.getOrNull(turn)?.optString("name")?.removeSuffix(" (bot)") ?: ""), turn == me || k.id == "speed")
+        // with real people at the table: nudge whoever is taking ages, and send quick reactions
+        val humans = players.withIndex().filter { (i, pl) -> i != me && pl.optJSONObject("card") != null }
+        if (!done && k.id != "speed" && turn >= 0 && turn != me && players.getOrNull(turn)?.optJSONObject("card") != null) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Row(Modifier.clip(RoundedCornerShape(50)).border(1.dp, pal.line2, RoundedCornerShape(50)).press(label = "Nudge") {
+                    s.launch { val r = try { s.game.cardNudge(id) } catch (e: Exception) { s.errorText(e) }; s.toast(when (r) { "nudged" -> tr("Nudged!"); "too soon" -> tr("You nudged them a moment ago"); else -> tr(r) }) }
+                }.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon("bell", 15.dp, BLUE); Txt(tr("Nudge {0}").replace("{0}", players[turn].optString("name")), size = 13.sp, weight = FontWeight.SemiBold, color = BLUE, raw = true)
+                }
+            }
+        }
+        if (humans.isNotEmpty()) Reactions(id, players, me)
         Table(g, k, players, me, turn, t) {
             when (k.id) {
                 "memory" -> MemoryCenter(t, myTurn) { a, b -> move(JSONObject().put("a", a).put("b", b)) }
@@ -413,6 +425,39 @@ fun CardGameScreen(id: String) {
         }
     }
     Confetti(iWon)
+    }
+}
+
+/** quick emoji at the table: yours go out with a tap, theirs pop up for a few seconds */
+@Composable
+private fun Reactions(id: String, players: List<JSONObject>, me: Int) {
+    val s = LocalApp.current; val p = pal
+    var shown by remember { mutableStateOf<Pair<String, Long>?>(null) }
+    LaunchedEffect(id) {
+        var after = 0L; var first = true
+        while (isActive) {
+            try {
+                val r = s.game.cardReacts(id, after)
+                r.forEach { x -> after = maxOf(after, x.optLong("id")) }
+                // skip what was sent before you opened the game; show the newest one from someone else
+                if (!first) r.lastOrNull { it.optInt("seat") != me }?.let { x ->
+                    shown = (players.getOrNull(x.optInt("seat"))?.optString("name").orEmpty() + "  " + x.optString("emoji")) to System.currentTimeMillis(); Sfx.buzz("light")
+                }
+                first = false
+            } catch (_: Exception) { }
+            delay(s.poll(2500))
+        }
+    }
+    LaunchedEffect(shown) { if (shown != null) { delay(3000); shown = null } }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+        androidx.compose.animation.AnimatedVisibility(shown != null) {
+            Box(Modifier.clip(RoundedCornerShape(50)).background(p.ink).padding(horizontal = 12.dp, vertical = 5.dp)) { Txt(shown?.first ?: "", size = 13.sp, color = p.bg, raw = true) }
+        }
+        if (shown == null) listOf("😂", "👏", "😮", "😡", "❤️", "🔥").forEach { e ->
+            Box(Modifier.size(36.dp).clip(CircleShape).background(p.s2).press(label = e) { s.launch { try { s.game.cardReact(id, e) } catch (_: Exception) { } }; s.toast(tr("Sent {0}").replace("{0}", e)) }, contentAlignment = Alignment.Center) {
+                Txt(e, size = 17.sp, raw = true)
+            }
+        }
     }
 }
 

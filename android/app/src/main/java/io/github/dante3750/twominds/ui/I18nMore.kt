@@ -5,6 +5,18 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "{0} is waiting for you" to "{0} आपका इंतज़ार कर रहे हैं",
+    "It's your turn in {0}" to "{0} में आपकी बारी है",
+    "Nudged!" to "याद दिलाया!",
+    "You nudged them a moment ago" to "आपने अभी-अभी याद दिलाया था",
+    "Nudge {0}" to "{0} को याद दिलाएँ",
+    "Sent {0}" to "{0} भेजा",
+    "Card shark" to "ताश का उस्ताद",
+    "Win a card game" to "एक ताश का खेल जीतें",
+    "High roller" to "बड़ा खिलाड़ी",
+    "Win 10 card games" to "10 ताश के खेल जीतें",
+    "Card master" to "ताश का बादशाह",
+    "Win 5 different card games" to "5 अलग-अलग ताश के खेल जीतें",
     "Volume" to "आवाज़",
     "Low" to "कम",
     "High" to "ज़्यादा",
@@ -1022,6 +1034,18 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "{0} is waiting for you" to "{0} നിങ്ങളെ കാത്തിരിക്കുന്നു",
+    "It's your turn in {0}" to "{0}-ൽ നിങ്ങളുടെ ഊഴമാണ്",
+    "Nudged!" to "ഓർമ്മിപ്പിച്ചു!",
+    "You nudged them a moment ago" to "നിങ്ങൾ അൽപം മുമ്പ് ഓർമ്മിപ്പിച്ചു",
+    "Nudge {0}" to "{0}-നെ ഓർമ്മിപ്പിക്കുക",
+    "Sent {0}" to "{0} അയച്ചു",
+    "Card shark" to "ചീട്ടു വിദഗ്ധൻ",
+    "Win a card game" to "ഒരു ചീട്ടുകളി ജയിക്കുക",
+    "High roller" to "വമ്പൻ കളിക്കാരൻ",
+    "Win 10 card games" to "10 ചീട്ടുകളികൾ ജയിക്കുക",
+    "Card master" to "ചീട്ടുകളിയുടെ രാജാവ്",
+    "Win 5 different card games" to "5 വ്യത്യസ്ത ചീട്ടുകളികൾ ജയിക്കുക",
     "Volume" to "ശബ്ദം",
     "Low" to "കുറവ്",
     "High" to "കൂടുതൽ",

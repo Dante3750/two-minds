@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit
  * While the app is open the inbox is already polled, and whatever was shown there is marked as seen.
  */
 object Alerts {
-    private const val CHANNEL = "play"
+    private const val CHANNEL = "play2"   // "play2": the same channel with the app's own chime
     const val COUPLE_LINK = "twominds://couple"
     const val FRIENDS_LINK = "twominds://friends"
     const val DRAW_LINK = "twominds://draw"
@@ -75,7 +75,10 @@ object Alerts {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, tr("Challenges and friends"), NotificationManager.IMPORTANCE_HIGH).apply {
             description = tr("When someone challenges you, beats your score or adds you as a friend")
+            setSound(Uri.parse("android.resource://" + ctx.packageName + "/" + R.raw.sfx_badge),
+                android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build())
         })
+        nm.deleteNotificationChannel("play")
     }
 
     private fun seen(ctx: Context) = ctx.getSharedPreferences("alerts", Context.MODE_PRIVATE)
@@ -145,7 +148,7 @@ object Alerts {
         Lang.init(ctx)
         val kind = d["kind"] ?: return
         val key = d["key"]
-        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done", "math", "math_done", "cards_invite", "cards_turn", "cards_done" -> "challenges"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done", "math", "math_done", "cards_invite", "cards_turn", "cards_done", "cards_nudge" -> "challenges"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
         val p = seen(ctx)
         if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
         if (foreground) { onPushInApp?.invoke(); return }
@@ -173,6 +176,7 @@ object Alerts {
             "mind" -> post(ctx, ("m" + key).hashCode(), tr("{0} answered Mind Match 🧠").replace("{0}", name), "Your turn: did you think alike?", null)
             "mind_done" -> post(ctx, ("md" + key).hashCode(), "Mind Match with $name: ${d["matched"] ?: "0"}/5", "See what you both said", null)
             "cards_invite" -> post(ctx, ("ci" + key).hashCode(), tr("{0} wants to play {1} 🃏").replace("{0}", name).replace("{1}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("Your seat is waiting"), null)
+            "cards_nudge" -> post(ctx, ("cn" + (d["key"] ?: key ?: "")).hashCode(), tr("{0} is waiting for you").replace("{0}", name), tr("It's your turn in {0}").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), null)
             "cards_turn" -> post(ctx, ("ct" + (d["key"] ?: key ?: "").substringBeforeLast(":")).hashCode(), tr("Your turn in {0}").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("{0} played").replace("{0}", name), null)
             "cards_done" -> post(ctx, ("cd" + key).hashCode(), tr("{0} is over").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("See who won"), null)
             "math" -> post(ctx, ("mt" + key).hashCode(), tr("{0} challenged you to Speed Maths ➗").replace("{0}", name), tr("{0} to beat. 60 seconds, same sums.").replace("{0}", d["score"] ?: "?"), null)
@@ -238,7 +242,7 @@ object Alerts {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat).setColor(0xFFFF4FA3.toInt())
-            .setContentTitle(tr(title)).setContentText(tr(text)).setAutoCancel(true).setContentIntent(pi)
+            .setContentTitle(tr(title)).setContentText(tr(text)).setStyle(NotificationCompat.BigTextStyle().bigText(tr(text))).setAutoCancel(true).setContentIntent(pi)
             .addAction(0, tr("Remind me in 1 hour"), later)
             .setGroup(GROUP)
             .setPriority(NotificationCompat.PRIORITY_HIGH).build()

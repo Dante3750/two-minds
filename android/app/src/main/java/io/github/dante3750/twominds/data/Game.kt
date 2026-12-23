@@ -120,9 +120,15 @@ private fun pick(o: JSONObject?) = o?.let { Pick(it.optInt("option", -1), it.opt
 
 /** Typed calls to the game's server functions. */
 class Game(val api: Api) {
+    /** the last profile and topic list we loaded, so the app can open straight away next time */
+    var cache: android.content.SharedPreferences? = null
+    fun cachedMe(): Profile? = try { cache?.getString("me", null)?.let { parseMe(JSONObject(it)) } } catch (_: Exception) { null }
+    fun cachedTopics(): List<Topic>? = try { cache?.getString("topics", null)?.let { parseTopics(JSONArray(it)) } } catch (_: Exception) { null }
+    fun clearCache() { cache?.edit()?.clear()?.apply() }
+    private fun parseTopics(a: JSONArray): List<Topic> = a.list { Topic(it.getString("id"), it.getString("name"), it.getString("icon"), io.github.dante3750.twominds.ui.ACCENT_HEX, it.getString("category")) }
     private fun args(vararg p: Pair<String, Any?>) = JSONObject().apply { p.forEach { (k, v) -> put(k, v ?: JSONObject.NULL) } }
 
-    suspend fun topics(): List<Topic> = api.select("topics?select=*&order=position").list { Topic(it.getString("id"), it.getString("name"), it.getString("icon"), io.github.dante3750.twominds.ui.ACCENT_HEX, it.getString("category")) }
+    suspend fun topics(): List<Topic> { val a = api.select("topics?select=*&order=position"); cache?.edit()?.putString("topics", a.toString())?.apply(); return parseTopics(a) }
     suspend fun counts(): Map<String, Count> {
         val o = api.rpc("topic_counts") as? JSONObject ?: return emptyMap()
         return o.keys().asSequence().associateWith { k -> o.getJSONObject(k).let { Count(it.optInt("total"), it.optInt("fresh"), it.optInt("new")) } }
@@ -131,6 +137,10 @@ class Game(val api: Api) {
     suspend fun updateProfile(name: String? = null, color: String? = null, frame: String? = null) { api.rpc("update_profile", args("p_name" to name, "p_color" to color, "p_frame" to frame)) }
     suspend fun me(): Profile? {
         val o = api.rpc("my_profile") as? JSONObject ?: return null
+        cache?.edit()?.putString("me", o.toString())?.apply()
+        return parseMe(o)
+    }
+    private fun parseMe(o: JSONObject): Profile {
         val t = o.optJSONObject("topics") ?: JSONObject()
         return Profile(
             card(o), o.optString("code"), o.optInt("played"), o.optInt("won"), o.optInt("lost"), o.optInt("drawn"), o.optInt("correct"), o.optInt("answered"),
@@ -297,6 +307,9 @@ class Game(val api: Api) {
     suspend fun cardMove(id: String, move: JSONObject): JSONObject = api.rpc("card_move", args("p_id" to id, "p_move" to move)) as JSONObject
     suspend fun cardTick(id: String): JSONObject? = api.rpc("card_tick", args("p_id" to id)) as? JSONObject
     suspend fun cardLeave(id: String) { api.rpc("card_leave", args("p_id" to id)) }
+    suspend fun cardReact(id: String, emoji: String): String = api.rpc("card_react", args("p_id" to id, "p_emoji" to emoji)) as? String ?: ""
+    suspend fun cardReacts(id: String, after: Long): List<JSONObject> = (api.rpc("card_reacts", args("p_id" to id, "p_after" to after)) as? JSONArray).list { it }
+    suspend fun cardNudge(id: String): String = api.rpc("card_nudge", args("p_id" to id)) as? String ?: ""
     suspend fun cardList(): List<JSONObject> = (api.rpc("card_list") as? JSONArray).list { it }
     // Speed Maths
     suspend fun mathStart(friend: String?): JSONObject = api.rpc("math_start", args("p_friend" to friend)) as JSONObject

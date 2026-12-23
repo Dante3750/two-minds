@@ -36,3 +36,4 @@ python3 tests/test_v25.py
 python3 tests/test_v26.py
 python3 tests/test_games_cleanup.py
 python3 tests/test_cards.py
+python3 tests/test_cards_social.py
