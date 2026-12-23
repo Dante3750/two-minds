@@ -193,7 +193,7 @@ private fun CardKindTile(k: CardKind, modifier: Modifier) {
     Column(modifier.press(label = k.name) { s.sheet = { CardStartSheet(k) } }.testTag("cards-${k.id}").clip(shape)
         .background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MiniCard(k.glyph)
+            MiniCard(k.id)
             Spacer(Modifier.weight(1f))
             Txt(tr(k.players), size = 11.sp, color = p.muted, raw = true)
         }
@@ -202,13 +202,20 @@ private fun CardKindTile(k: CardKind, modifier: Modifier) {
     }
 }
 
-/** a little card with the game's suit, used on tiles and rows */
+/** a few real cards that say what the game is about, for tiles and rows */
+private val SAMPLE = mapOf(
+    "rummy" to listOf("7H", "8H", "9H"), "gin" to listOf("5S", "5H", "5D"), "lastcard" to listOf("8C", "8S", "8D"),
+    "memory" to listOf(null, "QH", "QD"), "war" to listOf("KS", "AH"), "speed" to listOf("6D", "7C", "8H"),
+    "gofish" to listOf("JC", "JH", "JS"), "cheat" to listOf(null, null, "AS"), "gadha" to listOf("2C", "9C", "KC"),
+    "kachuful" to listOf("AS", "AH", "AD"), "hearts" to listOf("2H", "AH", "QS"), "spades" to listOf("AS", "KS", "QS"),
+    "twentynine" to listOf("JD", "9D", "AD"), "courtpiece" to listOf("TC", "JC", "AC"),
+)
+
 @Composable
-private fun MiniCard(glyph: String, w: Dp = 34.dp) {
-    val sh = RoundedCornerShape(w * 0.16f)
-    Box(Modifier.size(w, w * CARD_RATIO).clip(sh).background(Color.White).border(1.dp, pal.line2, sh), contentAlignment = Alignment.Center) {
-        val su = when (glyph) { "♥" -> 'H'; "♦" -> 'D'; "♣" -> 'C'; "♠" -> 'S'; else -> null }
-        if (su != null) SuitIcon(su, w * 0.5f) else Txt(glyph, size = (w.value * 0.45f).sp, raw = true)
+private fun MiniCard(id: String, w: Dp = 30.dp) {
+    val cards = SAMPLE[id] ?: listOf("AS")
+    Row(horizontalArrangement = Arrangement.spacedBy(-(w * 0.55f))) {
+        cards.forEach { c -> PlayingCard(c, w, up = c != null) }
     }
 }
 
@@ -219,7 +226,7 @@ private fun CardGameRow(g: JSONObject) {
     val others = g.optJSONArray("players").strs().filter { it != s.profile?.card?.name }
     CardBox(Modifier.press(label = k.name) { s.go(Route.CardGame(g.optString("id"))) }, pad = 12.dp, border = if (myTurn) p.gold else null) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MiniCard(k.glyph, 30.dp)
+            MiniCard(k.id, 24.dp)
             Column(Modifier.weight(1f)) {
                 Txt(tr(k.name), weight = FontWeight.Bold, raw = true)
                 Small(tr("with {0}").replace("{0}", others.joinToString(", ")), lines = 1)
@@ -244,7 +251,7 @@ fun CardStartSheet(k: CardKind) {
         s.launch { try { val v = s.game.cardNew(k.id, ids); s.sheet = null; s.go(Route.CardGame(v.optString("id"))) } catch (e: Exception) { s.toast(s.errorText(e)) }; busy = false }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        MiniCard(k.glyph, 42.dp)
+        MiniCard(k.id, 36.dp)
         Column { H2(k.name); Small(k.players) }
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.bg).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
