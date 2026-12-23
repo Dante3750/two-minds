@@ -81,7 +81,7 @@ class AppState(ctx: Context) {
     /** tells the server which language this player wants questions in */
     fun syncLang() { prefs.edit().putBoolean("q_lang", qLang).apply(); if (profile != null) launch { game.setLang(if (qLang) Lang.lang else "en") } }
     val fontScale get() = when (textSize) { 1 -> 1.12f; 2 -> 1.25f; else -> 1f }
-    val palette get() = (if (theme == "system") (if (systemDark) THEMES[1] else THEMES[0]) else themeFor(theme)).let { if (colorSafe) colorSafe(it) else it }
+    val palette get() = (if (theme == "system") (if (systemDark) THEMES[1] else THEMES[0]) else themeFor(theme)).let { if (colorSafe) safeColors(it) else it }
     val timeMs get() = if (relaxed) 15000 else 10000
     fun saveSettings() {
         prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify)

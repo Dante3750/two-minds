@@ -57,7 +57,7 @@ val THEMES = listOf(
 )
 
 /** right = blue, wrong = orange: tells apart for red-green colour blindness */
-fun colorSafe(p: Palette) = p.copy(good = Color(0xFF0072B2), bad = Color(0xFFE69F00),
+fun safeColors(p: Palette) = p.copy(good = Color(0xFF0072B2), bad = Color(0xFFE69F00),
     goodBg = if (p.dark) Color(0xFF0A2838) else Color(0xFFD6EAF5), badBg = if (p.dark) Color(0xFF382A08) else Color(0xFFFBEBCC))
 /** Older saved looks map onto the new ones. */
 fun themeFor(id: String) = THEMES.firstOrNull { it.id == id } ?: if (id == "ink" || id == "night" || id == "dim") THEMES[1] else THEMES[0]
