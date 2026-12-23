@@ -36,7 +36,7 @@ fun MeScreen() {
 
     Page(tabs = true, onRefresh = { load() }) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            H1("Profile", Modifier.weight(1f)); IconBtn("history", "Match history") { s.go(Route.History) }; IconBtn("gear", "Settings") { s.go(Route.Settings) }
+            H1("Profile", Modifier.weight(1f)); IconBtn("book", "Saved questions") { s.go(Route.Saved) }; IconBtn("history", "Match history") { s.go(Route.History) }; IconBtn("gear", "Settings") { s.go(Route.Settings) }
         }
         ProfileHeader(prof.card, "@${prof.card.username} · ${tr(titleFor(L.lv))}\n" + tr("{0} XP to level {1}").replace("{0}", "${L.need - L.into}").replace("{1}", "${L.lv + 1}")) {
             IconBtn("pen", "Edit profile") { s.sheet = { EditProfileSheet() } }
@@ -57,6 +57,8 @@ fun MeScreen() {
                     }
                     if (next != null) Bar((prof.seasonPts - tier.from).toFloat() / (next.from - tier.from))
                 }
+                // your year so far, in one tap
+                Btn(tr("Your {0} in Two Minds").replace("{0}", "${LocalDate.now().year}"), Modifier.fillMaxWidth(), icon = "star") { s.sheet = { YearSheet(prof) } }
                 PlayCalendar(g?.optJSONObject("calendar"))
                 DrawingGallery(g?.optJSONArray("drawings")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList())
                 if (top.isNotEmpty()) {
@@ -67,7 +69,7 @@ fun MeScreen() {
                             Row(Modifier.press(label = t.name) { s.go(Route.TopicPage(id)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 TopicBadge(t, 36.dp)
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Row { Txt(t.name, Modifier.weight(1f), 13.5.sp, FontWeight.Medium, lines = 1); Small("Lv ${l.lv} · ${titleFor(l.lv, TOPIC_TITLES)}") }
+                                    Row { Txt(t.name, Modifier.weight(1f), 13.5.sp, FontWeight.Medium, lines = 1); Small("Lv ${l.lv} · ${titleFor(l.lv, TOPIC_TITLES)}" + if (st.played > 0) " · " + tr("{0}% wins").replace("{0}", "${st.won * 100 / st.played}") else "") }
                                     Bar(l.pct)
                                 }
                             }
@@ -289,4 +291,34 @@ fun DeleteAccountSheet() {
 fun LangSeg() {
     val s = LocalApp.current
     Seg("Language", listOf("English" to (Lang.lang == "en"), "हिन्दी" to Lang.hi, "മലയാളം" to Lang.ml)) { Lang.set(s.app, listOf("en", "hi", "ml")[it]); s.syncLang() }
+}
+
+/** a little recap card: your numbers for the year, ready to screenshot */
+@Composable
+private fun YearSheet(prof: io.github.dante3750.twominds.data.Profile) {
+    val s = LocalApp.current; val p = pal
+    val acc = if (prof.answered > 0) prof.correct * 100 / prof.answered else 0
+    val top = prof.topics.entries.maxByOrNull { it.value.xp }?.let { s.topic(it.key) }
+    val sol = s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).getInt("sol_won", 0)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(BLUE).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Txt(tr("Your {0} in Two Minds").replace("{0}", "${LocalDate.now().year}"), size = 22.sp, weight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color.White, raw = true)
+        listOf(
+            tr("Games played") to "${prof.played}", tr("Wins") to "${prof.won}", tr("Answers right") to "$acc%",
+            tr("Best streak") to tr("{0} days").replace("{0}", "${prof.streakBest}"), tr("Badges") to "${prof.badges.size}",
+        ).plus(if (top != null) listOf(tr("Favourite topic") to top.name) else emptyList())
+            .plus(if (sol > 0) listOf(tr("Solitaire solved") to "$sol") else emptyList())
+            .chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { (k, v) ->
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)).padding(12.dp)) {
+                            Txt(v, size = 22.sp, weight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color.White, lines = 1, raw = true)
+                            Txt(k, size = 12.sp, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), raw = true)
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        Txt("@" + prof.card.username, size = 13.sp, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), raw = true)
+    }
+    Small("Take a screenshot to share it.", Modifier.fillMaxWidth(), align = androidx.compose.ui.text.style.TextAlign.Center)
 }

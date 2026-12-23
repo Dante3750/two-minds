@@ -242,6 +242,17 @@ fun PlayScreen(match: Match) {
                         Small("Tip: 50:50 hides two wrong answers. You get one per match.", Modifier.padding(top = 6.dp), align = TextAlign.Center)
                     }
                 }
+                // keep this one to look at again later
+                if (phase == "reveal" && ans != null && q != null) {
+                    val qq = q!!; val right = qq.options.getOrNull(ans!!.right) ?: ""
+                    var saved by remember(qq.q) { mutableStateOf(Saved.has(s.app, qq.q)) }
+                    Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) { Row(Modifier.clip(RoundedCornerShape(50)).border(1.dp, p.line2, RoundedCornerShape(50))
+                        .press(label = if (saved) "Saved" else "Save this question") { saved = Saved.toggle(s.app, qq.q, right, qq.topic); if (saved) s.toast("Saved to review later") }
+                        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(if (saved) "starf" else "star", 15.dp, if (saved) p.gold else p.muted)
+                        Txt(if (saved) "Saved" else "Save this question", size = 12.5.sp, weight = FontWeight.SemiBold, color = p.ink2)
+                    } }
+                }
                 // did you know: after answering
                 val fa by animateFloatAsState(if (fact != null && phase == "reveal") 1f else 0f, tween(250), label = "fact")
                 if (fact != null && phase == "reveal") Row(Modifier.padding(top = 12.dp).alpha(fa).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.gold.copy(alpha = 0.10f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

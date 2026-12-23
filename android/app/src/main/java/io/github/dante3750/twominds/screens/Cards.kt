@@ -181,12 +181,22 @@ private val CARD_CACHE = HashMap<String, JSONObject>()
 fun CardsHomeScreen() {
     val s = LocalApp.current
     var list by remember { mutableStateOf<List<JSONObject>?>(null) }
-    LaunchedEffect(Unit) { list = try { s.game.cardList() } catch (e: Exception) { s.toast(s.errorText(e)); emptyList() } }
+    var loadErr by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { list = try { s.game.cardList() } catch (e: Exception) { loadErr = s.errorText(e); emptyList() } }
     Page(onRefresh = { list = s.game.cardList() }) {
         TopBar("Card games", "Play friends or our bots, turn by turn")
         val mine = list ?: run { Skeleton(); return@Page }
+        loadErr?.let { e -> ErrorBox(e) { loadErr = null; list = null; s.launch { list = try { s.game.cardList() } catch (x: Exception) { loadErr = s.errorText(x); emptyList() } } }; return@Page }
         val going = mine.filter { it.optString("status") == "playing" }
         CardStats(mine)
+        SectionHead("Play alone")
+        CardBox(Modifier.press(label = "Solitaire") { s.go(Route.Solitaire) }.testTag("cards-solitaire"), pad = 12.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MiniCard("solitaire", 30.dp)
+                Column(Modifier.weight(1f)) { Txt("Solitaire", size = 16.sp, weight = FontWeight.ExtraBold); Small("The classic. Build the four suits from ace to king.") }
+                Icon("chev", 18.dp, pal.muted)
+            }
+        }
         if (going.isNotEmpty()) { SectionHead("Your games"); going.forEach { g -> CardGameRow(g) } }
         CARD_KINDS.groupBy { it.group }.forEach { (group, kinds) ->
             SectionHead(group)
@@ -243,7 +253,7 @@ private val SAMPLE = mapOf(
     "memory" to listOf(null, "QH", "QD"), "war" to listOf("KS", "AH"), "speed" to listOf("6D", "7C", "8H"),
     "gofish" to listOf("JC", "JH", "JS"), "cheat" to listOf(null, null, "AS"), "gadha" to listOf("2C", "9C", "KC"),
     "kachuful" to listOf("AS", "AH", "AD"), "hearts" to listOf("2H", "AH", "QS"), "spades" to listOf("AS", "KS", "QS"),
-    "twentynine" to listOf("JD", "9D", "AD"), "courtpiece" to listOf("TC", "JC", "AC"),
+    "twentynine" to listOf("JD", "9D", "AD"), "courtpiece" to listOf("TC", "JC", "AC"), "solitaire" to listOf("KS", "QH", "JC"),
 )
 
 @Composable
@@ -339,7 +349,7 @@ fun CardGameScreen(id: String) {
                 if (cur != null && cur.optString("kind") == "speed" && cur.optString("status") == "playing") v = s.game.cardTick(id) ?: v
                 else if (cur == null || !(cur.optBoolean("my_turn") || cur.optString("status") == "done")) v = s.game.cardState(id)
             } catch (e: Exception) { if (v == null) err = s.errorText(e) }
-            delay(if (speed) 1100 else 2500)
+            delay(if (speed) 1100 else s.poll(2500))
         }
     }
     fun move(m: JSONObject) {
@@ -363,7 +373,7 @@ fun CardGameScreen(id: String) {
                 }
             }
         }
-        if (g == null) { if (err != null) Small(err!!) else Skeleton(); return@Page }
+        if (g == null) { if (err != null) ErrorBox(err!!) { err = null; s.launch { try { v = s.game.cardState(id) } catch (e: Exception) { err = s.errorText(e) } } } else Skeleton(); return@Page }
         val me = g.optInt("my_seat"); val turn = if (g.isNull("turn")) -1 else g.optInt("turn"); val done = g.optString("status") == "done"
         val players = g.optJSONArray("players").objs()
         val t = g.optJSONObject("table") ?: JSONObject()

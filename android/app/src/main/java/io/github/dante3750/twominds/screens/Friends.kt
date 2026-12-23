@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +51,7 @@ fun FriendsScreen() {
     LaunchedEffect(tick, s.friendsVersion) {
         while (isActive) {
             try { list = s.game.friends(); board = s.game.weekly("friends"); s.refreshInbox() } catch (e: Exception) { if (list == null) list = emptyList() }
-            delay(6000)
+            delay(s.poll(6000))
         }
     }
     val fl = list.orEmpty()
@@ -194,6 +196,7 @@ private fun InviteCard(prof: Profile, changed: () -> Unit) {
                 }
             }
         }
+        Btn("Show my QR code", Modifier.fillMaxWidth(), icon = "grid") { s.sheet = { QrSheet("${WEB_BASE}add/?c=${prof.code}", code) } }
         Btn("Invite a friend", Modifier.fillMaxWidth(), kind = "cta", icon = "useradd") {
             share(ctx, tr("Play Two Minds with me! Tap to add me (we both get the heart frame ❤️), or enter my code {0}\n{1}").replace("{0}", code).replace("{1}", "${WEB_BASE}add/?c=${prof.code}"))
         }
@@ -329,3 +332,19 @@ private fun ActivityTab(feed: List<FeedItem>?, board: List<BoardRow>, hasFriends
     }
 }
 @Suppress("unused") private val keepDow = DayOfWeek.MONDAY
+
+/** a friend scans this with their camera to add you */
+@Composable
+private fun QrSheet(link: String, code: String) {
+    val bmp = remember(link) {
+        val m = com.google.zxing.qrcode.QRCodeWriter().encode(link, com.google.zxing.BarcodeFormat.QR_CODE, 512, 512, mapOf(com.google.zxing.EncodeHintType.MARGIN to 1))
+        val b = android.graphics.Bitmap.createBitmap(m.width, m.height, android.graphics.Bitmap.Config.RGB_565)
+        for (x in 0 until m.width) for (y in 0 until m.height) b.setPixel(x, y, if (m[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+        b.asImageBitmap()
+    }
+    H2("Scan to add me")
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Image(bmp, tr("QR code to add me"), Modifier.size(240.dp).clip(RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.Color.White).padding(10.dp))
+    }
+    Small(tr("Or enter my code {0}").replace("{0}", code), Modifier.fillMaxWidth(), align = TextAlign.Center)
+}

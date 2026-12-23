@@ -14,6 +14,8 @@ import io.github.dante3750.twominds.ui.Lang
 import io.github.dante3750.twominds.screens.WHATS_NEW_ID
 import kotlinx.coroutines.*
 
+val VOLUMES = listOf(0.35f, 0.65f, 1f)
+
 sealed class Route {
     data object Home : Route(); data object Topics : Route(); data object Friends : Route(); data object Me : Route()
     data object History : Route(); data object Couple : Route(); data object Suggest : Route(); data object Admin : Route()
@@ -37,7 +39,7 @@ sealed class Route {
     data object Privacy : Route()
     data object FriendRequests : Route(); data object Streak : Route()
     data object Maths : Route(); data class MathsRun(val run: org.json.JSONObject) : Route()
-    data object Cards : Route(); data class CardGame(val id: String) : Route()
+    data object Solitaire : Route(); data object Saved : Route(); data object Cards : Route(); data class CardGame(val id: String) : Route()
     data class MindGame(val id: String) : Route()
     data class HumRecord(val friend: io.github.dante3750.twominds.data.Card) : Route()
     data class HumGuess(val id: Long) : Route()
@@ -76,6 +78,11 @@ class AppState(ctx: Context) {
     var cardBack by mutableStateOf(prefs.getString("card_back", "blue") ?: "blue")
     var bigCards by mutableStateOf(prefs.getBoolean("big_cards", false))
     var colorSafe by mutableStateOf(prefs.getBoolean("color_safe", false))
+    var volume by mutableStateOf(prefs.getInt("volume", 2))              // 0 low · 1 medium · 2 high
+    var remindHour by mutableStateOf(prefs.getInt("remind_hour", -1))    // -1 off
+    var dataSaver by mutableStateOf(prefs.getBoolean("data_saver", false))
+    /** how long to wait between checks for live updates; longer with data saver on */
+    fun poll(ms: Long) = if (dataSaver) ms * 5 / 2 else ms
     var pinned by mutableStateOf(prefs.getStringSet("pinned", emptySet())!!.toSet())
     fun togglePin(id: String) { pinned = if (id in pinned) pinned - id else pinned + id; prefs.edit().putStringSet("pinned", pinned).apply() }
     /** tells the server which language this player wants questions in */
@@ -87,10 +94,12 @@ class AppState(ctx: Context) {
         prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify)
             .putInt("text_size", textSize).putBoolean("reduce_motion", reduceMotion).putBoolean("quiet", quiet)
             .putString("card_back", cardBack).putBoolean("big_cards", bigCards).putBoolean("color_safe", colorSafe)
+            .putInt("volume", volume).putInt("remind_hour", remindHour).putBoolean("data_saver", dataSaver)
             .apply { notifyTypes.forEach { (k, v) -> putBoolean("n_$k", v) } }.apply()
-        Sfx.sound = sound; Sfx.vibrate = vibrate
+        Sfx.sound = sound; Sfx.vibrate = vibrate; Sfx.volume = VOLUMES[volume]
+        Alerts.scheduleDaily(app, remindHour)
     }
-    init { Sfx.sound = sound; Sfx.vibrate = vibrate; io.github.dante3750.twominds.ui.Lang.init(ctx) }
+    init { Sfx.sound = sound; Sfx.vibrate = vibrate; Sfx.volume = VOLUMES[volume]; prefs.edit().putString("last_open", java.time.LocalDate.now().toString()).apply(); io.github.dante3750.twominds.ui.Lang.init(ctx) }
 
     // session + data
     var signedIn by mutableStateOf(api.signedIn)

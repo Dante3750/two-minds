@@ -98,7 +98,8 @@ fun SettingsScreen() {
 
         Group("Sound & vibration") {
             ToggleRow("music", "Sounds", null, s.sound) { s.sound = it; s.saveSettings() }
-            ToggleRow("zap", "Vibration", null, s.vibrate, last = true) { s.vibrate = it; s.saveSettings() }
+            ToggleRow("zap", "Vibration", null, s.vibrate) { s.vibrate = it; s.saveSettings() }
+            Column(Modifier.padding(10.dp)) { Seg("Volume", listOf("Low", "Medium", "High").mapIndexed { i, n -> n to (s.volume == i) }) { s.volume = it; s.saveSettings(); Sfx.play("tap") } }
         }
 
         Group("Notifications") {
@@ -113,8 +114,17 @@ fun SettingsScreen() {
                 ).forEach { (k, t, sub) ->
                     ToggleRow(null, t, sub, s.notifyTypes[k] != false) { s.notifyTypes[k] = it; s.saveSettings() }
                 }
-                ToggleRow("moon", "Quiet hours", "Nothing from 11pm to 8am", s.quiet, last = true) { s.quiet = it; s.saveSettings() }
+                ToggleRow("moon", "Quiet hours", "Nothing from 11pm to 8am", s.quiet) { s.quiet = it; s.saveSettings() }
+                Column(Modifier.padding(10.dp)) {
+                    val hours = listOf(-1, 9, 13, 19, 21)
+                    Seg("Daily reminder", listOf("Off", "9 am", "1 pm", "7 pm", "9 pm").mapIndexed { i, n -> n to (s.remindHour == hours[i]) }) { s.remindHour = hours[it]; s.saveSettings() }
+                }
             }
+        }
+
+        Group("Data") {
+            ToggleRow("wifi", "Data saver", "Checks for updates less often", s.dataSaver) { s.dataSaver = it; s.saveSettings() }
+            SetRow("download", "Download my data", "Your profile and stats, as a file", last = true) { exportData(ctx, s) }
         }
 
         Group("Help & feedback") {
@@ -578,4 +588,22 @@ fun AdminInboxScreen() {
             }
         }
     }
+}
+
+/** everything we keep about you, as a JSON file you can save or send anywhere */
+fun exportData(ctx: android.content.Context, s: io.github.dante3750.twominds.AppState) {
+    val p = s.profile ?: return
+    val o = org.json.JSONObject()
+        .put("name", p.card.name).put("username", p.card.username).put("friend_code", p.code).put("joined", p.createdAt)
+        .put("played", p.played).put("won", p.won).put("lost", p.lost).put("drawn", p.drawn)
+        .put("correct", p.correct).put("answered", p.answered).put("best_score", p.bestScore)
+        .put("streak_now", p.streakCur).put("streak_best", p.streakBest).put("season_points", p.seasonPts)
+        .put("badges", org.json.JSONArray(p.badges))
+        .put("topics", org.json.JSONObject().apply { p.topics.forEach { (k, v) -> put(k, org.json.JSONObject().put("xp", v.xp).put("played", v.played).put("won", v.won).put("best", v.best)) } })
+        .put("settings", org.json.JSONObject().put("theme", s.theme).put("language", Lang.lang).put("sound", s.sound).put("vibrate", s.vibrate))
+    val dir = java.io.File(ctx.cacheDir, "share").apply { mkdirs() }
+    val f = java.io.File(dir, "two-minds-my-data.json"); f.writeText(o.toString(2))
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+    ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("application/json")
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), tr("Download my data")))
 }

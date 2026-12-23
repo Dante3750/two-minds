@@ -16,6 +16,7 @@ object Sfx {
     private var vibrator: Vibrator? = null
     var sound = true
     var vibrate = true
+    var volume = 1f
 
     fun init(ctx: Context) {
         if (pool != null) return
@@ -30,7 +31,7 @@ object Sfx {
     fun play(name: String) {
         if (!sound) return
         val id = ids[name] ?: return
-        pool?.play(id, 1f, 1f, 1, 0, 1f)
+        pool?.play(id, volume, volume, 1, 0, 1f)
     }
 
     fun buzz(kind: String = "light") {

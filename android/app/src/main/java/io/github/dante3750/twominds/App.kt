@@ -14,6 +14,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -134,6 +137,8 @@ private fun Screen(r: Route) = when (r) {
     Route.Streak -> StreakScreen()
     Route.Maths -> MathsHomeScreen()
     Route.Cards -> CardsHomeScreen()
+    Route.Solitaire -> SolitaireScreen()
+    Route.Saved -> SavedScreen()
     is Route.CardGame -> CardGameScreen(r.id)
     is Route.MathsRun -> MathsRunScreen(r.run)
 }
@@ -242,10 +247,14 @@ private fun SheetHost(s: AppState) {
     AnimatedVisibility(content != null, enter = fadeIn(), exit = fadeOut()) {
         Box(Modifier.fillMaxSize().background(p.scrim).clickable(remember { MutableInteractionSource() }, null) { s.sheet = null })
     }
-    AnimatedVisibility(content != null, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+    AnimatedVisibility(content != null, enter = slideInVertically(spring(dampingRatio = 0.82f, stiffness = 420f)) { it }, exit = slideOutVertically(tween(200)) { it }) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime)), contentAlignment = Alignment.BottomCenter) {
             val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 660.dp).clip(shape).background(if (p.dark) p.s2 else p.bg)
+            // pull the sheet down by its top to close it
+            var drag by remember { mutableFloatStateOf(0f) }
+            Column(Modifier.offset { androidx.compose.ui.unit.IntOffset(0, drag.toInt()) }
+                .pointerInput(Unit) { detectVerticalDragGestures(onDragEnd = { if (drag > 160f) s.sheet = null; drag = 0f }, onDragCancel = { drag = 0f }) { _, d -> drag = (drag + d).coerceAtLeast(0f) } }
+                .widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 660.dp).clip(shape).background(if (p.dark) p.s2 else p.bg)
                 .clickable(remember { MutableInteractionSource() }, null) {}.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(p.line2))

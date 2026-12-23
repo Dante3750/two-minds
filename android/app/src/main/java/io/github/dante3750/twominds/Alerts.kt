@@ -50,6 +50,17 @@ object Alerts {
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("inbox", ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
+    /** a daily nudge at the hour you picked, only on days you haven't opened the app yet */
+    fun scheduleDaily(ctx: Context, hour: Int) {
+        val wm = WorkManager.getInstance(ctx)
+        if (hour < 0) { wm.cancelUniqueWork("daily"); return }
+        val now = java.time.LocalDateTime.now()
+        var at = now.toLocalDate().atTime(hour, 0); if (!at.isAfter(now)) at = at.plusDays(1)
+        val wait = java.time.Duration.between(now, at).toMinutes()
+        wm.enqueueUniquePeriodicWork("daily", ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<DailyWorker>(24, TimeUnit.HOURS).setInitialDelay(wait, TimeUnit.MINUTES).build())
+    }
+
     fun enabled(ctx: Context) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("notify", true)
     private fun wants(ctx: Context, type: String) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("n_$type", true)
     /** quiet hours (11pm–8am) when switched on: nothing buzzes; whatever arrived shows up after 8 */
@@ -281,5 +292,16 @@ class InboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             try { Alerts.coupleReminder(ctx, game) } catch (_: Exception) { }
             Result.success()
         } catch (_: Exception) { Result.retry() }
+    }
+}
+
+class DailyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val prefs = applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        if (!Alerts.enabled(applicationContext) || Alerts.quietNow(applicationContext)) return Result.success()
+        if (prefs.getString("last_open", null) == java.time.LocalDate.now().toString()) return Result.success()
+        Lang.init(applicationContext)
+        Alerts.post(applicationContext, 7701, "Time for today's quiz", "One quick game keeps your streak alive", null)
+        return Result.success()
     }
 }

@@ -431,3 +431,27 @@ fun Modifier.dashedBorder(color: Color, radius: Dp): Modifier = this.drawBehind 
     drawRoundRect(color, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), androidx.compose.ui.geometry.CornerRadius(r, r),
         style = Stroke(w, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 7.dp.toPx()))))
 }
+
+/** something went wrong loading: say so plainly and offer to try again */
+@Composable
+fun ErrorBox(message: String, retry: () -> Unit) {
+    val p = pal
+    Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(56.dp).clip(CircleShape).background(p.s2), contentAlignment = Alignment.Center) { Icon("wifi-off", 26.dp, p.muted) }
+        Txt("Couldn't load this", size = 17.sp, weight = FontWeight.Bold)
+        Small(message, align = TextAlign.Center)
+        Btn("Try again", icon = "repeat", onClick = retry)
+    }
+}
+
+/** nothing here yet: a friendly picture, a line, and the obvious next step */
+@Composable
+fun EmptyState(icon: String, title: String, sub: String? = null, action: String? = null, onAction: (() -> Unit)? = null) {
+    val p = pal
+    Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(64.dp).clip(CircleShape).background(p.s2), contentAlignment = Alignment.Center) { Icon(icon, 28.dp, p.muted) }
+        Txt(title, size = 17.sp, weight = FontWeight.Bold, align = TextAlign.Center)
+        if (sub != null) Small(sub, align = TextAlign.Center)
+        if (action != null && onAction != null) Btn(action, kind = "cta", onClick = onAction)
+    }
+}
