@@ -5,6 +5,20 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Card back" to "कार्ड का पिछला हिस्सा",
+    "Bigger cards" to "बड़े कार्ड",
+    "Easier to read" to "पढ़ने में आसान",
+    "Colour-blind friendly" to "रंग-अंधता के अनुकूल",
+    "Right answers in blue, wrong in orange" to "सही जवाब नीले में, गलत नारंगी में",
+    "High contrast" to "हाई कंट्रास्ट",
+    "Last trick" to "पिछला हाथ",
+    "Hint" to "संकेत",
+    "Played" to "खेले",
+    "Won" to "जीते",
+    "Win rate" to "जीत दर",
+    "You win most at {0}" to "आप सबसे ज़्यादा {0} में जीतते हैं",
+    "Pin to the top" to "ऊपर पिन करें",
+    "Unpin" to "पिन हटाएँ",
     "You're offline. We'll reconnect by ourselves." to "आप ऑफ़लाइन हैं। नेटवर्क लौटते ही हम खुद जुड़ जाएंगे।",
     "Trumps:" to "ट्रम्प:",
     "Leave this game?" to "यह गेम छोड़ें?",
@@ -964,6 +978,20 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Card back" to "കാർഡിന്റെ പിൻവശം",
+    "Bigger cards" to "വലിയ കാർഡുകൾ",
+    "Easier to read" to "വായിക്കാൻ എളുപ്പം",
+    "Colour-blind friendly" to "വർണ്ണാന്ധതയ്ക്ക് അനുയോജ്യം",
+    "Right answers in blue, wrong in orange" to "ശരിയുത്തരം നീലയിൽ, തെറ്റ് ഓറഞ്ചിൽ",
+    "High contrast" to "ഹൈ കോൺട്രാസ്റ്റ്",
+    "Last trick" to "കഴിഞ്ഞ കൈ",
+    "Hint" to "സൂചന",
+    "Played" to "കളിച്ചത്",
+    "Won" to "ജയിച്ചത്",
+    "Win rate" to "വിജയ നിരക്ക്",
+    "You win most at {0}" to "നിങ്ങൾ ഏറ്റവും കൂടുതൽ ജയിക്കുന്നത് {0}-ൽ",
+    "Pin to the top" to "മുകളിൽ പിൻ ചെയ്യുക",
+    "Unpin" to "പിൻ മാറ്റുക",
     "You're offline. We'll reconnect by ourselves." to "നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്. നെറ്റ്‌വർക്ക് തിരിച്ചെത്തുമ്പോൾ ഞങ്ങൾ സ്വയം കണക്റ്റ് ചെയ്യും.",
     "Trumps:" to "ട്രംപ്:",
     "Leave this game?" to "ഈ കളി വിടണോ?",

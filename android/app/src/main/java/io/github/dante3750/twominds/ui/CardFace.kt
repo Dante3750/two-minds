@@ -37,7 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** One size for every card in the app, so hands, piles and tables all match. */
-val CARD_W = 64.dp
+val CARD_W: Dp @Composable get() = if (io.github.dante3750.twominds.LocalApp.current.bigCards) 76.dp else 64.dp
+
+val CARD_BACKS = listOf("blue", "red", "ink", "green", "purple")
+private fun backRes(b: String) = when (b) { "red" -> R.drawable.card_back_red; "ink" -> R.drawable.card_back_ink; "green" -> R.drawable.card_back_green; "purple" -> R.drawable.card_back_purple; else -> R.drawable.card_back }
+
+/** just the back art, for the picker in Settings */
+@Composable
+fun CardBackImage(b: String, w: Dp) {
+    Image(ImageBitmap.imageResource(backRes(b)), null, Modifier.width(w).height(w * CARD_RATIO).clip(RoundedCornerShape(w * 0.065f)), contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.High)
+}
 val CARD_RED = Color(0xFFC8102E)
 val CARD_BLACK = Color(0xFF16181D)
 private val SELECT = Color(0xFFF5B800)
@@ -173,7 +182,8 @@ fun PlayingCard(c: String?, w: Dp = CARD_W, up: Boolean = true, selected: Boolea
         .shadow(if (selected) 8.dp else 2.dp, shape)
     if (onClick != null) m = m.press(label = c?.let { cardLabel(it) } ?: "card", onClick = onClick)
     Box(m.clip(shape).background(Color.White)) {
-        val res = if (showFace && c != null) FACES[c] ?: R.drawable.card_back else R.drawable.card_back
+        val back = backRes(io.github.dante3750.twominds.LocalApp.current.cardBack)
+        val res = if (showFace && c != null) FACES[c] ?: back else back
         Image(ImageBitmap.imageResource(res), null, Modifier.fillMaxSize().graphicsLayer { if (!showFace) rotationY = 180f }, contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.High)
         if (selected || glow) Box(Modifier.fillMaxSize().border(if (selected) 3.dp else 2.dp, if (selected) BLUE else BLUE.copy(alpha = 0.55f), shape))
         if (dim) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.45f)))

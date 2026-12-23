@@ -46,7 +46,19 @@ val THEMES = listOf(
         gold = BLUE, goldInk = Color.White, goldText = Color(0xFF1D9BF0),
         good = Color(0xFF00BA7C), bad = Color(0xFFF4212E), scrim = Color(0xB3000000),
         outline = Color(0xFF2F3336), goodBg = Color(0xFF0B2A1F), badBg = Color(0xFF2E0F12)),
+    // strong edges and pure black/white text, for bright sunlight or low vision
+    Palette("contrast", "High contrast", false,
+        bg = Color(0xFFFFFFFF), bg2 = Color(0xFFFFFFFF), s1 = Color(0xFFFFFFFF), s2 = Color(0xFFF2F2F2), s3 = Color(0xFFE6E6E6),
+        ink = Color(0xFF000000), ink2 = Color(0xFF000000), muted = Color(0xFF2B2B2B),
+        line = Color(0xFF000000), line2 = Color(0xFF000000), p1 = Color(0xFFC8102E), p2 = Color(0xFF4B0082),
+        gold = Color(0xFF0050A0), goldInk = Color.White, goldText = Color(0xFF0050A0),
+        good = Color(0xFF006B3C), bad = Color(0xFFB00020), scrim = Color(0xCC000000),
+        outline = Color(0xFF000000), goodBg = Color(0xFFCFEFDF), badBg = Color(0xFFF8D0D6)),
 )
+
+/** right = blue, wrong = orange: tells apart for red-green colour blindness */
+fun colorSafe(p: Palette) = p.copy(good = Color(0xFF0072B2), bad = Color(0xFFE69F00),
+    goodBg = if (p.dark) Color(0xFF0A2838) else Color(0xFFD6EAF5), badBg = if (p.dark) Color(0xFF382A08) else Color(0xFFFBEBCC))
 /** Older saved looks map onto the new ones. */
 fun themeFor(id: String) = THEMES.firstOrNull { it.id == id } ?: if (id == "ink" || id == "night" || id == "dim") THEMES[1] else THEMES[0]
 

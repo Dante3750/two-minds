@@ -21,6 +21,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -144,7 +148,17 @@ fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<St
                             val lift by animateDpAsState(when { c in selected -> 22.dp; up -> 10.dp; else -> 0.dp }, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "lift")
                             val enter = remember(c) { Animatable(if (dealt[c] == true) 1f else 0f) }
                             LaunchedEffect(c) { if (enter.value < 1f) { delay(i * 45L); enter.animateTo(1f, tween(260, easing = FastOutSlowInEasing)); dealt[c] = true } }
-                            Box(Modifier.offset(x = step * i, y = 22.dp - lift)
+                            val dragY = remember(c) { Animatable(0f) }
+                            val scope = rememberCoroutineScope()
+                            val canPlay = onTap != null && ok
+                            Box(Modifier.offset(x = step * i, y = 22.dp - lift).offset { IntOffset(0, dragY.value.toInt()) }
+                                // swipe a card up to play it (a tap still works too)
+                                .then(if (canPlay) Modifier.pointerInput(c) {
+                                    detectVerticalDragGestures(
+                                        onDragEnd = { scope.launch { if (dragY.value < -60.dp.toPx()) { dragY.snapTo(0f); onTap!!(c) } else dragY.animateTo(0f, spring()) } },
+                                        onDragCancel = { scope.launch { dragY.animateTo(0f, spring()) } },
+                                    ) { _, d -> scope.launch { dragY.snapTo((dragY.value + d).coerceIn(-140.dp.toPx(), 0f)) } }
+                                } else Modifier)
                                 .graphicsLayer {
                                                                         alpha = enter.value; translationY = (1f - enter.value) * 160f
                                 }.testTag("card-$c")) {
@@ -172,6 +186,7 @@ fun CardsHomeScreen() {
         TopBar("Card games", "Play friends or our bots, turn by turn")
         val mine = list ?: run { Skeleton(); return@Page }
         val going = mine.filter { it.optString("status") == "playing" }
+        CardStats(mine)
         if (going.isNotEmpty()) { SectionHead("Your games"); going.forEach { g -> CardGameRow(g) } }
         CARD_KINDS.groupBy { it.group }.forEach { (group, kinds) ->
             SectionHead(group)
@@ -186,6 +201,23 @@ fun CardsHomeScreen() {
         }
         val done = mine.filter { it.optString("status") == "done" }
         if (done.isNotEmpty()) { SectionHead("Finished"); done.take(6).forEach { CardGameRow(it) } }
+    }
+}
+
+/** your record across card games: played, won, win rate, and the game you win most */
+@Composable
+private fun CardStats(all: List<JSONObject>) {
+    val done = all.filter { it.optString("status") == "done" }
+    if (done.isEmpty()) return
+    val won = done.filter { it.optBoolean("won") }
+    val best = won.groupingBy { it.optString("kind") }.eachCount().maxByOrNull { it.value }?.key
+    CardBox(pad = 12.dp) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            listOf("${done.size}" to tr("Played"), "${won.size}" to tr("Won"), "${won.size * 100 / done.size}%" to tr("Win rate")).forEach { (v, l) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) { Txt(v, size = 20.sp, weight = FontWeight.ExtraBold, raw = true); Small(l) }
+            }
+        }
+        if (best != null) Small(tr("You win most at {0}").replace("{0}", tr(cardKind(best).name)), Modifier.fillMaxWidth(), align = TextAlign.Center)
     }
 }
 
@@ -362,7 +394,12 @@ fun CardGameScreen(id: String) {
             "cheat" -> CheatHand(g, t, myTurn, ::move)
             "gofish" -> GoFishHand(g, players, me, myTurn, ::move)
             "kachuful", "spades", "twentynine", "courtpiece" -> BidOrPlay(g, t, k.id, myTurn, ::move)
-            else -> FanHand(sortHand(g.optJSONArray("hand").strs(), true), playable = if (myTurn) t.optJSONArray("playable").strs().toSet() else emptySet()) { c -> move(JSONObject().put("play", c)) }
+            else -> {
+                val pl = if (myTurn) t.optJSONArray("playable").strs() else emptyList()
+                var hint by remember(pl) { mutableStateOf<String?>(null) }
+                FanHand(sortHand(g.optJSONArray("hand").strs(), true), playable = pl.toSet(), selected = setOfNotNull(hint)) { c -> move(JSONObject().put("play", c)) }
+                if (pl.size > 1) HintChip { hint = hintCard(pl, t) }
+            }
         }
     }
     Confetti(iWon)
@@ -599,10 +636,50 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
                 }
             }
         }
+        // missed what went before? peek at the last trick while the new one is being played
+        if (trick.isNotEmpty() && last.isNotEmpty()) {
+            val s = LocalApp.current
+            Row(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(50)).background(pal.s1).border(1.dp, pal.line2, RoundedCornerShape(50))
+                .press(label = "Last trick") { s.sheet = { LastTrickSheet(last, players, me) } }.padding(horizontal = 12.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon("clock", 14.dp, pal.muted); Txt("Last trick", size = 12.sp, weight = FontWeight.SemiBold, color = pal.ink2)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LastTrickSheet(last: List<JSONObject>, players: List<JSONObject>, me: Int) {
+    H2("Last trick")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        last.forEach { x ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                PlayingCard(x.optString("c"))
+                val i = x.optInt("s")
+                Small(if (i == me) tr("You") else players.getOrNull(i)?.optString("name")?.removeSuffix(" (bot)") ?: "", lines = 1)
+            }
+        }
     }
 }
 
 // ============================================================ your side: hands and buttons
+/** a simple, safe suggestion: follow with your lowest card unless you can win the trick cheaply; otherwise dump your highest */
+fun hintCard(playable: List<String>, t: JSONObject): String {
+    val trick = t.optJSONArray("trick").objs().map { it.optString("c") }
+    if (trick.isEmpty()) return playable.minByOrNull { rnk(it) }!!
+    val lead = trick.first().last()
+    val best = trick.filter { it.last() == lead }.maxOf { rnk(it) }
+    val winners = playable.filter { it.last() == lead && rnk(it) > best }
+    return winners.minByOrNull { rnk(it) } ?: playable.minByOrNull { rnk(it) }!!
+}
+
+@Composable
+private fun HintChip(onHint: () -> Unit) {
+    Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).border(1.dp, pal.line2, RoundedCornerShape(50)).press(label = "Hint", onClick = onHint)
+        .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon("bulb", 15.dp, BLUE); Txt("Hint", size = 13.sp, weight = FontWeight.SemiBold, color = BLUE)
+    }
+}
 @Composable
 private fun LastCardHand(g: JSONObject, t: JSONObject, myTurn: Boolean, move: (JSONObject) -> Unit) {
     val s = LocalApp.current

@@ -73,14 +73,20 @@ class AppState(ctx: Context) {
     var quiet by mutableStateOf(prefs.getBoolean("quiet", false))
     /** questions in the app's language (Hindi / Malayalam) where we have them */
     var qLang by mutableStateOf(prefs.getBoolean("q_lang", true))
+    var cardBack by mutableStateOf(prefs.getString("card_back", "blue") ?: "blue")
+    var bigCards by mutableStateOf(prefs.getBoolean("big_cards", false))
+    var colorSafe by mutableStateOf(prefs.getBoolean("color_safe", false))
+    var pinned by mutableStateOf(prefs.getStringSet("pinned", emptySet())!!.toSet())
+    fun togglePin(id: String) { pinned = if (id in pinned) pinned - id else pinned + id; prefs.edit().putStringSet("pinned", pinned).apply() }
     /** tells the server which language this player wants questions in */
     fun syncLang() { prefs.edit().putBoolean("q_lang", qLang).apply(); if (profile != null) launch { game.setLang(if (qLang) Lang.lang else "en") } }
     val fontScale get() = when (textSize) { 1 -> 1.12f; 2 -> 1.25f; else -> 1f }
-    val palette get() = if (theme == "system") (if (systemDark) THEMES[1] else THEMES[0]) else themeFor(theme)
+    val palette get() = (if (theme == "system") (if (systemDark) THEMES[1] else THEMES[0]) else themeFor(theme)).let { if (colorSafe) colorSafe(it) else it }
     val timeMs get() = if (relaxed) 15000 else 10000
     fun saveSettings() {
         prefs.edit().putString("theme", theme).putBoolean("relaxed", relaxed).putInt("bot", bot).putBoolean("sound", sound).putBoolean("vibrate", vibrate).putBoolean("notify", notify)
             .putInt("text_size", textSize).putBoolean("reduce_motion", reduceMotion).putBoolean("quiet", quiet)
+            .putString("card_back", cardBack).putBoolean("big_cards", bigCards).putBoolean("color_safe", colorSafe)
             .apply { notifyTypes.forEach { (k, v) -> putBoolean("n_$k", v) } }.apply()
         Sfx.sound = sound; Sfx.vibrate = vibrate
     }

@@ -71,7 +71,22 @@ fun SettingsScreen() {
                 ThemePicker()
                 Seg("Text size", listOf("Normal", "Large", "Larger").mapIndexed { i, n -> n to (s.textSize == i) }) { s.textSize = it; s.saveSettings() }
             }
-            ToggleRow("eye", "Reduce animations", "Fewer moving effects", s.reduceMotion, last = true) { s.reduceMotion = it; s.saveSettings() }
+            ToggleRow("eye", "Reduce animations", "Fewer moving effects", s.reduceMotion) { s.reduceMotion = it; s.saveSettings() }
+            ToggleRow("check", "Colour-blind friendly", "Right answers in blue, wrong in orange", s.colorSafe, last = true) { s.colorSafe = it; s.saveSettings() }
+        }
+
+        Group("Card games") {
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Small("Card back")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CARD_BACKS.forEach { b ->
+                        Box(Modifier.press(label = b) { s.cardBack = b; s.saveSettings() }.border(if (s.cardBack == b) 3.dp else 0.dp, if (s.cardBack == b) BLUE else Color.Transparent, RoundedCornerShape(8.dp)).padding(3.dp)) {
+                            CardBackImage(b, 40.dp)
+                        }
+                    }
+                }
+            }
+            ToggleRow("search", "Bigger cards", "Easier to read", s.bigCards, last = true) { s.bigCards = it; s.saveSettings() }
         }
 
         Group("Game") {
