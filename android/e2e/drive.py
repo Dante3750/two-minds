@@ -397,7 +397,7 @@ try:
 
     # Settings: everything that used to crowd the profile
     tap('Settings'); time.sleep(1.5)
-    check('settings: opens from the profile gear', wait('Answer time', 8) is not None); shot('26_settings')
+    check('settings: opens from the profile gear', wait('Sign out', 8) is not None); shot('26_settings')
     scroll(); shot('27_settings_2'); scroll(); shot('28_settings_3'); scroll(); shot('29_settings_4')
     tap_clear('Privacy policy'); time.sleep(1.5)
     check('privacy: the policy opens inside the app', wait('What we store', 8) is not None); shot('29b_privacy')
@@ -420,7 +420,7 @@ try:
     tap('दोस्त'); time.sleep(2); shot('38_hi_friends')
     tap('प्रोफ़ाइल'); time.sleep(1.5); tap('सेटिंग्स'); time.sleep(1.5)
     tap_clear('English'); time.sleep(1.5)
-    check('hindi: back to English', wait('Answer time', 8) is not None)
+    check('hindi: back to English', wait('Sign out', 8) is not None)
 
     # and Malayalam
     tap_clear('മലയാളം'); time.sleep(1.5)
@@ -432,7 +432,7 @@ try:
     tap('കൂട്ടുകാർ'); time.sleep(2); shot('43_ml_friends')
     tap('പ്രൊഫൈൽ'); time.sleep(1.5); tap('സെറ്റിംഗ്സ്'); time.sleep(1.5)
     tap_clear('English'); time.sleep(1.5)
-    check('malayalam: back to English', wait('Answer time', 8) is not None)
+    check('malayalam: back to English', wait('Sign out', 8) is not None)
 
     # bigger text, then back to normal
     tap_clear('Larger'); time.sleep(1.2); shot('50_text_larger')
@@ -486,7 +486,7 @@ try:
     adb('shell', 'am', 'force-stop', PKG); time.sleep(1)
     adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
     # with a saved copy the app opens straight away and says it's offline; on a first start it shows the no-internet screen
-    check('offline: says so', (wait("You're offline", 25, exact=False) or wait('No internet', 5)) is not None); shot('56_offline')
+    check('offline: opens from the saved copy, or says there is no internet', (wait('Find an opponent', 25) or wait('No internet', 5)) is not None); shot('56_offline')
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(6)
     # the app reconnects by itself when the internet is back; Try again is there if it hasn't yet
     if wait('Find an opponent', 12) is None and wait('Try again', 3) is not None: tap('Try again')

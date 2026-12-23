@@ -75,6 +75,19 @@ fun SettingsScreen() {
             ToggleRow("check", "Colour-blind friendly", "Right answers in blue, wrong in orange", s.colorSafe, last = true) { s.colorSafe = it; s.saveSettings() }
         }
 
+        Group("Game") {
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Seg("Answer time", listOf("10 seconds" to !s.relaxed, "15 seconds" to s.relaxed)) { s.relaxed = it == 1; s.saveSettings() }
+                Seg("Practice bot", listOf("Easy", "Normal", "Hard").mapIndexed { i, n -> n to (s.bot == i) }) { s.bot = it; s.saveSettings() }
+            }
+        }
+
+        Group("Sound & vibration") {
+            ToggleRow("music", "Sounds", null, s.sound) { s.sound = it; s.saveSettings() }
+            ToggleRow("zap", "Vibration", null, s.vibrate) { s.vibrate = it; s.saveSettings() }
+            Column(Modifier.padding(10.dp)) { Seg("Volume", listOf("Low", "Medium", "High").mapIndexed { i, n -> n to (s.volume == i) }) { s.volume = it; s.saveSettings(); Sfx.play("tap") } }
+        }
+
         Group("Card games") {
             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Small("Card back")
@@ -87,19 +100,6 @@ fun SettingsScreen() {
                 }
             }
             ToggleRow("search", "Bigger cards", "Easier to read", s.bigCards, last = true) { s.bigCards = it; s.saveSettings() }
-        }
-
-        Group("Game") {
-            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Seg("Answer time", listOf("10 seconds" to !s.relaxed, "15 seconds" to s.relaxed)) { s.relaxed = it == 1; s.saveSettings() }
-                Seg("Practice bot", listOf("Easy", "Normal", "Hard").mapIndexed { i, n -> n to (s.bot == i) }) { s.bot = it; s.saveSettings() }
-            }
-        }
-
-        Group("Sound & vibration") {
-            ToggleRow("music", "Sounds", null, s.sound) { s.sound = it; s.saveSettings() }
-            ToggleRow("zap", "Vibration", null, s.vibrate) { s.vibrate = it; s.saveSettings() }
-            Column(Modifier.padding(10.dp)) { Seg("Volume", listOf("Low", "Medium", "High").mapIndexed { i, n -> n to (s.volume == i) }) { s.volume = it; s.saveSettings(); Sfx.play("tap") } }
         }
 
         Group("Notifications") {
