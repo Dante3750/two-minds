@@ -31,7 +31,6 @@ begin
   -- a little rate limit: five a minute is plenty
   if (select count(*) from card_reacts where game_id = p_id and seat = array_position(g.seats, u) - 1 and at > now() - interval '1 minute') >= 5 then return 'slow down'; end if;
   insert into card_reacts (game_id, seat, emoji) values (p_id, array_position(g.seats, u) - 1, p_emoji);
-  delete from card_reacts where game_id = p_id and at < now() - interval '10 minutes';
   return 'sent';
 end $$;
 
