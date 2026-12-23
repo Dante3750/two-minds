@@ -170,13 +170,13 @@ fun PlayingCard(c: String?, w: Dp = CARD_W, up: Boolean = true, selected: Boolea
     val showFace = flip.value < 90f
     var m = Modifier.width(w).height(h)
         .graphicsLayer { rotationY = flip.value; cameraDistance = 12f * density }
-        .shadow(if (selected) 12.dp else if (glow) 6.dp else 3.dp, shape, ambientColor = Color.Black, spotColor = if (glow) Color(0xFF16A34A) else Color.Black)
+        .shadow(if (selected) 8.dp else 2.dp, shape)
     if (onClick != null) m = m.press(label = c?.let { cardLabel(it) } ?: "card", onClick = onClick)
     Box(m.clip(shape).background(Color.White)) {
         val res = if (showFace && c != null) FACES[c] ?: R.drawable.card_back else R.drawable.card_back
         Image(ImageBitmap.imageResource(res), null, Modifier.fillMaxSize().graphicsLayer { if (!showFace) rotationY = 180f }, contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.High)
-        if (selected || glow) Box(Modifier.fillMaxSize().border(if (selected) 3.dp else 2.dp, if (selected) SELECT else Color(0xFF22C55E), shape))
-        if (dim) Box(Modifier.fillMaxSize().background(Color(0xFF0F172A).copy(alpha = 0.38f)))
+        if (selected || glow) Box(Modifier.fillMaxSize().border(if (selected) 3.dp else 2.dp, if (selected) BLUE else BLUE.copy(alpha = 0.55f), shape))
+        if (dim) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.45f)))
     }
 }
 
