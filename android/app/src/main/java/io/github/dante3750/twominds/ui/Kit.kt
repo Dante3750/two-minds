@@ -183,7 +183,7 @@ fun PressBox(modifier: Modifier, label: String?, enabled: Boolean, lip: Dp, shap
     val reduce = LocalReduceMotion.current
     val sc by animateFloatAsState(if (down && enabled && !reduce) 0.97f else 1f, tween(90), label = "press")
     Box(modifier.then(if (label != null) Modifier.semantics { contentDescription = tr(label) } else Modifier)
-        .clickable(src, indication = null, enabled = enabled) { Sfx.play("tap"); onClick() }.scale(sc).alpha(if (down && enabled) 0.85f else 1f),
+        .clickable(src, indication = null, enabled = enabled) { Sfx.play("tap"); Sfx.buzz("light"); onClick() }.scale(sc).alpha(if (down && enabled) 0.85f else 1f),
         propagateMinConstraints = true) {
         content()
     }

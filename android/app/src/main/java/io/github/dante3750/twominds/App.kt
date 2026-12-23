@@ -86,6 +86,11 @@ fun App(s: AppState) {
             UndoHost(s)
             SheetHost(s)
             ToastHost(s)
+            NetBanner(s)
+            // games: the screen stays awake while you play
+            val view = androidx.compose.ui.platform.LocalView.current
+            val awake = s.signedIn && when (s.route) { is Route.Play, is Route.Lobby, is Route.LiveDraw, is Route.CardGame, is Route.MathsRun, is Route.PlayRoom, is Route.MindGame, is Route.DrawGame -> true; else -> false }
+            DisposableEffect(awake) { view.keepScreenOn = awake; onDispose { view.keepScreenOn = false } }
         }
     }
 }
@@ -199,6 +204,33 @@ private fun ToastHost(s: AppState) {
         AnimatedVisibility(text != null, enter = fadeIn() + slideInVertically { if (top) -it else it }, exit = fadeOut()) {
             Box(Modifier.padding(horizontal = 24.dp, vertical = if (top) 12.dp else 84.dp).clip(RoundedCornerShape(12.dp)).background(p.gold).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Txt(text ?: "", size = 14.sp, weight = FontWeight.Medium, color = Color.White, align = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** a slim banner while the phone has no internet; when it comes back, everything refreshes by itself */
+@Composable
+private fun NetBanner(s: AppState) {
+    val ctx = LocalContext.current; val p = pal
+    var online by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) {
+        val cm = ctx.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        fun now() = cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        online = now()
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(n: android.net.Network) { if (!online) { online = true; s.launch { try { s.refreshProfile(); s.refreshInbox() } catch (_: Exception) { } } } }
+            override fun onLost(n: android.net.Network) { online = now() }
+        }
+        try { cm.registerDefaultNetworkCallback(cb) } catch (_: Exception) { }
+        onDispose { try { cm.unregisterNetworkCallback(cb) } catch (_: Exception) { } }
+    }
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), contentAlignment = Alignment.TopCenter) {
+        AnimatedVisibility(!online, enter = fadeIn() + slideInVertically { -it }, exit = fadeOut()) {
+            Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(50)).background(p.ink).padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon("wifi-off", 16.dp, p.bg)
+                Txt("You're offline. We'll reconnect by ourselves.", size = 13.sp, weight = FontWeight.Medium, color = p.bg)
             }
         }
     }

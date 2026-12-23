@@ -5,6 +5,7 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "You're offline. We'll reconnect by ourselves." to "आप ऑफ़लाइन हैं। नेटवर्क लौटते ही हम खुद जुड़ जाएंगे।",
     "Trumps:" to "ट्रम्प:",
     "Leave this game?" to "यह गेम छोड़ें?",
     "A bot takes your seat so the others can carry on." to "आपकी सीट बॉट ले लेगा ताकि बाकी खेलते रहें।",
@@ -963,6 +964,7 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "You're offline. We'll reconnect by ourselves." to "നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്. നെറ്റ്‌വർക്ക് തിരിച്ചെത്തുമ്പോൾ ഞങ്ങൾ സ്വയം കണക്റ്റ് ചെയ്യും.",
     "Trumps:" to "ട്രംപ്:",
     "Leave this game?" to "ഈ കളി വിടണോ?",
     "A bot takes your seat so the others can carry on." to "മറ്റുള്ളവർക്ക് തുടരാൻ ഒരു ബോട്ട് നിങ്ങളുടെ സീറ്റ് എടുക്കും.",

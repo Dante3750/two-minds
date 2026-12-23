@@ -159,6 +159,9 @@ fun FanHand(cards: List<String>, playable: Set<String>? = null, selected: Set<St
     }
 }
 
+/** the last state we saw of each game, so it opens instantly while it refreshes */
+private val CARD_CACHE = HashMap<String, JSONObject>()
+
 // ============================================================ the home of card games
 @Composable
 fun CardsHomeScreen() {
@@ -285,12 +288,20 @@ private fun seatSpot(seat: Int, me: Int, n: Int): String {
 @Composable
 fun CardGameScreen(id: String) {
     val s = LocalApp.current; val p = pal
-    var v by remember { mutableStateOf<JSONObject?>(null) }
+    var v by remember { mutableStateOf(CARD_CACHE[id]) }
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
     val speed = v?.optString("kind") == "speed"
+    LaunchedEffect(v) { v?.let { CARD_CACHE[id] = it } }
+    // when the turn comes back to you: a chime and a tap, so you notice even if you looked away
+    var wasMine by remember { mutableStateOf<Boolean?>(null) }
+    val mineNow = v?.optBoolean("my_turn") == true && v?.optString("status") == "playing" && v?.optString("kind") != "speed"
+    LaunchedEffect(mineNow) { if (wasMine == false && mineNow) { Sfx.play("badge"); Sfx.buzz("medium") }; if (v != null) wasMine = mineNow }
+    val life = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(id, speed) {
         while (isActive) {
+            // nothing to fetch while the app is in the background: saves battery and data
+            if (!life.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { delay(1000); continue }
             val cur = v
             try {
                 if (cur != null && cur.optString("kind") == "speed" && cur.optString("status") == "playing") v = s.game.cardTick(id) ?: v
@@ -299,14 +310,15 @@ fun CardGameScreen(id: String) {
             delay(if (speed) 1100 else 2500)
         }
     }
-    val haptic = LocalHapticFeedback.current
     fun move(m: JSONObject) {
         if (busy) return; busy = true; err = null
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress); Sfx.play("tap")
-        s.launch { try { v = s.game.cardMove(id, m); s.refreshInbox() } catch (e: Exception) { err = tr(s.errorText(e)); Sfx.play("wrong") }; busy = false }
+        Sfx.buzz("medium"); Sfx.play("tap")
+        s.launch { try { v = s.game.cardMove(id, m); s.refreshInbox() } catch (e: Exception) { err = tr(s.errorText(e)); Sfx.play("wrong"); Sfx.buzz("error") }; busy = false }
     }
     val g = v
     val k = cardKind(g?.optString("kind") ?: "rummy")
+    val iWon = g?.optString("status") == "done" && g.optJSONObject("result")?.optJSONArray("winners")?.let { w -> (0 until w.length()).any { w.optInt(it) == g.optInt("my_seat") } } == true
+    Box(Modifier.fillMaxSize()) {
     Page(onRefresh = { v = s.game.cardState(id) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { TopBar(k.name, null) }
@@ -350,8 +362,10 @@ fun CardGameScreen(id: String) {
             "cheat" -> CheatHand(g, t, myTurn, ::move)
             "gofish" -> GoFishHand(g, players, me, myTurn, ::move)
             "kachuful", "spades", "twentynine", "courtpiece" -> BidOrPlay(g, t, k.id, myTurn, ::move)
-            else -> FanHand(g.optJSONArray("hand").strs(), playable = if (myTurn) t.optJSONArray("playable").strs().toSet() else emptySet()) { c -> move(JSONObject().put("play", c)) }
+            else -> FanHand(sortHand(g.optJSONArray("hand").strs(), true), playable = if (myTurn) t.optJSONArray("playable").strs().toSet() else emptySet()) { c -> move(JSONObject().put("play", c)) }
         }
+    }
+    Confetti(iWon)
     }
 }
 
@@ -566,7 +580,12 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
         }
         Box(Modifier.widthIn(max = 240.dp).fillMaxWidth().padding(horizontal = 10.dp).height(CARD_W * CARD_RATIO * 2 + 30.dp).alpha(if (trick.isEmpty() && last.isNotEmpty()) 0.5f else 1f)) {
             if (shown.isEmpty()) Txt(tr("Waiting for the first card"), Modifier.align(Alignment.Center), size = 12.sp, color = pal.muted, raw = true)
+            // cards that weren't on the table last time land one after another, in the order they were played
+            val seen = remember { mutableSetOf<String>() }
+            val fresh = shown.map { it.optString("c") }.filter { it !in seen }
+            SideEffect { seen.addAll(fresh) }
             shown.forEach { x ->
+                val order = fresh.indexOf(x.optString("c")).coerceAtLeast(0)
                 val spot = seatSpot(x.optInt("s"), me, n)
                 val align = when (spot) { "top" -> Alignment.TopCenter; "left" -> Alignment.CenterStart; "right" -> Alignment.CenterEnd; else -> Alignment.BottomCenter }
                 val from = when (spot) { "top" -> IntOffset(0, -200); "left" -> IntOffset(-200, 0); "right" -> IntOffset(200, 0); else -> IntOffset(0, 300) }
@@ -574,7 +593,7 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
                     key(x.optString("c")) {
                         // the card slides in from the player who played it
                         val a = remember { Animatable(if (trick.isEmpty()) 1f else 0f) }
-                        LaunchedEffect(Unit) { a.animateTo(1f, tween(280)) }
+                        LaunchedEffect(Unit) { if (a.value < 1f) { delay(order * 260L); a.animateTo(1f, tween(280)); Sfx.play("tap") } }
                         Box(Modifier.offset { IntOffset((from.x * (1 - a.value)).toInt(), (from.y * (1 - a.value)).toInt()) }.alpha(a.value)) { PlayingCard(x.optString("c")) }
                     }
                 }
@@ -588,7 +607,7 @@ private fun TrickCenter(t: JSONObject, players: List<JSONObject>, me: Int) {
 private fun LastCardHand(g: JSONObject, t: JSONObject, myTurn: Boolean, move: (JSONObject) -> Unit) {
     val s = LocalApp.current
     val playable = t.optJSONArray("playable").strs().toSet()
-    FanHand(g.optJSONArray("hand").strs(), playable = if (myTurn) playable else emptySet()) { c ->
+    FanHand(sortHand(g.optJSONArray("hand").strs(), true), playable = if (myTurn) playable else emptySet()) { c ->
         if (c.startsWith("8")) s.sheet = {
             H2("Pick the next suit")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -728,7 +747,7 @@ private fun BidOrPlay(g: JSONObject, t: JSONObject, kind: String, myTurn: Boolea
     val hand = g.optJSONArray("hand").strs()
     when (phase) {
         "trump" -> {
-            FanHand(hand)
+            FanHand(sortHand(hand, true))
             Txt(if (myTurn) tr("Pick trumps") else tr("Trumps are being picked…"), Modifier.padding(top = 8.dp), weight = FontWeight.Bold, raw = true)
             if (myTurn) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf("S", "H", "D", "C").forEach { su ->
@@ -740,7 +759,7 @@ private fun BidOrPlay(g: JSONObject, t: JSONObject, kind: String, myTurn: Boolea
             }
         }
         "bid" -> {
-            FanHand(hand)
+            FanHand(sortHand(hand, true))
             Txt(if (!myTurn) tr("Bidding…") else if (kind == "twentynine") tr("Bid on your 4 cards (more than {0}) or pass").replace("{0}", "${t.optInt("bid")}") else tr("How many hands will you win?"),
                 Modifier.padding(top = 8.dp), weight = FontWeight.Bold, raw = true)
             if (myTurn) {
@@ -757,7 +776,7 @@ private fun BidOrPlay(g: JSONObject, t: JSONObject, kind: String, myTurn: Boolea
                 if (banned >= 0) Small(tr("You're last to bid, so {0} isn't allowed").replace("{0}", "$banned"))
             }
         }
-        else -> FanHand(hand, playable = if (myTurn) t.optJSONArray("playable").strs().toSet() else emptySet()) { c -> move(JSONObject().put("play", c)) }
+        else -> FanHand(sortHand(hand, true), playable = if (myTurn) t.optJSONArray("playable").strs().toSet() else emptySet()) { c -> move(JSONObject().put("play", c)) }
     }
 }
 
@@ -771,7 +790,7 @@ private fun CardResult(g: JSONObject, k: CardKind) {
     val won = me in winners
     val donkey = k.id == "gadha" && r.optInt("donkey", -1) == me
     val bounce = remember { Animatable(0.6f) }
-    LaunchedEffect(Unit) { if (won) Sfx.play("win"); bounce.animateTo(1f, spring(dampingRatio = 0.4f)) }
+    LaunchedEffect(Unit) { if (won) { Sfx.play("win"); Sfx.buzz("success") } else Sfx.play("lose"); bounce.animateTo(1f, spring(dampingRatio = 0.4f)) }
     CardBox(border = if (won) p.gold else null) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Txt(if (won) "🏆" else if (donkey) "🫏" else "🃏", Modifier.scale(bounce.value), size = 52.sp, raw = true)
