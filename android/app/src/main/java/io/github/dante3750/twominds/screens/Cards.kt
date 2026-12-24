@@ -192,7 +192,7 @@ fun CardsHomeScreen() {
         SectionHead("Play alone")
         CardBox(Modifier.press(label = "Solitaire") { s.go(Route.Solitaire) }.testTag("cards-solitaire"), pad = 12.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MiniCard("solitaire", 30.dp)
+                MiniCard("solitaire")
                 Column(Modifier.weight(1f)) { Txt("Solitaire", size = 16.sp, weight = FontWeight.ExtraBold); Small("The classic. Build the four suits from ace to king.") }
                 Icon("next", 18.dp, pal.muted)
             }
@@ -202,8 +202,8 @@ fun CardsHomeScreen() {
             SectionHead(group)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 kinds.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { k -> CardKindTile(k, Modifier.weight(1f)) }
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { k -> CardKindTile(k, Modifier.weight(1f).fillMaxHeight()) }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
@@ -233,34 +233,35 @@ private fun CardStats(all: List<JSONObject>) {
 
 @Composable
 private fun CardKindTile(k: CardKind, modifier: Modifier) {
-    val s = LocalApp.current; val shape = RoundedCornerShape(18.dp)
+    val s = LocalApp.current; val shape = RoundedCornerShape(16.dp)
     val p = pal
+    // the same tile as every other game on the Play tab: a round badge, the name, one line, and how many can play
     Column(modifier.press(label = k.name) { s.sheet = { CardStartSheet(k) } }.testTag("cards-${k.id}").clip(shape)
-        .background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        .background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MiniCard(k.id)
             Spacer(Modifier.weight(1f))
-            Txt(tr(k.players), size = 11.sp, color = p.muted, raw = true)
+            Box(Modifier.clip(RoundedCornerShape(50)).background(p.s2).padding(horizontal = 8.dp, vertical = 3.dp)) { Txt(tr(k.players), size = 11.sp, weight = FontWeight.SemiBold, color = p.muted, lines = 1, raw = true) }
         }
-        Txt(tr(k.name), size = 16.sp, weight = FontWeight.ExtraBold, lines = 1, raw = true)
-        Txt(tr(k.sub), size = 12.sp, color = p.muted, lines = 2, raw = true)
+        Column {
+            Txt(tr(k.name), size = 14.sp, weight = FontWeight.Bold, lines = 1, raw = true)
+            Txt(tr(k.sub), size = 12.sp, color = p.muted, lines = 2, raw = true)
+        }
     }
 }
 
-/** a few real cards that say what the game is about, for tiles and rows */
-private val SAMPLE = mapOf(
-    "rummy" to listOf("7H", "8H", "9H"), "gin" to listOf("5S", "5H", "5D"), "lastcard" to listOf("8C", "8S", "8D"),
-    "memory" to listOf(null, "QH", "QD"), "war" to listOf("KS", "AH"), "speed" to listOf("6D", "7C", "8H"),
-    "gofish" to listOf("JC", "JH", "JS"), "cheat" to listOf(null, null, "AS"), "gadha" to listOf("2C", "9C", "KC"),
-    "kachuful" to listOf("AS", "AH", "AD"), "hearts" to listOf("2H", "AH", "QS"), "spades" to listOf("AS", "KS", "QS"),
-    "twentynine" to listOf("JD", "9D", "AD"), "courtpiece" to listOf("TC", "JC", "AC"), "solitaire" to listOf("KS", "QH", "JC"),
+/** each game's suit, drawn in a round badge like the app's other game icons */
+private val KIND_SUIT = mapOf(
+    "rummy" to 'H', "gin" to 'S', "lastcard" to 'C', "memory" to 'D', "war" to 'S', "speed" to 'D', "gofish" to 'C', "cheat" to 'S',
+    "gadha" to 'C', "kachuful" to 'H', "hearts" to 'H', "spades" to 'S', "twentynine" to 'D', "courtpiece" to 'C', "solitaire" to 'S',
 )
 
 @Composable
-private fun MiniCard(id: String, w: Dp = 30.dp) {
-    val cards = SAMPLE[id] ?: listOf("AS")
-    Row(horizontalArrangement = Arrangement.spacedBy(-(w * 0.55f))) {
-        cards.forEach { c -> PlayingCard(c, w, up = c != null) }
+private fun MiniCard(id: String, w: Dp = 38.dp) {
+    val su = KIND_SUIT[id] ?: 'S'
+    val c = if (su == 'H' || su == 'D') CARD_RED else BLUE
+    Box(Modifier.size(w).clip(CircleShape).background(c.copy(alpha = if (pal.dark) 0.2f else 0.12f)), contentAlignment = Alignment.Center) {
+        SuitIcon(su, w * 0.5f, c)
     }
 }
 
@@ -271,7 +272,7 @@ private fun CardGameRow(g: JSONObject) {
     val others = g.optJSONArray("players").strs().filter { it != s.profile?.card?.name }
     CardBox(Modifier.press(label = k.name) { s.go(Route.CardGame(g.optString("id"))) }, pad = 12.dp, border = if (myTurn) p.gold else null) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MiniCard(k.id, 24.dp)
+            MiniCard(k.id, 36.dp)
             Column(Modifier.weight(1f)) {
                 Txt(tr(k.name), weight = FontWeight.Bold, raw = true)
                 Small(tr("with {0}").replace("{0}", others.joinToString(", ")), lines = 1)

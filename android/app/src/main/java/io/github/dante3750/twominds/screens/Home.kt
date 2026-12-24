@@ -106,6 +106,7 @@ fun HomeScreen() {
 
         DailyQuestionCard()
         WeekMissions(prof)
+        RulesOnce()
 
         SectionHead(if (mine.isNotEmpty()) "Your topics" else "Popular topics", "All ${s.playable.size}") { s.go(Route.Topics) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -273,6 +274,21 @@ private fun WeekMissions(prof: io.github.dante3750.twominds.data.Profile) {
                     Bar(minOf(1f, have.toFloat() / need))
                 }
             }
+        }
+    }
+}
+
+/** players who joined before the Community rules existed agree to them once */
+@Composable
+private fun RulesOnce() {
+    val s = LocalApp.current
+    val prefs = remember { s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    LaunchedEffect(Unit) {
+        if (!prefs.getBoolean("rules_ok", false)) s.sheet = {
+            H2("Our Community rules")
+            Small("Two Minds is for playing with friends and family. Be kind, play fair, and report anything that isn't OK. Messages between friends are quick phrases only.")
+            Btn("Read the rules", Modifier.fillMaxWidth(), icon = "book") { s.sheet = null; s.go(Route.Rules) }
+            Btn("I agree", Modifier.fillMaxWidth(), kind = "cta", icon = "check") { prefs.edit().putBoolean("rules_ok", true).apply(); s.sheet = null }
         }
     }
 }

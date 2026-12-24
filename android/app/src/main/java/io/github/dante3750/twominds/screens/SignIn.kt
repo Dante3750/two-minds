@@ -3,6 +3,9 @@ package io.github.dante3750.twominds.screens
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
@@ -156,6 +159,7 @@ fun SetupScreen() {
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
     var invite by remember { mutableStateOf("") }
+    var agreed by remember { mutableStateOf(false) }
     val suggested = java.text.Normalizer.normalize(name.lowercase(), java.text.Normalizer.Form.NFKD).filter { it in 'a'..'z' || it in '0'..'9' || it == '_' }.take(12)
     val username = if (touched) user else suggested
     val valid = name.isNotBlank() && !name.contains("@") && Regex("^[a-z0-9_]{3,16}$").matches(username)
@@ -184,11 +188,20 @@ fun SetupScreen() {
             Field(invite, { invite = it.take(16) }, "e.g. ABC 123", tag = "invite")
             Small("Got a code from a friend? You'll be friends straight away and you both get the heart frame.")
             msg?.let { Txt(it, size = 13.sp, color = p.bad) }
-            Btn("Start playing", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = valid) {
+            // you agree to the community rules before making anything others can see
+            Row(Modifier.fillMaxWidth().press(label = "I agree to the Community rules") { agreed = !agreed }.testTag("agree"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(if (agreed) BLUE else p.s2).border(1.5.dp, if (agreed) BLUE else p.line2, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
+                    if (agreed) Icon("check", 15.dp, Color.White, 3f)
+                }
+                Txt("I agree to the Community rules", Modifier.weight(1f), size = 14.sp)
+                Txt("Read", Modifier.press(label = "Read the Community rules") { s.sheet = { RulesText() } }.padding(6.dp), size = 14.sp, weight = FontWeight.SemiBold, color = BLUE)
+            }
+            Btn("Start playing", Modifier.fillMaxWidth(), kind = "cta", busy = busy, enabled = valid && agreed) {
                 scope.launch {
                     busy = true; msg = null
                     try {
                         s.game.createProfile(username, name.trim(), color)
+                        s.app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().putBoolean("rules_ok", true).apply()
                         if (invite.isNotBlank()) { val r = try { s.game.claimInvite(invite) } catch (_: Exception) { "" }; if (r == "ok") s.toast("You're friends now, and you both got the heart frame ❤️") else s.toast("That friend code didn't work. You can add them on the Friends tab.") }
                         s.refreshProfile(); s.refreshTopics()
                     }

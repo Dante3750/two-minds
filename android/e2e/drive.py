@@ -132,7 +132,9 @@ try:
     adb('shell', 'input', 'keyevent', '66'); time.sleep(2)   # Enter on the password field signs in
     if find('മലയാളം') is not None: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)   # the key-up can also press the language button
     check('setup screen after sign-in', wait('What should we call you?', 20) is not None)
-    tap('name'); type_('Ananya'); time.sleep(0.5); shot('03_setup')
+    tap('name'); type_('Ananya'); time.sleep(0.5); hide_keyboard(); time.sleep(0.5); shot('03_setup')
+    check('setup: Start playing waits for the rules to be agreed', find('agree') is not None)
+    tap_clear('agree'); time.sleep(0.5)
     press('Start playing')
     check('first-run tour shows', wait('What do you like?', 15) is not None); shot('03b_tour')
     if find('Skip') is not None: tap('Skip'); time.sleep(1)
@@ -517,7 +519,7 @@ try:
         tap_clear('Sign out'); time.sleep(3)
         tap_clear('Just try it first: play as a guest'); time.sleep(3)
         check('guest: setup after trying as a guest', wait('What should we call you?', 15) is not None)
-        tap('name'); type_('Guesty'); hide_keyboard(); time.sleep(0.5); tap_clear('Start playing'); time.sleep(3)
+        tap('name'); type_('Guesty'); hide_keyboard(); time.sleep(0.5); tap_clear('agree'); time.sleep(0.5); tap_clear('Start playing'); time.sleep(3)
         if wait('Skip', 8) is not None: tap('Skip'); time.sleep(1)
         check('guest: home says you are a guest', wait("You're playing as a guest", 15) is not None); shot('70_guest_home')
         tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5); shot('71_guest_settings')

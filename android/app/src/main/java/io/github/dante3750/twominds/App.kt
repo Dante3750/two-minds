@@ -129,6 +129,7 @@ private fun Screen(r: Route) = when (r) {
     is Route.PlayRoom -> PlayRoomScreen(r.id)
     is Route.Mind -> MindHomeScreen()
     is Route.Privacy -> PrivacyScreen()
+    is Route.Rules -> PrivacyScreen(rules = true)
     is Route.MindGame -> MindGameScreen(r.id)
     is Route.HumRecord -> HumRecordScreen(r.friend)
     is Route.HumGuess -> HumGuessScreen(r.id)
@@ -231,9 +232,10 @@ private fun NetBanner(s: AppState) {
         try { cm.registerDefaultNetworkCallback(cb) } catch (_: Exception) { }
         onDispose { try { cm.unregisterNetworkCallback(cb) } catch (_: Exception) { } }
     }
-    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), contentAlignment = Alignment.TopCenter) {
-        AnimatedVisibility(!online, enter = fadeIn() + slideInVertically { -it }, exit = fadeOut()) {
-            Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(50)).background(p.ink).padding(horizontal = 14.dp, vertical = 8.dp),
+    // sits low, above the tab bar, so it never covers a screen's title
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars), contentAlignment = Alignment.BottomCenter) {
+        AnimatedVisibility(!online, enter = fadeIn() + slideInVertically { it }, exit = fadeOut()) {
+            Row(Modifier.padding(bottom = 84.dp).clip(RoundedCornerShape(50)).background(p.ink).padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon("wifi-off", 16.dp, p.bg)
                 Txt("You're offline. We'll reconnect by ourselves.", size = 13.sp, weight = FontWeight.Medium, color = p.bg)

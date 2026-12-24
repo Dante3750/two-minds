@@ -1,5 +1,5 @@
 # Privacy policy
-Last updated 13 December 2026
+Last updated 25 December 2026
 
 In short: Two Minds keeps only what it needs to run your account and your games. No ads, no tracking, no selling of data. You can download your data or delete your account and everything in it at any time.
 
@@ -10,6 +10,8 @@ In short: Two Minds keeps only what it needs to run your account and your games.
 - Drawings: the lines you draw in Draw & Guess, so your friend can guess them and you can see them again on your profile. Removing a game deletes its drawings.
 - Hum & Guess recordings: when you record a hum for a friend, the short audio clip (up to 15 seconds) is stored only until they guess it (or one of you removes it), then deleted.
 - Word games: the words and lines you write in Word Chain, One-Line Story and Mind Match, visible only to the friend you play with.
+- Card games: the games you play (cards dealt, moves, scores and winners), quick emoji reactions sent at the table, and nudges. Visible only to the players in that game.
+- Quick messages: the friendly phrases you send a friend (chosen from a fixed list; there is no free typing). Visible only to the two of you; you can block anyone at any time.
 - Couple features: who you pick as your partner, your anniversary if you add it, your answers to the daily questions, and the notes you send. Notes are visible only to you and your partner.
 - Things you send us: feedback (and a screenshot if you shake the phone and choose to attach it), questions you suggest, and questions or players you report.
 - Crash reports: if the app crashes, a technical report (app version, phone model, Android version and the error) is sent so we can fix it.
@@ -30,6 +32,7 @@ Data is stored with Supabase (database and sign-in) in its Mumbai, India region,
 If you allow notifications, the app checks your inbox in the background about every 15 minutes, and our server can send instant notifications for challenges, invites, friend requests and notes. You can turn each kind off in Settings, mute a person, or turn notifications off in your phone's settings.
 
 ## Your choices
+- Read our Community rules in Settings, or at dante3750.github.io/two-minds/terms.
 - Mute or block any player, decline or remove any invite, challenge or game, and pause notes.
 - Download your data: Settings → Download my data.
 - Delete your account: Settings → Delete my account, or on the web at dante3750.github.io/two-minds/delete-account.

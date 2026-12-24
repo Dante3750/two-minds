@@ -131,7 +131,7 @@ fun SolitaireScreen() {
                     // stock, waste, then the four foundations
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         Box(Modifier.press(label = "Draw") { go(draw(game)) }) {
-                            if (game.stock.isNotEmpty()) PlayingCard(null, w, up = false) else Slot(w, h, "↻")
+                            if (game.stock.isNotEmpty()) PlayingCard(null, w, up = false) else RecycleSlot(w, h, game.waste.isNotEmpty())
                         }
                         Box(Modifier.width(w)) { game.waste.lastOrNull()?.let { c -> PlayingCard(c, w, onClick = { go(playWaste(game)) }) } ?: Slot(w, h, "") }
                         Spacer(Modifier.width(w))
@@ -187,5 +187,14 @@ private fun SuitSlot(w: Dp, h: Dp, su: Char) {
     val sh = RoundedCornerShape(w * 0.08f)
     Box(Modifier.size(w, h).clip(sh).border(1.5.dp, pal.line2, sh).background(pal.s2), contentAlignment = Alignment.Center) {
         SuitIcon(su, w * 0.4f, pal.line2)
+    }
+}
+
+/** the empty stock: tap to turn the waste back over (a round arrow), or nothing left at all */
+@Composable
+private fun RecycleSlot(w: Dp, h: Dp, canTurn: Boolean) {
+    val sh = RoundedCornerShape(w * 0.08f)
+    Box(Modifier.size(w, h).clip(sh).border(1.5.dp, if (canTurn) BLUE.copy(alpha = 0.6f) else pal.line2, sh).background(pal.s2), contentAlignment = Alignment.Center) {
+        if (canTurn) Icon("repeat", w * 0.42f, BLUE, 2.2f)
     }
 }

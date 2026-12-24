@@ -38,6 +38,7 @@ sealed class Route {
     data class PlayRoom(val id: String) : Route()
     data object Mind : Route()
     data object Privacy : Route()
+    data object Rules : Route()
     data object FriendRequests : Route(); data object Streak : Route()
     data object Maths : Route(); data class MathsRun(val run: org.json.JSONObject) : Route()
     data object Solitaire : Route(); data object Saved : Route(); data object Cards : Route(); data class CardGame(val id: String) : Route()

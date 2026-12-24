@@ -137,7 +137,8 @@ fun SettingsScreen() {
         Group("Privacy & safety") {
             SetRow("block", "Blocked and muted") { s.go(Route.Blocked) }
             SetRow("download", "Download my data", "Your profile, friends, matches and notes as a file") { exportMyData(ctx, s) }
-            SetRow("eye", "Privacy policy", "What we keep, who sees it, your choices", last = true) { s.go(Route.Privacy) }
+            SetRow("eye", "Privacy policy", "What we keep, who sees it, your choices") { s.go(Route.Privacy) }
+            SetRow("users", "Community rules", "How we keep Two Minds friendly", last = true) { s.go(Route.Rules) }
         }
 
         Group("About") {
