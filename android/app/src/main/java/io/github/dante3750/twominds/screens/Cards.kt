@@ -194,7 +194,7 @@ fun CardsHomeScreen() {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MiniCard("solitaire", 30.dp)
                 Column(Modifier.weight(1f)) { Txt("Solitaire", size = 16.sp, weight = FontWeight.ExtraBold); Small("The classic. Build the four suits from ace to king.") }
-                Icon("chev", 18.dp, pal.muted)
+                Icon("next", 18.dp, pal.muted)
             }
         }
         if (going.isNotEmpty()) { SectionHead("Your games"); going.forEach { g -> CardGameRow(g) } }
