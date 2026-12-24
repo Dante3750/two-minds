@@ -519,7 +519,7 @@ try:
         tap_clear('Sign out'); time.sleep(3)
         tap_clear('Just try it first: play as a guest'); time.sleep(3)
         check('guest: setup after trying as a guest', wait('What should we call you?', 15) is not None)
-        tap('name'); type_('Guesty'); hide_keyboard(); time.sleep(0.5); tap_clear('agree'); time.sleep(0.5); tap_clear('Start playing'); time.sleep(3)
+        tap('name'); type_('Guesty'); hide_keyboard(); time.sleep(0.5); tap_clear('agree'); time.sleep(0.5); press('Start playing'); time.sleep(3)
         if wait('Skip', 8) is not None: tap('Skip'); time.sleep(1)
         check('guest: home says you are a guest', wait("You're playing as a guest", 15) is not None); shot('70_guest_home')
         tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5); shot('71_guest_settings')
