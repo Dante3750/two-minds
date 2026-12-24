@@ -104,7 +104,6 @@ fun ChatScreen(id: String, name: String) {
                 }
             }
         }
-        }
     }
 }
 
