@@ -148,7 +148,7 @@ object Alerts {
         Lang.init(ctx)
         val kind = d["kind"] ?: return
         val key = d["key"]
-        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done", "math", "math_done", "cards_invite", "cards_turn", "cards_done", "cards_nudge" -> "challenges"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
+        val type = when (kind) { "friend_request", "friend_accepted" -> "friends"; "challenge", "live_invite", "drawing", "guessed", "draw_live", "hum", "hum_result", "play_chain", "play_story", "mind", "mind_done", "math", "math_done", "cards_invite", "cards_turn", "cards_done", "cards_nudge" -> "challenges"; "msg" -> "friends"; "fixed" -> "results"; "result" -> "results"; "announce", "freeze_used" -> "results"; else -> "partner" }
         val p = seen(ctx)
         if (key != null && key in p.getStringSet("keys", emptySet())!!) return            // already shown (by the 15-minute check)
         if (foreground) { onPushInApp?.invoke(); return }
@@ -176,6 +176,7 @@ object Alerts {
             "mind" -> post(ctx, ("m" + key).hashCode(), tr("{0} answered Mind Match 🧠").replace("{0}", name), "Your turn: did you think alike?", null)
             "mind_done" -> post(ctx, ("md" + key).hashCode(), "Mind Match with $name: ${d["matched"] ?: "0"}/5", "See what you both said", null)
             "cards_invite" -> post(ctx, ("ci" + key).hashCode(), tr("{0} wants to play {1} 🃏").replace("{0}", name).replace("{1}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("Your seat is waiting"), null)
+            "msg" -> post(ctx, ("m" + (d["from"] ?: "")).hashCode(), name, d["text"] ?: "", "twominds://chat?u=" + (d["from"] ?: "") + "&n=" + Uri.encode(name))
             "cards_nudge" -> post(ctx, ("cn" + (d["key"] ?: key ?: "")).hashCode(), tr("{0} is waiting for you").replace("{0}", name), tr("It's your turn in {0}").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), null)
             "cards_turn" -> post(ctx, ("ct" + (d["key"] ?: key ?: "").substringBeforeLast(":")).hashCode(), tr("Your turn in {0}").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("{0} played").replace("{0}", name), null)
             "cards_done" -> post(ctx, ("cd" + key).hashCode(), tr("{0} is over").replace("{0}", tr(io.github.dante3750.twominds.screens.cardKindName(d["game"]))), tr("See who won"), null)

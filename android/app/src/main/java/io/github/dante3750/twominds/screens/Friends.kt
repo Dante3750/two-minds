@@ -56,6 +56,7 @@ fun FriendsScreen() {
     }
     var suggest by remember { mutableStateOf<List<io.github.dante3750.twominds.data.Card>>(emptyList()) }
     LaunchedEffect(Unit) { suggest = try { s.game.suggestedFriends().take(5) } catch (_: Exception) { emptyList() } }
+    LaunchedEffect(Unit) { while (true) { try { UNREAD = s.game.msgUnread() } catch (_: Exception) { }; kotlinx.coroutines.delay(s.poll(8000)) } }
     val fl = list.orEmpty()
     val incoming = fl.filter { !it.accepted && it.incoming }; val outgoing = fl.filter { !it.accepted && !it.incoming }
     val friends = fl.filter { it.accepted }.sortedBy { it.card.name.lowercase() }
@@ -151,6 +152,10 @@ fun FriendRow(f: Friend, live: Boolean = false, changed: () -> Unit) {
             Small(if (on) "online now" else "@" + f.card.username, lines = 1)
         }
         if (live) Btn("Play live", kind = "cta", icon = "zap", height = 36.dp, color = p.good) { s.sheet = { TopicPicker(tr("Play live with {0} on…").replace("{0}", f.card.name)) { s.startLive(it, f.card.id) } } }
+        val un = UNREAD[f.card.id] ?: 0
+        if (un > 0) Box(Modifier.clip(RoundedCornerShape(50)).background(BLUE).press(label = tr("Messages")) { s.go(Route.Chat(f.card.id, f.card.name)) }.padding(horizontal = 8.dp, vertical = 3.dp)) {
+            Txt("💬 $un", size = 12.sp, weight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White, raw = true)
+        }
         IconBtn("more", tr("More for {0}").replace("{0}", f.card.name)) { s.sheet = { FriendMenuSheet(f, changed) } }
     }
 }
@@ -163,6 +168,7 @@ fun FriendMenuSheet(f: Friend, changed: () -> Unit) {
     Btn("Challenge", Modifier.fillMaxWidth(), kind = "cta", icon = "send") { s.sheet = { TopicPicker(tr("Challenge {0} on…").replace("{0}", f.card.name)) { s.startChallenge(it, f.card.id) } } }
     if (s.on("live")) Btn("Play live", Modifier.fillMaxWidth(), icon = "zap") { s.sheet = { TopicPicker(tr("Play live with {0} on…").replace("{0}", f.card.name)) { s.startLive(it, f.card.id) } } }
     if (s.on("draw")) Btn("Draw for them", Modifier.fillMaxWidth(), icon = "pen") { s.sheet = null; s.launch { val c = s.game.drawOpen(f.card.id); s.go(Route.DrawGame(c.id)) } }
+    Btn("Message", Modifier.fillMaxWidth(), icon = "chat") { s.sheet = null; s.go(Route.Chat(f.card.id, f.card.name)) }
     Btn("View profile", Modifier.fillMaxWidth(), icon = "user") { s.sheet = null; s.go(Route.Player(f.card.id)) }
     Btn(if (f.card.id in s.pinned) "Unpin" else "Pin to the top", Modifier.fillMaxWidth(), icon = "star") { s.togglePin(f.card.id); s.sheet = null; changed() }
     Btn("Mute", Modifier.fillMaxWidth(), sub = "No invites, challenges or notifications from them", icon = "bell") {
@@ -368,3 +374,6 @@ private fun SuggestRow(c: io.github.dante3750.twominds.data.Card, done: () -> Un
         }
     }
 }
+
+/** unread messages per friend, refreshed with the friends list */
+private var UNREAD by mutableStateOf<Map<String, Int>>(emptyMap())

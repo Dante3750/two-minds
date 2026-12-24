@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 // ---------------------------------------------------------------- models (what the server sends)
 data class Card(val id: String, val username: String, val name: String, val color: String, val frame: String?, val xp: Int,
-                val league: Int = 0, val best: String? = null)
+                val league: Int = 0, val best: String? = null, val streak: Int = 0)
 data class Player(val card: Card, val seat: Int, val state: String, val score: Int, val result: String?, val xpGained: Int)
 /** A bot, or (replay = true) a real player's recorded game played back. */
 data class BotInfo(val name: String, val level: Int, val lv: Int, val replay: Boolean = false, val xp: Int = 0,
@@ -108,7 +108,7 @@ data class HumTurn(val id: Long, val from: Card, val audio: String?, val ms: Int
 data class HumResult(val right: Boolean, val title: String, val film: String)
 data class FeedItem(val who: Card, val topic: String, val mode: String, val kind: String, val score: Int, val at: String)
 fun card(o: JSONObject) = Card(o.getString("id"), o.optString("username"), o.optString("name"), o.optString("color", "#ff6b5a"), o.str("frame"), o.optInt("xp"),
-    o.optInt("league", o.optInt("league_tier", 0)), o.str("best") ?: o.str("best_badge"))
+    o.optInt("league", o.optInt("league_tier", 0)), o.str("best") ?: o.str("best_badge"), o.optInt("streak"))
 fun match(o: JSONObject) = Match(
     o.getString("id"), o.getString("mode"), o.getString("topic"), o.optInt("time_ms", 10000), o.getString("status"), o.getString("host"),
     o.optBoolean("practice"), o.optString("created_at"),
@@ -155,6 +155,9 @@ class Game(val api: Api) {
     suspend fun friendRequest(who: String): String = api.rpc("friend_request", args("p_who" to who)) as? String ?: "sent"
     suspend fun friendRespond(id: String, accept: Boolean) { api.rpc("friend_respond", args("p_other" to id, "p_accept" to accept)) }
     suspend fun friendRemove(id: String) { api.rpc("friend_remove", args("p_other" to id)) }
+    suspend fun msgSend(to: String, body: String): JSONObject = api.rpc("msg_send", args("p_to" to to, "p_body" to body)) as JSONObject
+    suspend fun msgThread(other: String): List<JSONObject> = (api.rpc("msg_thread", args("p_other" to other)) as? JSONArray).list { it }
+    suspend fun msgUnread(): Map<String, Int> = (api.rpc("msg_unread") as? JSONObject)?.let { o -> o.keys().asSequence().associateWith { o.optInt(it) } } ?: emptyMap()
     suspend fun suggestedFriends(): List<Card> = (api.rpc("suggested_friends") as? JSONArray).list { card(it) }
 
     suspend fun startMatch(mode: String, topic: String, opponent: String? = null, bot: Int = 1, timeMs: Int = 10000, rematch: String? = null) =

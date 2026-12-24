@@ -245,6 +245,11 @@ fun CardAvatar(c: Card, size: Dp = 44.dp) {
         if (b != null && size >= 30.dp) Box(Modifier.align(Alignment.BottomEnd).offset(x = size * 0.08f, y = size * 0.06f)) {
             Emblem(rarityEmblem(b.rarity, Color(b.colors.first), Color(b.colors.second)), size * 0.5f, null)
         }
+        // a live daily streak of 3+ days shows as a little flame with the count
+        if (c.streak >= 3 && size >= 30.dp) Row(Modifier.align(Alignment.TopEnd).offset(x = size * 0.12f, y = -size * 0.06f).clip(RoundedCornerShape(50))
+            .background(Color(0xFFFF7A1A)).padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt("🔥" + c.streak, size = (size.value * 0.2f).coerceIn(9f, 12f).sp, weight = FontWeight.Bold, color = Color.White, raw = true)
+        }
     }
 }
 

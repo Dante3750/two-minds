@@ -27,6 +27,7 @@ sealed class Route {
     data class Lobby(val match: Match) : Route()
     data class Detail(val id: String) : Route()
     data class Player(val id: String) : Route()
+    data class Chat(val id: String, val name: String) : Route()
     data class Challenge(val id: String) : Route()
     data class CoupleGame(val kind: String, val partner: String) : Route()
     data object Draw : Route()
@@ -280,6 +281,10 @@ class AppState(ctx: Context) {
     fun openLink(text: String?) {
         if (text == Alerts.COUPLE_LINK) { if (profile != null) go(Route.Couple) else pendingCouple = true; return }
         if (text == Alerts.FRIENDS_LINK) { if (profile != null) resetTo(Route.Friends); return }
+        if (text != null && text.startsWith("twominds://chat")) {
+            val u = android.net.Uri.parse(text); val id = u.getQueryParameter("u"); val n = u.getQueryParameter("n") ?: ""
+            if (profile != null && id != null) { resetTo(Route.Friends); go(Route.Chat(id, n)) }; return
+        }
         if (text == Alerts.DRAW_LINK) { if (profile != null) { resetTo(Route.Home); go(Route.Draw) }; return }
         if (text != null && text.startsWith(io.github.dante3750.twominds.data.LINK)) {
             launch {

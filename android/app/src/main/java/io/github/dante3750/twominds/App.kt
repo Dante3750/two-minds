@@ -118,6 +118,7 @@ private fun Screen(r: Route) = when (r) {
     is Route.Lobby -> LobbyScreen(r.match)
     is Route.Detail -> DetailScreen(r.id)
     is Route.Player -> PlayerScreen(r.id)
+    is Route.Chat -> ChatScreen(r.id, r.name)
     is Route.Challenge -> ChallengeScreen(r.id)
     is Route.CoupleGame -> CoupleGameScreen(r.kind, r.partner)
     Route.Draw -> DrawHomeScreen()

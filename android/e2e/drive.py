@@ -495,6 +495,22 @@ try:
     if wait('Find an opponent', 12) is None and wait('Try again', 3) is not None: tap('Try again')
     check('offline: the app comes back when the internet does', wait('Find an opponent', 30) is not None)
 
+    # dark theme: screenshots of the main screens for a look-over, then back to Auto
+    try:
+        tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5)
+        tap_clear('Dark'); time.sleep(1.5); shot('90_dark_settings')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.2); shot('91_dark_profile')
+        tap('Home'); time.sleep(2); shot('92_dark_home')
+        tap('Play'); time.sleep(1.5); shot('93_dark_play')
+        tap_clear('Card games'); time.sleep(2); shot('94_dark_cards')
+        tap('cards-solitaire'); time.sleep(2); shot('95_dark_solitaire')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
+        tap('Friends'); time.sleep(2); shot('96_dark_friends')
+        tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5); tap_clear('Auto'); time.sleep(1.2)
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1); tap('Home'); time.sleep(1.5)
+    except Exception as e:
+        print('dark screenshots skipped:', e, flush=True)
+
     # guests: sign out, try the app as a guest, then leave the guest account
     try:
         tap('Profile'); time.sleep(1.5); tap('Settings'); time.sleep(1.5)

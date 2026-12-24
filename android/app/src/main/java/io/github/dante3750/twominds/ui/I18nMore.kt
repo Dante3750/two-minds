@@ -5,6 +5,17 @@ package io.github.dante3750.twominds.ui
 
 val HI_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Message" to "संदेश",
+    "Messages" to "संदेश",
+    "Messages are kept between you two" to "संदेश सिर्फ़ आप दोनों के बीच रहते हैं",
+    "Say hi to {0}" to "{0} को हाय कहें",
+    "Messages are only between friends." to "संदेश सिर्फ़ दोस्तों के बीच होते हैं।",
+    "Seen" to "देखा गया",
+    "Message {0}" to "{0} को संदेश",
+    "You can only message friends" to "आप सिर्फ़ दोस्तों को संदेश भेज सकते हैं",
+    "Say something first" to "पहले कुछ लिखें",
+    "That message is too long" to "यह संदेश बहुत लंबा है",
+    "Slow down a little" to "थोड़ा धीरे",
     "People you've played" to "जिनके साथ आप खेले",
     "Play 10 games" to "10 गेम खेलें",
     "Score 1,000 league points" to "1,000 लीग पॉइंट बनाएँ",
@@ -1039,6 +1050,17 @@ val TEMPLATES_MORE: List<Pair<String, String>> = listOf(
 
 val ML_MORE: Map<String, String> = mapOf(
     // draw & guess
+    "Message" to "സന്ദേശം",
+    "Messages" to "സന്ദേശങ്ങൾ",
+    "Messages are kept between you two" to "സന്ദേശങ്ങൾ നിങ്ങൾ രണ്ടുപേർക്കിടയിൽ മാത്രം",
+    "Say hi to {0}" to "{0}-നോട് ഹായ് പറയൂ",
+    "Messages are only between friends." to "സന്ദേശങ്ങൾ സുഹൃത്തുക്കൾക്കിടയിൽ മാത്രം.",
+    "Seen" to "കണ്ടു",
+    "Message {0}" to "{0}-ന് സന്ദേശം",
+    "You can only message friends" to "സുഹൃത്തുക്കൾക്ക് മാത്രമേ സന്ദേശം അയയ്ക്കാനാകൂ",
+    "Say something first" to "ആദ്യം എന്തെങ്കിലും എഴുതൂ",
+    "That message is too long" to "ഈ സന്ദേശം വളരെ നീളമുള്ളതാണ്",
+    "Slow down a little" to "അൽപം പതുക്കെ",
     "People you've played" to "നിങ്ങൾ കളിച്ചവർ",
     "Play 10 games" to "10 കളികൾ കളിക്കുക",
     "Score 1,000 league points" to "1,000 ലീഗ് പോയിന്റ് നേടുക",
