@@ -302,7 +302,7 @@ try:
 
     # Hum & Guess: Rohan hums one for her, she picks it out of four; then she records one back
     try:
-        hs = rpc(tb, 'hum_offer'); song = hs[0]
+        hs = rpc(tb, 'hum_offer', p_lang=None); song = hs[0]
         rpc(tb, 'hum_send', p_friend=me_a['id'], p_song=song['id'], p_audio='A' * 2000, p_ms=6000)
         tap('Play'); time.sleep(1.5); tap_clear('Hum & Guess'); time.sleep(2)
         check('hum: his hum waits for her', wait('Rohan hummed a song', 10) is not None); shot('68_hum_list')
