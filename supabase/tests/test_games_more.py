@@ -41,7 +41,7 @@ v = rpc(B, 'room_state', r['id'])
 check('first and last after 55s', v['hint'][0] != '' and v['hint'][-1] != '', v['hint'])
 
 # hum & guess
-off = rpc(A, 'hum_offer')
+off = rpc(A, 'hum_offer', None)
 check('three songs to hum', len(off) == 3 and sorted(x['level'] for x in off) == [1, 2, 3])
 audio = 'A' * 1000
 check('strangers get no hums', err(A, 'hum_send', C, off[0]['id'], audio, 4000) is not None)

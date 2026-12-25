@@ -186,24 +186,21 @@ fun CardsHomeScreen() {
     Page(onRefresh = { list = s.game.cardList() }) {
         TopBar("Card games", "Play friends or our bots, turn by turn")
         val mine = list ?: run { Skeleton(); return@Page }
-        loadErr?.let { e -> ErrorBox(e) { loadErr = null; list = null; s.launch { list = try { s.game.cardList() } catch (x: Exception) { loadErr = s.errorText(x); emptyList() } } }; return@Page }
+        loadErr?.let { e ->
+            SolitaireTile()
+            ErrorBox(e) { loadErr = null; list = null; s.launch { list = try { s.game.cardList() } catch (x: Exception) { loadErr = s.errorText(x); emptyList() } } }
+            return@Page
+        }
         val going = mine.filter { it.optString("status") == "playing" }
         CardStats(mine)
-        SectionHead("Play alone")
-        CardBox(Modifier.press(label = "Solitaire") { s.go(Route.Solitaire) }.testTag("cards-solitaire"), pad = 12.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MiniCard("solitaire")
-                Column(Modifier.weight(1f)) { Txt("Solitaire", size = 16.sp, weight = FontWeight.ExtraBold); Small("The classic. Build the four suits from ace to king.") }
-                Icon("next", 18.dp, pal.muted)
-            }
-        }
+        SolitaireTile()
         if (going.isNotEmpty()) { SectionHead("Your games"); going.forEach { g -> CardGameRow(g) } }
         CARD_KINDS.groupBy { it.group }.forEach { (group, kinds) ->
             SectionHead(group)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 kinds.chunked(2).forEach { pair ->
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { k -> CardKindTile(k, Modifier.weight(1f).fillMaxHeight()) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { k -> CardKindTile(k, Modifier.weight(1f)) }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
@@ -236,7 +233,9 @@ private fun CardKindTile(k: CardKind, modifier: Modifier) {
     val s = LocalApp.current; val shape = RoundedCornerShape(16.dp)
     val p = pal
     // the same tile as every other game on the Play tab: a round badge, the name, one line, and how many can play
-    Column(modifier.press(label = k.name) { s.sheet = { CardStartSheet(k) } }.testTag("cards-${k.id}").clip(shape)
+    // one fixed height for every tile (badge + name + two lines), growing only with the text-size setting
+    val tileH = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp + 52.sp.toDp() }
+    Column(modifier.height(tileH).press(label = k.name) { s.sheet = { CardStartSheet(k) } }.testTag("cards-${k.id}").clip(shape)
         .background(p.s1).border(OUTLINE, p.line2, shape).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MiniCard(k.id)
@@ -245,7 +244,21 @@ private fun CardKindTile(k: CardKind, modifier: Modifier) {
         }
         Column {
             Txt(tr(k.name), size = 14.sp, weight = FontWeight.Bold, lines = 1, raw = true)
-            Txt(tr(k.sub), size = 12.sp, color = p.muted, lines = 2, raw = true)
+            Txt(tr(k.sub), size = 12.sp, color = p.muted, lines = 2, raw = true, lineHeight = 16.sp)
+        }
+    }
+}
+
+/** Solitaire: played on the phone alone, so it works without internet too */
+@Composable
+private fun SolitaireTile() {
+    val s = LocalApp.current
+    SectionHead("Play alone")
+    CardBox(Modifier.press(label = "Solitaire") { s.go(Route.Solitaire) }.testTag("cards-solitaire"), pad = 12.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MiniCard("solitaire")
+            Column(Modifier.weight(1f)) { Txt("Solitaire", size = 16.sp, weight = FontWeight.ExtraBold); Small("The classic. Build the four suits from ace to king. Works offline too.") }
+            Icon("next", 18.dp, pal.muted)
         }
     }
 }

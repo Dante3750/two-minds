@@ -87,7 +87,7 @@ rpc(B, 'mind_remove', g2['id'])
 check('mind: an open game can be removed (for both)', rpc(A, 'mind_open', g2['id']) is None)
 rpc(A, 'mind_remove', g['id'])
 check('mind: a finished game just leaves my list', all(x['id'] != g['id'] for x in rpc(A, 'mind_list')) and any(x['id'] == g['id'] for x in rpc(B, 'mind_list')))
-off = rpc(A, 'hum_offer'); rpc(A, 'hum_send', B, off[0]['id'], 'A' * 500, 3000)
+off = rpc(A, 'hum_offer', None); rpc(A, 'hum_send', B, off[0]['id'], 'A' * 500, 3000)
 h = rpc(B, 'hum_list')['waiting'][0]['id']
 rpc(C, 'hum_skip', h)
 check('hum: strangers cannot skip it', len(rpc(B, 'hum_list')['waiting']) == 1)

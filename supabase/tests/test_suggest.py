@@ -15,14 +15,14 @@ def rpc(u, fn, *args):
     return r[0] if r else None
 A, B, C = new_user('a@sugg.dev'), new_user('b@sugg.dev'), new_user('c@sugg.dev')
 rpc(A, 'create_profile', 'ann_sg', 'Ann', '#ff6b5a'); rpc(B, 'create_profile', 'bob_sg', 'Bob', '#ff6b5a'); rpc(C, 'create_profile', 'cy_sg', 'Cy', '#ff6b5a')
-check('nothing before playing anyone', rpc(A, 'suggested_friends') == [])
+check('nothing before playing anyone', [x['card'] for x in rpc(A, 'friend_suggestions')] == [])
 # A and B become friends so they can share a card game; C played A in a card game too, via a game row
 rpc(A, 'friend_request', 'bob_sg'); rpc(B, 'friend_respond', A, True)
 db.execute("insert into card_games (kind, seats, names, turn, state, scores, created_by) values ('war', array[%s, %s]::uuid[], array['Ann','Cy'], 0, '{}', array[0,0], %s)", (A, C, A))
-s = rpc(A, 'suggested_friends')
+s = [x['card'] for x in rpc(A, 'friend_suggestions')]
 names = [x.get('name') for x in s]
 check('someone you played shows up', 'Cy' in names, s)
 check('friends are not suggested', 'Bob' not in names, s)
 db.execute("insert into blocks (user_id, blocked_id) values (%s, %s)", (C, A))
-check('blocked people are not suggested', [x for x in rpc(A, 'suggested_friends') if x.get('name') == 'Cy'] == [])
+check('blocked people are not suggested', [x for x in [x['card'] for x in rpc(A, 'friend_suggestions')] if x.get('name') == 'Cy'] == [])
 print('FAILED:', fails if fails else 'none')

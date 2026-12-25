@@ -54,8 +54,6 @@ fun FriendsScreen() {
             delay(s.poll(6000))
         }
     }
-    var suggest by remember { mutableStateOf<List<io.github.dante3750.twominds.data.Card>>(emptyList()) }
-    LaunchedEffect(Unit) { suggest = try { s.game.suggestedFriends().take(5) } catch (_: Exception) { emptyList() } }
     LaunchedEffect(Unit) { while (true) { try { UNREAD = s.game.msgUnread() } catch (_: Exception) { }; kotlinx.coroutines.delay(s.poll(8000)) } }
     val fl = list.orEmpty()
     val incoming = fl.filter { !it.accepted && it.incoming }; val outgoing = fl.filter { !it.accepted && !it.incoming }
@@ -119,10 +117,6 @@ fun FriendsScreen() {
             if (rec.isNotEmpty() && friends.size > 5) {
                 item { RowHead(tr("Recently played")) }
                 items(rec.size, key = { "re" + rec[it].card.id }) { i -> FriendRow(rec[i]) { tick++ } }
-            }
-            if (suggest.isNotEmpty()) {
-                item { RowHead(tr("People you've played")) }
-                items(suggest.size, key = { "sg" + suggest[it].id }) { i -> SuggestRow(suggest[i]) { suggest = suggest - suggest[i]; tick++ } }
             }
             item { RowHead(tr("All friends · {0}").replace("{0}", "${friends.size}")) }
             // A to Z with a letter above each group (only once the list is long enough to need it)
@@ -359,20 +353,6 @@ private fun QrSheet(link: String, code: String) {
         androidx.compose.foundation.Image(bmp, tr("QR code to add me"), Modifier.size(240.dp).clip(RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.Color.White).padding(10.dp))
     }
     Small(tr("Or enter my code {0}").replace("{0}", code), Modifier.fillMaxWidth(), align = TextAlign.Center)
-}
-
-/** someone you played but haven't added: one tap sends a friend request */
-@Composable
-private fun SuggestRow(c: io.github.dante3750.twominds.data.Card, done: () -> Unit) {
-    val s = LocalApp.current; val p = pal
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.s1).press(label = c.name) { s.go(Route.Player(c.id)) }.padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CardAvatar(c, 38.dp)
-        Column(Modifier.weight(1f)) { Txt(c.name, weight = FontWeight.Bold, lines = 1, raw = true); Small("@" + c.username, lines = 1) }
-        Btn("Add", kind = "cta", icon = "useradd", height = 36.dp) {
-            s.launch { val r = try { s.game.friendRequest(c.username) } catch (e: Exception) { s.errorText(e) }; s.toast(if (r == "accepted") "You are friends now!" else "Request sent"); done() }
-        }
-    }
 }
 
 /** unread messages per friend, refreshed with the friends list */

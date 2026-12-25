@@ -158,7 +158,6 @@ class Game(val api: Api) {
     suspend fun msgSend(to: String, body: String): JSONObject = api.rpc("msg_send", args("p_to" to to, "p_body" to body)) as JSONObject
     suspend fun msgThread(other: String): List<JSONObject> = (api.rpc("msg_thread", args("p_other" to other)) as? JSONArray).list { it }
     suspend fun msgUnread(): Map<String, Int> = (api.rpc("msg_unread") as? JSONObject)?.let { o -> o.keys().asSequence().associateWith { o.optInt(it) } } ?: emptyMap()
-    suspend fun suggestedFriends(): List<Card> = (api.rpc("suggested_friends") as? JSONArray).list { card(it) }
 
     suspend fun startMatch(mode: String, topic: String, opponent: String? = null, bot: Int = 1, timeMs: Int = 10000, rematch: String? = null) =
         match(api.rpc("start_match", args("p_mode" to mode, "p_topic" to topic, "p_opponent" to opponent, "p_bot_level" to bot, "p_time_ms" to timeMs, "p_rematch" to rematch)) as JSONObject)
